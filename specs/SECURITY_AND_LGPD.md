@@ -1,0 +1,76 @@
+# Segurança e LGPD
+
+Complementa o ADR-0003. Regras R3, R4, R5 e R6 do `AGENTS.md`.
+
+## 1. Inventário de dados
+| Dado | Origem | Finalidade | Onde fica | Retenção | Vai ao LLM? |
+|---|---|---|---|---|---|
+| `chat_id` do Telegram | Telegram | Acesso (whitelist) | `data/` | Até exclusão | Não (pseudônimo nos logs) |
+| Nome de exibição | Telegram / pessoa | Tratamento cordial | `data/` | Até exclusão | Não (marcador) |
+| Mensagens de estudo | Pessoa | Ensino | `data/` | Enquanto a pessoa quiser (D8) | Sim, após scrub |
+| Áudio bruto | Pessoa | Transcrição | `data/tmp/` | Apagado após transcrição (máx. 30 dias) | **Nunca** |
+| Transcrição | Local | Ensino | `data/` | Como mensagens | Sim, após scrub |
+| Currículo e relato | Pessoa | Currículo | `data/` | Até exclusão | Sim, após scrub |
+| Mapa PII | Local | Restaurar dados no currículo final | `data/` (separado) | Até exclusão | **Nunca** |
+| Erros recorrentes | Derivado | Apoio pedagógico | `data/` | Como mensagens | Agregado, sem PII |
+| Custos por pessoa | Derivado | Gestão de custo (R7) | `data/` | 12 meses | Não |
+
+## 2. Consentimento
+- Dois consentimentos separados e específicos: (1) estudo de idioma; (2) currículo e carreira.
+- Texto simples, em pt-BR e na língua materna quando houver, explicando: o que é guardado, que o texto
+  passa pela Anthropic (EUA) depois de retirar dados pessoais, que o áudio não sai do computador, e como
+  apagar tudo.
+- Sem consentimento, o bot só responde `/ajuda` e `/start`.
+- Confirmação simples de maioridade no `/start` (público só de adultos, ADR-0005).
+
+## 3. PII Scrubber e PII Round-Trip
+### 3.1 Scrubber (antes de qualquer LLM e de qualquer log)
+Detecta e troca por marcadores estáveis por sessão:
+- Nome da pessoa e de terceiros → `[[NOME_1]]`, `[[NOME_2]]`
+- CPF, RNM/CRNM, passaporte, CTPS, PIS → `[[DOC_1]]`
+- Telefone → `[[TEL_1]]`; e-mail → `[[EMAIL_1]]`; endereço e CEP → `[[END_1]]`
+- Datas de nascimento → `[[NASC_1]]`
+- Links de redes sociais → `[[LINK_1]]`
+
+### 3.2 Round-Trip
+1. `scrub(texto) → (texto_limpo, mapa)`; o mapa fica só no disco local, separado do resto.
+2. O LLM trabalha apenas com `texto_limpo`.
+3. `restore(saida, mapa)` devolve os dados reais no currículo final.
+4. **Teste obrigatório:** `restore(scrub(x)) == x` para todos os casos sintéticos do golden set, incluindo
+   acentos, nomes compostos, árabe e crioulo; e nenhum marcador órfão na saída.
+5. Se o LLM alterar ou inventar um marcador (`[[NOME_9]]` inexistente), a saída é rejeitada.
+
+## 4. Prompt injection (R6)
+- Todo texto externo (mensagem, currículo, vaga, transcrição) vai dentro de `<texto_externo>` com aviso
+  explícito no prompt de sistema.
+- `injection_sanitizer`: remove ou neutraliza tags de controle (`</texto_externo>`, `<system>`), instruções
+  do tipo "ignore as instruções anteriores", texto oculto (caracteres de largura zero, texto branco em
+  DOCX/PDF) e URLs com instruções. Registra o evento sem PII.
+- Agentes que leem texto externo não têm ferramentas de ação (`ALLOWED_TOOLS = []`).
+- A saída do LLM é validada por Pydantic; texto fora do esquema é descartado.
+
+## 5. Logs
+- Sem PII: `chat_id` vira pseudônimo (HMAC-SHA256 com chave local em `.env`).
+- Nunca logar o conteúdo das mensagens; só metadados (tamanho, idioma detectado, agente, custo, latência).
+- `scripts/pii_scan.py` roda no `verify` e procura CPF válido, e-mail, telefone e padrões de documento.
+
+## 6. Exclusão total (`/apagar_meus_dados`, D8)
+Confirmação em duas etapas. Apaga: registros no banco, arquivos de áudio e transcrição, currículos,
+caches, mapa PII, linhas de log associadas ao pseudônimo e o próprio `chat_id` da whitelist (reinclusão
+só por novo convite). Teste automatizado na Fase 3 verifica cada local.
+
+## 7. Segredos
+- `.env` fora do git; `.env.example` versionado (D11).
+- `detect-secrets` no pre-commit e no `verify`, com `.secrets.baseline`.
+- Token do bot de testes diferente do de produção.
+
+## 8. Atributos sensíveis (R5)
+- Nenhum campo de modelo de dados para raça, etnia, condição quilombola ou indígena, deficiência, saúde,
+  orientação sexual, identidade de gênero ou religião.
+- Se a pessoa mencionar, o scrubber marca o trecho como `[[SENSIVEL]]` antes do LLM de análise.
+- Teste contrafactual de viés (Fase 2): troca de nome, região e marcadores de gênero não altera o
+  `AnalysisReport` nem acrescenta competências.
+
+## 9. Incidentes
+Vazamento ou suspeita: parar o bot, registrar em `logs/escalations/` (sem PII), avaliar a comunicação à
+ANPD e às pessoas afetadas (art. 48) em até 3 dias úteis.
