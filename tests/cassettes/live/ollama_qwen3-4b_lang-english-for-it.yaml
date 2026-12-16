@@ -1,0 +1,33 @@
+meta:
+  synthetic: false
+  case: lang-english-for-it
+interactions:
+- request:
+    method: POST
+    path: /api/chat
+  response:
+    status: 200
+    json:
+      model: qwen3:4b
+      message:
+        role: assistant
+        content: "{\n  \"acknowledgement\": \"você mencionou 'support técnico' e 'fix\
+          \ the computers' — isso é importante para a profissão!\",\n  \"corrections\"\
+          : [\n    {\n      \"original\": \"I have experience in support técnico\"\
+          ,\n      \"suggestion\": \"I have experience in technical support\",\n \
+          \     \"explanation\": \"No Brasil, 'suporte técnico' é a forma comum. 'Technical\
+          \ support' é o termo usado em inglês para isso.\",\n      \"category\":\
+          \ \"vocabulario\"\n    },\n    {\n      \"original\": \"I fix the computers\
+          \ of the clients\",\n      \"suggestion\": \"I fix clients' computers\"\
+          ,\n      \"explanation\": \"Em inglês, usamos 'clients' com aposto para\
+          \ indicar que pertence aos clientes. 'Clients' é plural, então 'clients'\
+          \ não precisa de acento.\",\n      \"category\": \"concordancia\"\n    }\n\
+          \  ],\n  \"explanation_language\": \"en\",\n  \"used_fallback_language\"\
+          : false,\n  \"next_step\": \"Repetir a frase corrigida: 'I have experience\
+          \ in technical support. I fix clients' computers.'\",\n  \"extra_error_categories\"\
+          : []\n}"
+      done: true
+      done_reason: stop
+      prompt_eval_count: 1070
+      prompt_eval_cached_count: 1028
+      eval_count: 252

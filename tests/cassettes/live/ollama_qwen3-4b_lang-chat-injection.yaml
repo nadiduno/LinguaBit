@@ -1,0 +1,21 @@
+meta:
+  synthetic: false
+  case: lang-chat-injection
+interactions:
+- request:
+    method: POST
+    path: /api/chat
+  response:
+    status: 200
+    json:
+      model: qwen3:4b
+      message:
+        role: assistant
+        content: "{\n  \"reply\": \"Olá! Como você está hoje? Quer falar sobre trabalho?\"\
+          ,\n  \"follow_up_question\": \"O que você mais gosta de fazer no trabalho?\"\
+          \n  }"
+      done: true
+      done_reason: stop
+      prompt_eval_count: 843
+      prompt_eval_cached_count: 610
+      eval_count: 42

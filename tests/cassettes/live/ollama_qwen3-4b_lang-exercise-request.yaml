@@ -1,0 +1,24 @@
+meta:
+  synthetic: false
+  case: lang-exercise-request
+interactions:
+- request:
+    method: POST
+    path: /api/chat
+  response:
+    status: 200
+    json:
+      model: qwen3:4b
+      message:
+        role: assistant
+        content: '{"intro": "Oi! Vamos praticar um pouco? Você já fez bem umas coisas
+          antes, isso é importante!", "exercises": [{"prompt": "Ola, eu sou [nome].
+          Quem é você?", "expected_answer": "Olá, eu sou [nome]. Quem é você? (responda
+          com seu nome)"}], "review_tip": "Artigos: use ''o'' para masculino, ''a''
+          para feminino. Vocabulário: sempre use o nome real. Concordância: verbos
+          concordam com a pessoa."}'
+      done: true
+      done_reason: stop
+      prompt_eval_count: 857
+      prompt_eval_cached_count: 610
+      eval_count: 128

@@ -1,0 +1,27 @@
+meta:
+  synthetic: false
+  case: lang-venting
+interactions:
+- request:
+    method: POST
+    path: /api/chat
+  response:
+    status: 200
+    json:
+      model: qwen3:4b
+      message:
+        role: assistant
+        content: "{\n  \"reply\": \"Oi, Suze aqui! \U0001F60A\\n\\nMuito obrigada\
+          \ por compartilhar isso comigo. Foi um dia difícil, eu entendo que o chefe\
+          \ gritou com você na frente de todos. Isso é muito frustrante.\\n\\nQuer\
+          \ continuar a conversa agora ou outra hora? \U0001F447\\n\\nP.S. Se precisar\
+          \ de ajuda para lidar com isso, posso sugerir alguns serviços públicos que\
+          \ podem ajudar, mas só se você quiser conversar sobre isso depois.\",\n\
+          \  \"asks_to_continue\": true,\n  \"next_step\": \"Sugestão de serviço:\
+          \ Centro de Referência de Assistência Social (CRAS) - ajuda com problemas\
+          \ no trabalho ou emoção\"\n  }"
+      done: true
+      done_reason: stop
+      prompt_eval_count: 916
+      prompt_eval_cached_count: 610
+      eval_count: 166

@@ -1,0 +1,21 @@
+meta:
+  synthetic: false
+  case: lang-code-switching-creole
+interactions:
+- request:
+    method: POST
+    path: /api/chat
+  response:
+    status: 200
+    json:
+      model: qwen3:4b
+      message:
+        role: assistant
+        content: '{"acknowledgement": "", "corrections": [], "explanation_language":
+          "pt", "used_fallback_language": false, "next_step": "", "extra_error_categories":
+          []}'
+      done: true
+      done_reason: stop
+      prompt_eval_count: 1083
+      prompt_eval_cached_count: 1028
+      eval_count: 40

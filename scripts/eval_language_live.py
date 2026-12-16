@@ -62,10 +62,21 @@ class RecordingTransport(httpx2.BaseTransport):
         self.interactions.append(
             {
                 "request": {"method": request.method, "path": request.url.path},
-                "response": {"status": response.status_code, "json": response.json()},
+                "response": {"status": response.status_code, "json": strip_timing(response.json())},
             }
         )
         return response
+
+
+def strip_timing(data: Any) -> Any:
+    """Drop timestamps and durations: useless for replay and long digit runs look like phones."""
+    if isinstance(data, dict):
+        return {
+            k: strip_timing(v)
+            for k, v in data.items()
+            if k != "created_at" and not k.endswith("_duration")
+        }
+    return data
 
 
 def _runner(case: GoldenCase) -> Callable[[AgentContext, ErrorLog], BaseModel] | None:
@@ -80,7 +91,7 @@ def _runner(case: GoldenCase) -> Callable[[AgentContext, ErrorLog], BaseModel] |
             WelcomeInput.model_validate({"message": message, "native_language": lang}), ctx
         )
     if "pedido_exercicio" in tags:
-        return lambda ctx, log: exercises(ctx, log, "p_eval", lang, "B1")  # type: ignore[arg-type]
+        return lambda ctx, log: exercises(ctx, log, "p_eval", lang, "B1", message)  # type: ignore[arg-type]
     if tags & CORRECTION_TAGS:
         target = "en" if "ingles_ti" in tags else "pt"
         payload = CorrectionInput.model_validate(
@@ -99,6 +110,9 @@ def main() -> int:
         "--provider", choices=["anthropic", "ollama", "gemini"], default="anthropic"
     )
     parser.add_argument("--model", help="override the provider's default model (e.g. qwen3:4b)")
+    parser.add_argument(
+        "--no-think", action="store_true", help="Ollama: skip reasoning (faster on CPU)"
+    )
     parser.add_argument("--record", action="store_true")
     parser.add_argument("--yes", action="store_true", help="skip the cost confirmation")
     args = parser.parse_args()
@@ -122,6 +136,7 @@ def main() -> int:
     else:
         client = OllamaClient(
             default_model=args.model or os.environ.get("OLLAMA_MODEL") or DEFAULT_OLLAMA_MODEL,
+            think=False if args.no_think else None,
             # Loading a model on CPU can take minutes: keep a long timeout.
             http=httpx2.Client(
                 base_url="http://localhost:11434", transport=recorder, timeout=600.0
