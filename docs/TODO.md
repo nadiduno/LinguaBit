@@ -2,16 +2,27 @@
 
 ## Para a pessoa responsável decidir
 - [ ] Revisar os 32 pares do catálogo de reenquadramentos com alguém da área de carreira.
+- [ ] Credenciais da Anthropic para a execução real da Fase 1 (`ant auth login` ou `ANTHROPIC_API_KEY`).
+- [ ] Instalar o Ollama e baixar `qwen3:8b` (cerca de 5 GB) para o gate "execução com Ollama verde".
 
-## Fase 1 (Núcleo)
-- [ ] `LLMClient` com `AnthropicClient` (Haiku 5.5 padrão, Sonnet 5.5 secundário) e `OllamaClient` (alternativa sem crédito).
-- [ ] Teste de contrato com cassete confirmando os IDs `claude-haiku-5-5` e `claude-sonnet-5-5`.
-- [ ] Estimativa de custo com o endpoint de contagem de tokens (o novo tokenizador gera cerca de 30% mais tokens).
-- [ ] Instalar o Ollama e baixar `qwen3:8b` para os testes de fallback.
-- [ ] `pii_scrubber`, `pii_roundtrip`, `injection_sanitizer`, Evidence Map, `fidelity_validator`, `scorecard`,
-      `reenquadramento_catalog` (reaproveitar `linguabit.data_files.load_reframe_catalog`).
-- [ ] Parser de currículo (PDF, DOCX, TXT).
-- [ ] Agentes de idioma; medir a qualidade das explicações em crioulo haitiano e árabe.
+## Fase 1: gates pendentes de execução real
+- [ ] `uv run python scripts/eval_language_live.py --provider anthropic --record` (custo máximo ≈ US$ 0,02).
+- [ ] Revisar as respostas reais: tom R9, explicações em crioulo haitiano e árabe.
+- [ ] Trocar os cassetes sintéticos pelos gravados em `tests/cassettes/live/` e confirmar os IDs de modelo.
+- [ ] `uv run python scripts/eval_language_live.py --provider ollama`.
+
+## Limitações conhecidas (Fase 1)
+- O validador de fidelidade é lexical: pega números, cargos e diplomas inflados e frases proibidas do
+  catálogo, mas não entende paráfrases. A revisão humana continua obrigatória (R3).
+- O scrubber reconhece nomes informados ou apresentados ("meu nome é…"); nomes soltos no meio do texto
+  dependem de `known_names` (por exemplo, o cabeçalho do currículo).
+- O scorecard é por palavras-chave; serve como triagem, não como nota.
+
+## Fase 2 (Pipeline e CLI)
+- [ ] Roteador em código (língua materna, intenção, frustração antes da correção).
+- [ ] `recruiter_analyst` e `resume_writer` sobre o Evidence Map; Entrevista Guiada mínima (J1).
+- [ ] DOCX ATS-safe e TXT; CLI `linguabit chat` e `linguabit cv`.
+- [ ] Teste contrafactual de viés.
 
 ## Depois
 - [ ] Rever o ADR-0003 (hospedagem) antes de abrir para mais pessoas.
