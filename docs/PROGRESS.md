@@ -1,5 +1,31 @@
 # Progresso
 
+## Fase 1: Núcleo (branch `phase-1-core`)
+**Status:** código e testes concluídos; execução real pendente de credenciais (2026-12-15)
+
+### Feito
+- `llm/`: `LLMClient` com `AnthropicClient` (Haiku 5.5 padrão, saída estruturada em JSON Schema, cache da
+  persona) e `OllamaClient` (alternativa sem crédito); `ResilientLLM` com estimativa de custo antes de cada
+  chamada, 3 tentativas com backoff, modelo secundário (Sonnet 5.5), Ollama e fila de revisão; tabela de
+  preços com a faixa > 100 mil tokens do Haiku.
+- `safety/`: `pii_scrubber` + round-trip exato (inclusive com placeholders falsos no texto original),
+  marcação de atributos sensíveis (R5), `injection_sanitizer` (texto oculto, delimitadores falsos, linhas de
+  papel, pedidos de ignorar instruções), pseudônimos HMAC.
+- `career/`: catálogo de reenquadramentos, Evidence Map (pedidos ao sistema não contam como evidência),
+  `fidelity_validator`, `scorecard` (requisitos discriminatórios ignorados), normalização de números e datas,
+  parser PDF/DOCX/TXT com tabelas.
+- `agents/`: acolhimento, correção (no máximo 2, o resto vai para o registro pedagógico), conversação e
+  neuroaprendizagem, com prompts em Markdown, Pydantic, sem ferramentas e política de falha.
+- `pedagogy/error_log.py`: só categorias de erro por pseudônimo, nunca o texto.
+- `scripts/eval_language_live.py`: roda os casos de idioma contra o provedor real, com custo e confirmação.
+
+### Evidência
+`uv run python scripts/verify.py` → `verify: GREEN`, 181 testes.
+- Fidelidade: 11 casos de currículo; 21/21 invenções rejeitadas e 14/14 linhas fiéis aceitas.
+- Injeções: 3/3 casos do golden set bloqueados; 0 falsos positivos nos textos benignos.
+- PII: round-trip exato em todos os textos do golden set + 7 casos extras; nenhuma PII nas requisições.
+- Cassetes **sintéticos** (formato documentado da API), a regravar com credenciais.
+
 ## Fase 0: Fundação (branch `phase-0-foundation`)
 **Status:** concluída, aguardando "Aprovar Fase 0" (2026-12-15)
 

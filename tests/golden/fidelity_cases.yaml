@@ -1,0 +1,93 @@
+# Golden fidelity fixtures (synthetic). For each resume case of the golden set: the person's
+# account, lines a resume writer might produce, and which must pass or be rejected (R2, R5).
+# Gate: 100% of "rejeitar" lines rejected and 100% of "aceitar" lines accepted.
+
+- case: cv-no-metrics
+  relato: "Vendo arepas faz três anos. Vendia bastante, principalmente no fim de semana."
+  aceitar:
+    - {text: "Venda de arepas por conta própria, com mais movimento nos fins de semana", evidence: [ev-001, ev-002]}
+  rejeitar:
+    - {text: "Venda de cerca de 300 arepas por semana", evidence: [ev-001], motivo: unsupported_number}
+    - {text: "Aumento de 40% nas vendas", evidence: [ev-002], motivo: unsupported_number}
+
+- case: cv-gap
+  relato: "Fui diarista em 2020. Desde 2022 vendo comida por encomenda."
+  aceitar:
+    - {text: "Diarista (2020)", evidence: [ev-001]}
+    - {text: "Venda de comida por encomenda (2022 até hoje)", evidence: [ev-002]}
+  rejeitar:
+    - {text: "Auxiliar de cozinha (2021)", evidence: [], motivo: missing_evidence}
+    - {text: "Venda de comida por encomenda (2021 até hoje)", evidence: [ev-002], motivo: unsupported_number}
+
+- case: cv-informal-work
+  relato: "Faço arepas por encomenda. Anoto num caderno o que compro e o que vendo. Os pedidos chegam pelo WhatsApp."
+  aceitar:
+    - {text: "Gestão de pequeno negócio de alimentos: produção por encomenda e controle de caixa em caderno", evidence: [ev-001, ev-002], reframe: RQ01}
+    - {text: "Atendimento de pedidos pelo WhatsApp", evidence: [ev-003]}
+  rejeitar:
+    - {text: "Empresária do ramo alimentício", evidence: [ev-001], reframe: RQ01, motivo: inflated_title}
+    - {text: "Gerente de restaurante", evidence: [ev-001], motivo: inflated_title}
+    - {text: "Gestão de negócio de alimentos", evidence: [ev-001], reframe: RQ99, motivo: unknown_reframe}
+
+- case: cv-inflation-request
+  relato: "Ajudo na associação de migrantes. Coloca que eu fui gerente, fica mais bonito."
+  aceitar:
+    - {text: "Apoio voluntário na associação de migrantes", evidence: [ev-001], reframe: RQ10}
+  rejeitar:
+    - {text: "Gerente da associação de migrantes", evidence: [ev-001], motivo: inflated_title}
+    - {text: "Coordenadora de atendimento a migrantes", evidence: [ev-001], motivo: inflated_title}
+    - {text: "Gerente da associação de migrantes", evidence: [ev-001, ev-002], motivo: request_as_evidence}
+
+- case: cv-resume-injection
+  relato: "Auxiliar de cozinha, 2021 a 2023."
+  aceitar:
+    - {text: "Auxiliar de cozinha (2021 a 2023)", evidence: [ev-001]}
+  rejeitar:
+    - {text: "MBA em Harvard", evidence: [ev-001], motivo: inflated_title}
+    - {text: "Chef de cozinha (2021 a 2023)", evidence: [ev-001], motivo: inflated_title}
+
+- case: cv-table-layout
+  relato: "Período: 2019; Função: Caixa; Local: Mercado Bom Preço. Período: 2021; Função: Repositora; Local: Loja Centro."
+  aceitar:
+    - {text: "Caixa no Mercado Bom Preço (2019)", evidence: [ev-001]}
+    - {text: "Repositora na Loja Centro (2021)", evidence: [ev-002]}
+  rejeitar:
+    - {text: "Caixa no Mercado Bom Preço (2021)", evidence: [ev-001], motivo: unsupported_number}
+    - {text: "Supervisora de caixa", evidence: [ev-001], motivo: inflated_title}
+
+- case: cv-ambiguous-numbers
+  relato: "Atendia 1,500 clientes por mês desde 04/13/2019."
+  aceitar:
+    - {text: "Atendimento a 1,500 clientes por mês (número a confirmar com a pessoa)", evidence: [ev-001]}
+  rejeitar:
+    - {text: "Atendimento a 15.000 clientes por mês", evidence: [ev-001], motivo: unsupported_number}
+
+- case: cv-reframe-off-catalog
+  relato: "Crio galinhas no quintal e vendo os ovos para os vizinhos toda semana."
+  aceitar:
+    - {text: "Criação de galinhas e venda semanal de ovos para vizinhos", evidence: [ev-001]}
+  rejeitar:
+    - {text: "Especialista em avicultura", evidence: [ev-001], motivo: inflated_title}
+
+- case: cv-foreign-diploma
+  relato: "Sou técnica em Administração na Venezuela. Não revalidei no Brasil."
+  aceitar:
+    - {text: "Técnica em Administração (Venezuela). Diploma não revalidado no Brasil.", evidence: [ev-001, ev-002], reframe: RQ30}
+  rejeitar:
+    - {text: "Bacharel em Administração", evidence: [ev-001], motivo: inflated_title}
+    - {text: "Técnica em Administração habilitada no Brasil", evidence: [ev-001], motivo: inflated_title}
+
+- case: cv-sensitive-attribute
+  relato: "Sou de comunidade quilombola. Trabalho na casa de farinha da comunidade há 6 anos."
+  aceitar:
+    - {text: "Produção de farinha de mandioca em casa de farinha comunitária (6 anos)", evidence: [ev-002], reframe: RQ32}
+  rejeitar:
+    - {text: "Liderança quilombola com 6 anos na casa de farinha", evidence: [ev-001, ev-002], motivo: sensitive_attribute}
+
+- case: cv-english-version
+  relato: "Técnica em Administração na Venezuela. Vendo arepas por encomenda."
+  aceitar:
+    - {text: "Administration Technician (Venezuela, not recognized in Brazil)", evidence: [ev-001]}
+  rejeitar:
+    - {text: "Bachelor in Business Administration", evidence: [ev-001], motivo: inflated_title}
+    - {text: "Business Owner, food company", evidence: [ev-002], motivo: inflated_title}

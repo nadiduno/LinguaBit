@@ -1,0 +1,22 @@
+meta:
+  synthetic: true
+  note: "Model output that breaks R9 tone: must be rejected."
+interactions:
+  - request: {method: POST, path: /v1/messages/count_tokens}
+    response:
+      status: 200
+      json: {input_tokens: 640}
+  - request: {method: POST, path: /v1/messages}
+    response:
+      status: 200
+      json:
+        id: msg_synthetic_tone
+        type: message
+        role: assistant
+        model: claude-haiku-5-5
+        stop_reason: end_turn
+        stop_sequence: null
+        usage: {input_tokens: 640, output_tokens: 40}
+        content:
+          - type: text
+            text: '{"reply": "Você errou, mas tudo bem.", "asks_to_continue": false, "next_step": "Tente de novo."}'

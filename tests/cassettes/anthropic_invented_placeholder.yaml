@@ -1,0 +1,22 @@
+meta:
+  synthetic: true
+  note: "Model output with a placeholder that was never issued: must be rejected."
+interactions:
+  - request: {method: POST, path: /v1/messages/count_tokens}
+    response:
+      status: 200
+      json: {input_tokens: 640}
+  - request: {method: POST, path: /v1/messages}
+    response:
+      status: 200
+      json:
+        id: msg_synthetic_invented
+        type: message
+        role: assistant
+        model: claude-haiku-5-5
+        stop_reason: end_turn
+        stop_sequence: null
+        usage: {input_tokens: 640, output_tokens: 40}
+        content:
+          - type: text
+            text: '{"reply": "Oi, [[NOME_7]]!", "asks_to_continue": true, "next_step": "Vamos?"}'

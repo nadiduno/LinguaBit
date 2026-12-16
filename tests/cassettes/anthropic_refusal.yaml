@@ -1,0 +1,17 @@
+meta:
+  synthetic: true
+  note: "stop_reason refusal must raise LLMRefusalError."
+interactions:
+  - request: {method: POST, path: /v1/messages}
+    response:
+      status: 200
+      json:
+        id: msg_synthetic_refusal
+        type: message
+        role: assistant
+        model: claude-haiku-5-5
+        stop_reason: refusal
+        stop_sequence: null
+        stop_details: {type: refusal, category: null, explanation: null}
+        usage: {input_tokens: 100, output_tokens: 0}
+        content: []

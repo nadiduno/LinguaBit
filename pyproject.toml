@@ -5,7 +5,10 @@ description = "Language learning and career support for migrants, refugees, rive
 readme = "AGENTS.md"
 requires-python = "==3.11.*"
 dependencies = [
+    "anthropic>=2.21.0",
     "pydantic>=2.9,<3",
+    "pypdf>=7.4.0",
+    "python-docx>=1.2.0",
     "pyyaml>=6.0,<7",
 ]
 
