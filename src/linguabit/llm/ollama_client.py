@@ -22,9 +22,12 @@ class OllamaClient:
         default_model: str = DEFAULT_OLLAMA_MODEL,
         http: httpx2.Client | None = None,
         timeout_s: float = 300.0,
+        think: bool | None = None,
     ) -> None:
         self._http = http or httpx2.Client(base_url=host, timeout=timeout_s)
         self.default_model = default_model
+        # None keeps the model default. False skips reasoning: much faster on CPU-only machines.
+        self._think = think
 
     @staticmethod
     def _messages(request: LLMRequest) -> list[dict[str, str]]:
@@ -54,6 +57,8 @@ class OllamaClient:
         }
         if request.output_schema is not None:
             body["format"] = request.output_schema
+        if self._think is not None:
+            body["think"] = self._think
         try:
             resp = self._http.post("/api/chat", json=body)
             resp.raise_for_status()

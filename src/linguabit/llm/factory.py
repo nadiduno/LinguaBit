@@ -13,6 +13,15 @@ from linguabit.llm.pricing import GEMINI_FLASH_LITE, HAIKU, SONNET
 from linguabit.llm.resilient import CostNotifier, ResilientLLM, ReviewQueue
 
 
+def _optional_bool(value: str) -> bool | None:
+    value = value.strip().lower()
+    if value in {"true", "1", "yes"}:
+        return True
+    if value in {"false", "0", "no"}:
+        return False
+    return None
+
+
 @dataclass(frozen=True)
 class LLMConfig:
     provider: str = "auto"  # auto | anthropic | ollama
@@ -20,6 +29,7 @@ class LLMConfig:
     secondary_model: str = SONNET
     ollama_host: str = "http://localhost:11434"
     ollama_model: str = DEFAULT_OLLAMA_MODEL
+    ollama_think: bool | None = None
     gemini_api_key: str = ""
     gemini_model: str = GEMINI_FLASH_LITE
     gemini_paid_tier: bool = False
@@ -32,6 +42,7 @@ class LLMConfig:
             secondary_model=env.get("LLM_SECONDARY_MODEL") or SONNET,
             ollama_host=env.get("OLLAMA_HOST") or "http://localhost:11434",
             ollama_model=env.get("OLLAMA_MODEL") or DEFAULT_OLLAMA_MODEL,
+            ollama_think=_optional_bool(env.get("OLLAMA_THINK", "")),
             gemini_api_key=env.get("GEMINI_API_KEY", ""),
             gemini_model=env.get("GEMINI_MODEL") or GEMINI_FLASH_LITE,
             gemini_paid_tier=env.get("GEMINI_PAID_TIER", "").strip().lower() == "true",
@@ -59,7 +70,7 @@ def build_llm(
 ) -> Chain:
     warnings: list[str] = []
     ollama = ollama_client or OllamaClient(
-        host=config.ollama_host, default_model=config.ollama_model
+        host=config.ollama_host, default_model=config.ollama_model, think=config.ollama_think
     )
 
     gemini: LLMClient | None = None

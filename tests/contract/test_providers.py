@@ -2,10 +2,12 @@
 
 import json
 
+import httpx2
 import pytest
 
 from conftest import Cassette, anthropic_from, gemini_from, ollama_from
 from linguabit.llm.gemini_client import GeminiConfigError
+from linguabit.llm.ollama_client import OllamaClient
 from linguabit.llm.pricing import GEMINI_FLASH_LITE, HAIKU, cost_usd
 from linguabit.llm.types import (
     ChatMessage,
@@ -113,3 +115,13 @@ def test_ollama_chat_contract() -> None:
     assert sent["stream"] is False
     assert sent["messages"][0]["role"] == "system"
     assert sent["format"] == REQ.output_schema
+    assert "think" not in sent  # model default unless configured
+
+
+def test_ollama_think_false_is_sent() -> None:
+    cassette = Cassette.load("ollama_welcome")
+    http = httpx2.Client(
+        base_url="http://ollama.test", transport=httpx2.MockTransport(cassette.handler)
+    )
+    OllamaClient(http=http, think=False).complete(REQ)
+    assert cassette.requests[0]["body"]["think"] is False

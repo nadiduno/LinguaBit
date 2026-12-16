@@ -48,6 +48,12 @@ def test_gemini_free_tier_is_refused_with_warning() -> None:
     assert warnings and "GEMINI_PAID_TIER" in warnings[0]
 
 
+def test_ollama_think_flag_parsing() -> None:
+    assert LLMConfig.from_env({}).ollama_think is None
+    assert LLMConfig.from_env({"OLLAMA_THINK": "false"}).ollama_think is False
+    assert LLMConfig.from_env({"OLLAMA_THINK": "TRUE"}).ollama_think is True
+
+
 def test_ollama_primary_falls_back_to_gemini() -> None:
     env = {
         "LLM_PROVIDER": "ollama",
