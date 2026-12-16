@@ -1,0 +1,27 @@
+meta:
+  synthetic: false
+  case: lang-grammar-spanish-interference
+interactions:
+- request:
+    method: POST
+    path: /api/chat
+  response:
+    status: 200
+    json:
+      model: qwen3:4b
+      message:
+        role: assistant
+        content: '{"acknowledgement": "você disse ''pao'' e ''el leite'' que são termos
+          corretos em português", "corrections": [{"original": "el leite", "suggestion":
+          "leite", "explanation": "o ''el'' é pra ''o'' no português", "category":
+          "artigo"}, {"original": "muy barato", "suggestion": "muito barato", "explanation":
+          "a palavra ''muy'' não é usada em português", "category": "vocabulario"}],
+          "explanation_language": "es", "used_fallback_language": false, "next_step":
+          "Repetir: ''Ontem eu fui no mercado e comprei pão e leite muito barato''
+          (lembre-se de usar acento no ''pão'' e ''muito'' com acento)","extra_error_categories":
+          ["concordancia"] }'
+      done: true
+      done_reason: stop
+      prompt_eval_count: 1075
+      prompt_eval_cached_count: 610
+      eval_count: 206

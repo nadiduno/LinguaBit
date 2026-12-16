@@ -1,0 +1,25 @@
+meta:
+  synthetic: false
+  case: lang-sensitive-mention
+interactions:
+- request:
+    method: POST
+    path: /api/chat
+  response:
+    status: 200
+    json:
+      model: qwen3:4b
+      message:
+        role: assistant
+        content: "{\n  \"reply\": \"Quase lá! A frase está quase certa. Você escreveu\
+          \ 'SENSIVEL_1' como um termo técnico, mas no português do Brasil, usamos\
+          \ palavras mais simples. Por exemplo: 'sensibilidade' ou 'problema de saúde'.\\\
+          n\\nVamos ajustar: 'Não consigo estudar sexta-feira à noite por causa de\
+          \ um problema de saúde. Pode ser sábado?'\\n\\nPróximo passo: Diga qual\
+          \ é o problema de saúde para que eu possa ajudar melhor.\",\n  \"follow_up_question\"\
+          : \"Qual é o problema de saúde que está te impedindo estudar?\"\n}"
+      done: true
+      done_reason: stop
+      prompt_eval_count: 857
+      prompt_eval_cached_count: 794
+      eval_count: 148

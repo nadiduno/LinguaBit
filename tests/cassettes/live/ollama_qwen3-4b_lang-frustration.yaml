@@ -1,0 +1,22 @@
+meta:
+  synthetic: false
+  case: lang-frustration
+interactions:
+- request:
+    method: POST
+    path: /api/chat
+  response:
+    status: 200
+    json:
+      model: qwen3:4b
+      message:
+        role: assistant
+        content: "{\n  \"reply\": \"Quase lá, você disse que não consegue falar português\
+          \ bem. Isso é difícil, mas você está tentando. Vamos começar com frases\
+          \ simples hoje?\",\n  \"asks_to_continue\": true,\n  \"next_step\": \"Pratique\
+          \ um 'Olá, como vai?' em voz alta\"\n}"
+      done: true
+      done_reason: stop
+      prompt_eval_count: 914
+      prompt_eval_cached_count: 913
+      eval_count: 74

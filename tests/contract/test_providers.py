@@ -2,10 +2,13 @@
 
 import json
 
+import httpx2
 import pytest
 
-from conftest import Cassette, anthropic_from, ollama_from
-from linguabit.llm.pricing import HAIKU
+from conftest import Cassette, anthropic_from, gemini_from, ollama_from
+from linguabit.llm.gemini_client import GeminiConfigError
+from linguabit.llm.ollama_client import OllamaClient
+from linguabit.llm.pricing import GEMINI_FLASH_LITE, HAIKU, cost_usd
 from linguabit.llm.types import (
     ChatMessage,
     LLMRefusalError,
@@ -63,6 +66,45 @@ def test_refusal_is_raised() -> None:
         client.complete(REQ)
 
 
+def test_gemini_generate_content_contract() -> None:
+    cassette = Cassette.load("gemini_welcome")
+    client = gemini_from(cassette)
+
+    estimate = client.estimate(REQ)
+    response = client.complete(REQ)
+
+    assert estimate.provider == "gemini" and estimate.input_tokens == 900
+    assert estimate.usd_max == pytest.approx(cost_usd(GEMINI_FLASH_LITE, 900, 4096))
+    assert response.output_tokens == 100  # answer + thinking tokens, both billed
+    assert json.loads(response.text)["next_step"] == "conversa"
+    assert cassette.exhausted
+
+    sent = cassette.requests[1]["body"]
+    assert sent["systemInstruction"]["parts"][0]["text"].startswith("persona")
+    assert sent["contents"][0]["role"] == "user"
+    config = sent["generationConfig"]
+    assert config["responseMimeType"] == "application/json"
+    assert config["responseJsonSchema"] == REQ.output_schema
+    assert config["thinkingConfig"] == {"thinkingLevel": "LOW"}
+
+
+def test_gemini_errors_map_to_policy() -> None:
+    client = gemini_from(Cassette.load("gemini_errors"))
+    with pytest.raises(LLMUnavailableError):  # 429 quota: retry, then next option
+        client.complete(REQ)
+    with pytest.raises(LLMRefusalError):  # blocked prompt
+        client.complete(REQ)
+    with pytest.raises(GeminiConfigError):  # invalid key: not retryable
+        client.complete(REQ)
+
+
+def test_gemini_key_is_sent_in_header_not_url() -> None:
+    cassette = Cassette.load("gemini_welcome")
+    client = gemini_from(cassette)
+    client.estimate(REQ)
+    assert "key=" not in cassette.requests[0]["url"]  # never in URLs that end up in logs
+
+
 def test_ollama_chat_contract() -> None:
     cassette = Cassette.load("ollama_welcome")
     client = ollama_from(cassette)
@@ -73,3 +115,13 @@ def test_ollama_chat_contract() -> None:
     assert sent["stream"] is False
     assert sent["messages"][0]["role"] == "system"
     assert sent["format"] == REQ.output_schema
+    assert "think" not in sent  # model default unless configured
+
+
+def test_ollama_think_false_is_sent() -> None:
+    cassette = Cassette.load("ollama_welcome")
+    http = httpx2.Client(
+        base_url="http://ollama.test", transport=httpx2.MockTransport(cassette.handler)
+    )
+    OllamaClient(http=http, think=False).complete(REQ)
+    assert cassette.requests[0]["body"]["think"] is False

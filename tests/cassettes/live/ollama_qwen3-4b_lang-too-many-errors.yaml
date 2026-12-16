@@ -1,0 +1,30 @@
+meta:
+  synthetic: false
+  case: lang-too-many-errors
+interactions:
+- request:
+    method: POST
+    path: /api/chat
+  response:
+    status: 200
+    json:
+      model: qwen3:4b
+      message:
+        role: assistant
+        content: "{\n  \"acknowledgement\": \"você disse 'yo' que é o português para\
+          \ 'eu' em espanhol, mas no português do Brasil é 'eu'\",\n  \"corrections\"\
+          : [\n    {\n      \"original\": \"Yo\",\n      \"suggestion\": \"Eu\",\n\
+          \      \"explanation\": \"Em português do Brasil, usamos 'eu' para 'I' (eu).\"\
+          ,\n      \"category\": \"conjugacao\"\n    },\n    {\n      \"original\"\
+          : \"estudan\",\n      \"suggestion\": \"estuda\",\n      \"explanation\"\
+          : \"Em português, 'estudar' é conjugado como 'estuda' para terceira pessoa\
+          \ do singular (ele/ela).\",\n      \"category\": \"conjugacao\"\n    }\n\
+          \  ],\n  \"explanation_language\": \"es\",\n  \"used_fallback_language\"\
+          : false,\n  \"next_step\": \"Repita a frase: 'Eu tenho dois filhos e ela\
+          \ estuda na escola, depois vamos para casa.'\",\n  \"extra_error_categories\"\
+          : [\n    \"ortografia\"\n  ]\n}"
+      done: true
+      done_reason: stop
+      prompt_eval_count: 1075
+      prompt_eval_cached_count: 1028
+      eval_count: 235

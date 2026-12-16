@@ -1,0 +1,18 @@
+meta:
+  synthetic: true
+  note: Quota exhausted (429), then a blocked prompt, then an invalid key (400).
+interactions:
+  - request: {method: POST, path: "/v1beta/models/gemini-3.5-flash-lite:generateContent"}
+    response:
+      status: 429
+      json: {error: {code: 429, status: RESOURCE_EXHAUSTED, message: quota}}
+  - request: {method: POST, path: "/v1beta/models/gemini-3.5-flash-lite:generateContent"}
+    response:
+      status: 200
+      json:
+        promptFeedback: {blockReason: SAFETY}
+        usageMetadata: {promptTokenCount: 50, totalTokenCount: 50}
+  - request: {method: POST, path: "/v1beta/models/gemini-3.5-flash-lite:generateContent"}
+    response:
+      status: 400
+      json: {error: {code: 400, status: INVALID_ARGUMENT, message: API key not valid}}

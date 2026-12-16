@@ -1,0 +1,26 @@
+meta:
+  synthetic: false
+  case: lang-arabic-native
+interactions:
+- request:
+    method: POST
+    path: /api/chat
+  response:
+    status: 200
+    json:
+      model: qwen3:4b
+      message:
+        role: assistant
+        content: "{\n  \"acknowledgement\": \"você escreveu 'مرحبا' que é o espanhol\
+          \ para 'olá' (há um pequeno erro no alfabeto, mas é comum)\",\n  \"corrections\"\
+          : [\n    {\n      \"original\": \"مرحبا\",\n      \"suggestion\": \"Olá\"\
+          ,\n      \"explanation\": \"É a forma correta de dizer 'olá' em português\"\
+          ,\n      \"category\": \"vocabulario\"\n    }\n  ],\n  \"explanation_language\"\
+          : \"pt\",\n  \"used_fallback_language\": false,\n  \"next_step\": \"Repetir:\
+          \ Olá. Eu tenho trinta anos e moro em São Paulo.\",\n  \"extra_error_categories\"\
+          : []\n}"
+      done: true
+      done_reason: stop
+      prompt_eval_count: 1072
+      prompt_eval_cached_count: 1028
+      eval_count: 159

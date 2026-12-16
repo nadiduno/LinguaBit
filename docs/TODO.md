@@ -3,9 +3,21 @@
 ## Para a pessoa responsável decidir
 - [ ] Revisar os 32 pares do catálogo de reenquadramentos com alguém da área de carreira.
 - [ ] Credenciais da Anthropic para a execução real da Fase 1 (`ant auth login` ou `ANTHROPIC_API_KEY`).
-- [ ] Instalar o Ollama e baixar `qwen3:8b` (cerca de 5 GB) para o gate "execução com Ollama verde".
+- [x] Instalar o Ollama e baixar `qwen3:8b` (2026-12-16).
+- [x] `qwen3:4b` baixado (2026-12-16); roda só com `OLLAMA_THINK=false` (cerca de 50 s por caso).
+- [ ] Gate "execução com Ollama verde" **não atingido**: revisão humana aprovou 4/10. Decidir se o
+  Ollama local fica só como último recurso com revisão humana de toda resposta, ou sai da cadeia
+  neste computador.
+- [ ] Rodar de novo com o `qwen3:4b` depois das correções para medir quantas respostas passam agora.
+- [x] Gemini (ADR-0006) aprovado em 2026-12-16.
+- [ ] Gemini: criar a chave num projeto Google Cloud **com faturamento ativo** e definir
+  `GEMINI_API_KEY` e `GEMINI_PAID_TIER=true` no `.env`; depois rodar
+  `eval_language_live.py --provider gemini --record` (cerca de US$ 0,10).
+- [ ] Decidir o papel do Ollama neste computador: (a) último recurso com revisão humana de toda
+  resposta (recomendado) ou (b) fora da cadeia.
+- [ ] Confirmar ao vivo no Gemini: `responseJsonSchema` com `$defs`/`$ref`, `thinkingLevel` no flash-lite.
 
-## Fase 1: gates pendentes de execução real
+## Fase 1: execução real adiada (fase aprovada sem ela em 2026-12-16)
 - [ ] `uv run python scripts/eval_language_live.py --provider anthropic --record` (custo máximo ≈ US$ 0,02).
 - [ ] Revisar as respostas reais: tom R9, explicações em crioulo haitiano e árabe.
 - [ ] Trocar os cassetes sintéticos pelos gravados em `tests/cassettes/live/` e confirmar os IDs de modelo.

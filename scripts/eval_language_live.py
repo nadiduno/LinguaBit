@@ -6,12 +6,14 @@ Optionally records the HTTP exchanges as cassettes in tests/cassettes/live/.
 Usage:
   uv run python scripts/eval_language_live.py --provider anthropic [--record] [--yes]
   uv run python scripts/eval_language_live.py --provider ollama
+  uv run python scripts/eval_language_live.py --provider gemini   (GEMINI_PAID_TIER=true)
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -39,7 +41,8 @@ from linguabit.agents.language import (  # noqa: E402
 from linguabit.data_files import GoldenCase, load_golden_cases  # noqa: E402
 from linguabit.llm.anthropic_client import AnthropicClient  # noqa: E402
 from linguabit.llm.client import LLMClient  # noqa: E402
-from linguabit.llm.ollama_client import OllamaClient  # noqa: E402
+from linguabit.llm.gemini_client import GEMINI_BASE_URL, GeminiClient  # noqa: E402
+from linguabit.llm.ollama_client import DEFAULT_OLLAMA_MODEL, OllamaClient  # noqa: E402
 from linguabit.llm.resilient import MemoryReviewQueue, PrintNotifier, ResilientLLM  # noqa: E402
 from linguabit.pedagogy.error_log import ErrorLog  # noqa: E402
 
@@ -59,10 +62,21 @@ class RecordingTransport(httpx2.BaseTransport):
         self.interactions.append(
             {
                 "request": {"method": request.method, "path": request.url.path},
-                "response": {"status": response.status_code, "json": response.json()},
+                "response": {"status": response.status_code, "json": strip_timing(response.json())},
             }
         )
         return response
+
+
+def strip_timing(data: Any) -> Any:
+    """Drop timestamps and durations: useless for replay and long digit runs look like phones."""
+    if isinstance(data, dict):
+        return {
+            k: strip_timing(v)
+            for k, v in data.items()
+            if k != "created_at" and not k.endswith("_duration")
+        }
+    return data
 
 
 def _runner(case: GoldenCase) -> Callable[[AgentContext, ErrorLog], BaseModel] | None:
@@ -77,7 +91,7 @@ def _runner(case: GoldenCase) -> Callable[[AgentContext, ErrorLog], BaseModel] |
             WelcomeInput.model_validate({"message": message, "native_language": lang}), ctx
         )
     if "pedido_exercicio" in tags:
-        return lambda ctx, log: exercises(ctx, log, "p_eval", lang, "B1")  # type: ignore[arg-type]
+        return lambda ctx, log: exercises(ctx, log, "p_eval", lang, "B1", message)  # type: ignore[arg-type]
     if tags & CORRECTION_TAGS:
         target = "en" if "ingles_ti" in tags else "pt"
         payload = CorrectionInput.model_validate(
@@ -92,7 +106,13 @@ def _runner(case: GoldenCase) -> Callable[[AgentContext, ErrorLog], BaseModel] |
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--provider", choices=["anthropic", "ollama"], default="anthropic")
+    parser.add_argument(
+        "--provider", choices=["anthropic", "ollama", "gemini"], default="anthropic"
+    )
+    parser.add_argument("--model", help="override the provider's default model (e.g. qwen3:4b)")
+    parser.add_argument(
+        "--no-think", action="store_true", help="Ollama: skip reasoning (faster on CPU)"
+    )
     parser.add_argument("--record", action="store_true")
     parser.add_argument("--yes", action="store_true", help="skip the cost confirmation")
     args = parser.parse_args()
@@ -104,10 +124,26 @@ def main() -> int:
             max_retries=0, http_client=anthropic.DefaultHttpxClient(transport=recorder)
         )
         client = AnthropicClient(sdk=sdk)
+    elif args.provider == "gemini":
+        # Paid tier only (ADR-0006): the free tier lets Google train on and read the text.
+        if os.environ.get("GEMINI_PAID_TIER", "").lower() != "true":
+            print("Defina GEMINI_PAID_TIER=true (plano pago) antes de usar o Gemini (ADR-0006).")
+            return 1
+        client = GeminiClient(
+            api_key=os.environ.get("GEMINI_API_KEY", ""),
+            http=httpx2.Client(base_url=GEMINI_BASE_URL, transport=recorder, timeout=120.0),
+        )
     else:
         client = OllamaClient(
-            http=httpx2.Client(base_url="http://localhost:11434", transport=recorder)
+            default_model=args.model or os.environ.get("OLLAMA_MODEL") or DEFAULT_OLLAMA_MODEL,
+            think=False if args.no_think else None,
+            # Loading a model on CPU can take minutes: keep a long timeout.
+            http=httpx2.Client(
+                base_url="http://localhost:11434", transport=recorder, timeout=600.0
+            ),
         )
+    if args.model and args.provider != "ollama":
+        client.default_model = args.model
 
     cases = [(c, r) for c in load_golden_cases() if c.categoria == "idioma" and (r := _runner(c))]
     # Rough upper bound before spending: ~1.5k input tokens and max 4096 output tokens per case.
@@ -115,7 +151,7 @@ def main() -> int:
 
     upper = (
         len(cases) * cost_usd(client.default_model, 1_500, 4_096)
-        if args.provider == "anthropic"
+        if args.provider != "ollama"
         else 0.0
     )
     print(f"{len(cases)} casos de idioma com {args.provider}/{client.default_model}.")
@@ -138,13 +174,14 @@ def main() -> int:
         except AgentFailure as exc:
             failures += 1
             print(f"\n[FALHA] {case.id}: {exc}")
-        if args.record:
+        if args.record and recorder.interactions:
             LIVE_CASSETTES.mkdir(parents=True, exist_ok=True)
             data = {
                 "meta": {"synthetic": False, "case": case.id},
                 "interactions": recorder.interactions,
             }
-            (LIVE_CASSETTES / f"{args.provider}_{case.id}.yaml").write_text(
+            tag = client.default_model.replace(":", "-")
+            (LIVE_CASSETTES / f"{args.provider}_{tag}_{case.id}.yaml").write_text(
                 yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding="utf-8"
             )
         recorder.interactions = []
