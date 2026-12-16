@@ -18,6 +18,9 @@
   neuroaprendizagem, com prompts em Markdown, Pydantic, sem ferramentas e política de falha.
 - `pedagogy/error_log.py`: só categorias de erro por pseudônimo, nunca o texto.
 - `scripts/eval_language_live.py`: roda os casos de idioma contra o provedor real, com custo e confirmação.
+- 2026-12-16: `GeminiClient` (REST, plano pago) como última alternativa depois do Ollama (ADR-0006);
+  `factory.build_llm` monta a cadeia a partir do `.env`; `ResilientLLM` aceita várias alternativas em ordem.
+- 2026-12-16: Ollama 0.40.22 instalado e `qwen3:8b` baixado, mas o modelo não carrega por falta de RAM.
 
 ### Evidência
 `uv run python scripts/verify.py` → `verify: GREEN`, 181 testes.
