@@ -9,11 +9,15 @@
   Ollama local fica só como último recurso com revisão humana de toda resposta, ou sai da cadeia
   neste computador.
 - [ ] Rodar de novo com o `qwen3:4b` depois das correções para medir quantas respostas passam agora.
-- [ ] Gemini (ADR-0006): aprovar o ADR; se quiser usar, criar a chave num projeto Google Cloud **com
-  faturamento ativo** e definir `GEMINI_API_KEY` e `GEMINI_PAID_TIER=true` no `.env`.
+- [x] Gemini (ADR-0006) aprovado em 2026-12-16.
+- [ ] Gemini: criar a chave num projeto Google Cloud **com faturamento ativo** e definir
+  `GEMINI_API_KEY` e `GEMINI_PAID_TIER=true` no `.env`; depois rodar
+  `eval_language_live.py --provider gemini --record` (cerca de US$ 0,10).
+- [ ] Decidir o papel do Ollama neste computador: (a) último recurso com revisão humana de toda
+  resposta (recomendado) ou (b) fora da cadeia.
 - [ ] Confirmar ao vivo no Gemini: `responseJsonSchema` com `$defs`/`$ref`, `thinkingLevel` no flash-lite.
 
-## Fase 1: gates pendentes de execução real
+## Fase 1: execução real adiada (fase aprovada sem ela em 2026-12-16)
 - [ ] `uv run python scripts/eval_language_live.py --provider anthropic --record` (custo máximo ≈ US$ 0,02).
 - [ ] Revisar as respostas reais: tom R9, explicações em crioulo haitiano e árabe.
 - [ ] Trocar os cassetes sintéticos pelos gravados em `tests/cassettes/live/` e confirmar os IDs de modelo.

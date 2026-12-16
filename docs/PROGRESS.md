@@ -1,7 +1,8 @@
 # Progresso
 
 ## Fase 1: Núcleo (branch `phase-1-core`)
-**Status:** código e testes concluídos; execução real pendente de credenciais (2026-12-15)
+**Status:** aprovada em 2026-12-16 ("aprovar fase 1 sem anthropic e com gemini"). A execução real
+com Claude foi dispensada nesta fase; o ADR-0006 (Gemini, plano pago) foi aceito. Integrada na `main`.
 
 ### Feito
 - `llm/`: `LLMClient` com `AnthropicClient` (Haiku 5.5 padrão, saída estruturada em JSON Schema, cache da
