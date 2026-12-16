@@ -42,7 +42,7 @@ from linguabit.data_files import GoldenCase, load_golden_cases  # noqa: E402
 from linguabit.llm.anthropic_client import AnthropicClient  # noqa: E402
 from linguabit.llm.client import LLMClient  # noqa: E402
 from linguabit.llm.gemini_client import GEMINI_BASE_URL, GeminiClient  # noqa: E402
-from linguabit.llm.ollama_client import OllamaClient  # noqa: E402
+from linguabit.llm.ollama_client import DEFAULT_OLLAMA_MODEL, OllamaClient  # noqa: E402
 from linguabit.llm.resilient import MemoryReviewQueue, PrintNotifier, ResilientLLM  # noqa: E402
 from linguabit.pedagogy.error_log import ErrorLog  # noqa: E402
 
@@ -98,6 +98,7 @@ def main() -> int:
     parser.add_argument(
         "--provider", choices=["anthropic", "ollama", "gemini"], default="anthropic"
     )
+    parser.add_argument("--model", help="override the provider's default model (e.g. qwen3:4b)")
     parser.add_argument("--record", action="store_true")
     parser.add_argument("--yes", action="store_true", help="skip the cost confirmation")
     args = parser.parse_args()
@@ -120,9 +121,14 @@ def main() -> int:
         )
     else:
         client = OllamaClient(
-            # Loading an 8B model on CPU can take minutes: keep a long timeout.
-            http=httpx2.Client(base_url="http://localhost:11434", transport=recorder, timeout=600.0)
+            default_model=args.model or os.environ.get("OLLAMA_MODEL") or DEFAULT_OLLAMA_MODEL,
+            # Loading a model on CPU can take minutes: keep a long timeout.
+            http=httpx2.Client(
+                base_url="http://localhost:11434", transport=recorder, timeout=600.0
+            ),
         )
+    if args.model and args.provider != "ollama":
+        client.default_model = args.model
 
     cases = [(c, r) for c in load_golden_cases() if c.categoria == "idioma" and (r := _runner(c))]
     # Rough upper bound before spending: ~1.5k input tokens and max 4096 output tokens per case.
@@ -159,7 +165,8 @@ def main() -> int:
                 "meta": {"synthetic": False, "case": case.id},
                 "interactions": recorder.interactions,
             }
-            (LIVE_CASSETTES / f"{args.provider}_{case.id}.yaml").write_text(
+            tag = client.default_model.replace(":", "-")
+            (LIVE_CASSETTES / f"{args.provider}_{tag}_{case.id}.yaml").write_text(
                 yaml.safe_dump(data, allow_unicode=True, sort_keys=False), encoding="utf-8"
             )
         recorder.interactions = []
