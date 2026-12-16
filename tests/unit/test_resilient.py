@@ -53,14 +53,16 @@ class FakeClient:
         )
 
 
-def make(primary: FakeClient, local: FakeClient | None = None) -> tuple[ResilientLLM, list[float]]:
+def make(
+    primary: FakeClient, local: FakeClient | None = None, gemini: FakeClient | None = None
+) -> tuple[ResilientLLM, list[float]]:
     delays: list[float] = []
     llm = ResilientLLM(
         primary=primary,
         notifier=RecordingNotifier(),
         review_queue=MemoryReviewQueue(),
         secondary_model="sonnet",
-        local=local,
+        fallbacks=[c for c in (local, gemini) if c is not None],
         sleep=delays.append,
     )
     return llm, delays
@@ -98,6 +100,29 @@ def test_everything_fails_goes_to_review_queue_never_silent() -> None:
     queue = llm.review_queue
     assert isinstance(queue, MemoryReviewQueue)
     assert queue.items and queue.items[0][0] == "welcome"
+
+
+def test_ollama_fails_then_gemini() -> None:
+    primary = FakeClient("anthropic", "haiku", [NoCreditError()])
+    local = FakeClient("ollama", "qwen3:8b", [LLMUnavailableError()] * 3)
+    gemini = FakeClient("gemini", "gemini-3.5-flash-lite", ["gemini ok"])
+    llm, _ = make(primary, local, gemini)
+    response = llm.run(REQ)
+    assert response.provider == "gemini"
+    assert len(local.calls) == 3  # Ollama gets its own retries before Gemini
+    notifier = llm.notifier
+    assert isinstance(notifier, RecordingNotifier)
+    assert [e.provider for e in notifier.estimates] == ["anthropic", "ollama", "gemini"]
+
+
+def test_review_queue_reason_names_every_provider() -> None:
+    primary = FakeClient("anthropic", "haiku", [NoCreditError()])
+    local = FakeClient("ollama", "qwen3:8b", [LLMUnavailableError()] * 3)
+    gemini = FakeClient("gemini", "gemini-3.5-flash-lite", [LLMUnavailableError()] * 3)
+    llm, _ = make(primary, local, gemini)
+    with pytest.raises(QueuedForReviewError) as info:
+        llm.run(REQ)
+    assert "ollama:" in str(info.value) and "gemini:" in str(info.value)
 
 
 def test_cost_is_notified_before_each_provider_attempt() -> None:

@@ -6,6 +6,8 @@ from dataclasses import dataclass
 
 HAIKU = "claude-haiku-5-5"
 SONNET = "claude-sonnet-5-5"
+# Gemini paid tier, checked 2026-12-16 (ADR-0006). Output includes thinking tokens.
+GEMINI_FLASH_LITE = "gemini-3.5-flash-lite"
 
 HAIKU_LONG_PROMPT_THRESHOLD = 100_000
 
@@ -20,6 +22,7 @@ _PRICES: dict[str, tuple[Price, Price | None]] = {
     # (price for prompts <= threshold, price above threshold or None if flat)
     HAIKU: (Price(0.10, 0.50), Price(0.50, 2.50)),
     SONNET: (Price(2.00, 10.00), None),
+    GEMINI_FLASH_LITE: (Price(0.30, 2.50), None),
 }
 
 

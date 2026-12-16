@@ -21,7 +21,7 @@ def make_ctx(cassette: Cassette, local: Cassette | None = None) -> AgentContext:
         notifier=RecordingNotifier(),
         review_queue=MemoryReviewQueue(),
         secondary_model="claude-sonnet-5-5",
-        local=ollama_from(local) if local else None,
+        fallbacks=[ollama_from(local)] if local else [],
         sleep=lambda _s: None,
     )
     return AgentContext(llm=llm, known_names=("Mariela Rondón",))

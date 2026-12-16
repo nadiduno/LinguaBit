@@ -1,15 +1,16 @@
 """Failure policy and cost gate shared by every LLM call.
 
-Order (spec 1.1): estimate and notify the cost (R7) -> up to 3 attempts with backoff on the
-primary model -> secondary model -> local provider when there is no credit or the paid
-provider stays down -> educator review queue. Never fail silently.
+Order (spec 1.1, ADR-0006): estimate and notify the cost (R7) -> up to 3 attempts with backoff
+on the primary model -> secondary model -> fallback providers in order (Ollama, then Gemini paid
+tier) when there is no credit or the provider stays down -> educator review queue. Never fail
+silently.
 """
 
 from __future__ import annotations
 
 import json
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
@@ -80,7 +81,7 @@ class ResilientLLM:
     notifier: CostNotifier
     review_queue: ReviewQueue
     secondary_model: str | None = None
-    local: LLMClient | None = None
+    fallbacks: Sequence[LLMClient] = ()
     attempts: int = 3
     base_delay_s: float = 1.0
     sleep: Callable[[float], None] = time.sleep
@@ -113,11 +114,11 @@ class ResilientLLM:
                 except LLMError as exc2:
                     reasons.append(f"secondary:{type(exc2).__name__}")
 
-        if self.local is not None:
+        for fallback in self.fallbacks:
             try:
-                return self._try(self.local, request, None)
+                return self._try(fallback, request, None)
             except LLMError as exc:
-                reasons.append(f"local:{type(exc).__name__}")
+                reasons.append(f"{fallback.name}:{type(exc).__name__}")
 
         reason = ",".join(reasons)
         self.review_queue.enqueue(request.task, reason)
