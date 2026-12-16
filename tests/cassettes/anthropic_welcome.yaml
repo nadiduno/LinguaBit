@@ -1,0 +1,25 @@
+meta:
+  synthetic: true
+  note: "Built from the documented Messages API shape; re-record once credentials exist."
+interactions:
+  - request: {method: POST, path: /v1/messages/count_tokens}
+    response:
+      status: 200
+      json: {input_tokens: 640}
+  - request: {method: POST, path: /v1/messages}
+    response:
+      status: 200
+      json:
+        id: msg_synthetic_welcome
+        type: message
+        role: assistant
+        model: claude-haiku-5-5
+        stop_reason: end_turn
+        stop_sequence: null
+        usage: {input_tokens: 640, output_tokens: 95}
+        content:
+          - type: text
+            text: |
+              {"reply": "Oi, [[NOME_1]]. Aprender uma língua nova cansa mesmo, e você já está conversando comigo em português. Isso é muito! (¡Ya estás hablando portugués conmigo!)",
+               "asks_to_continue": true,
+               "next_step": "Quer continuar agora ou prefere outra hora?"}

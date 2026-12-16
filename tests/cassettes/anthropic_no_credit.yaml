@@ -1,0 +1,10 @@
+meta:
+  synthetic: true
+  note: "402 billing_error on the first call: the policy must switch to Ollama."
+interactions:
+  - request: {method: POST, path: /v1/messages/count_tokens}
+    response:
+      status: 402
+      json:
+        type: error
+        error: {type: billing_error, message: "Your credit balance is too low."}

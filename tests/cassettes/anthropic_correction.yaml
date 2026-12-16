@@ -1,0 +1,32 @@
+meta:
+  synthetic: true
+  note: "Built from the documented Messages API shape; re-record with scripts/record_cassettes.py once credentials exist."
+interactions:
+  - request: {method: POST, path: /v1/messages/count_tokens}
+    response:
+      status: 200
+      json: {input_tokens: 812}
+  - request: {method: POST, path: /v1/messages}
+    response:
+      status: 200
+      json:
+        id: msg_synthetic_correction
+        type: message
+        role: assistant
+        model: claude-haiku-5-5
+        stop_reason: end_turn
+        stop_sequence: null
+        usage: {input_tokens: 812, output_tokens: 240}
+        content:
+          - type: text
+            text: |
+              {"acknowledgement": "Muito bem, [[NOME_1]]: 'Ontem eu fui' está perfeito!",
+               "corrections": [
+                 {"original": "pao", "suggestion": "pão", "explanation": "En portugués, 'pão' lleva tilde (~) y suena nasal.", "category": "nasalizacao"},
+                 {"original": "el leite", "suggestion": "o leite", "explanation": "En portugués el artículo masculino es 'o'.", "category": "artigo"},
+                 {"original": "muy barato", "suggestion": "muito barato", "explanation": "'Muy' es español; en portugués se dice 'muito'.", "category": "vocabulario"}
+               ],
+               "explanation_language": "es",
+               "used_fallback_language": false,
+               "next_step": "Quase lá, vamos ajustar: repita a frase com 'pão' e 'o leite'.",
+               "extra_error_categories": ["preposicao"]}
