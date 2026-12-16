@@ -4,8 +4,11 @@
 - [ ] Revisar os 32 pares do catálogo de reenquadramentos com alguém da área de carreira.
 - [ ] Credenciais da Anthropic para a execução real da Fase 1 (`ant auth login` ou `ANTHROPIC_API_KEY`).
 - [x] Instalar o Ollama e baixar `qwen3:8b` (2026-12-16).
-- [ ] `qwen3:8b` não carrega neste computador (7,9 GB de RAM, 0,4 GB livres): decidir se baixamos um
-  modelo menor (`qwen3:4b`, cerca de 2,5 GB) para o gate "execução com Ollama verde".
+- [x] `qwen3:4b` baixado (2026-12-16); roda só com `OLLAMA_THINK=false` (cerca de 50 s por caso).
+- [ ] Gate "execução com Ollama verde" **não atingido**: revisão humana aprovou 4/10. Decidir se o
+  Ollama local fica só como último recurso com revisão humana de toda resposta, ou sai da cadeia
+  neste computador.
+- [ ] Rodar de novo com o `qwen3:4b` depois das correções para medir quantas respostas passam agora.
 - [ ] Gemini (ADR-0006): aprovar o ADR; se quiser usar, criar a chave num projeto Google Cloud **com
   faturamento ativo** e definir `GEMINI_API_KEY` e `GEMINI_PAID_TIER=true` no `.env`.
 - [ ] Confirmar ao vivo no Gemini: `responseJsonSchema` com `$defs`/`$ref`, `thinkingLevel` no flash-lite.

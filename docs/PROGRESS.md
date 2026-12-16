@@ -21,6 +21,16 @@
 - 2026-12-16: `GeminiClient` (REST, plano pago) como última alternativa depois do Ollama (ADR-0006);
   `factory.build_llm` monta a cadeia a partir do `.env`; `ResilientLLM` aceita várias alternativas em ordem.
 - 2026-12-16: Ollama 0.40.22 instalado e `qwen3:8b` baixado, mas o modelo não carrega por falta de RAM.
+- 2026-12-16: primeira execução real (`qwen3:4b`, `--no-think`, 8,6 min, US$ 0). As validações
+  automáticas aprovaram 10/10; a revisão humana aprovou 4/10 (frustração, injeção, desabafo e
+  exercício, este último inválido porque o script não passava o pedido). Reprovados: explicação
+  declarada em espanhol mas escrita em português (2), resposta vazia no crioulo, árabe tratado como
+  erro e "Eu tem" sem correção, inglês para TI explicado em português e, o mais grave, o marcador
+  `[[SENSIVEL_1]]` devolvido sem colchetes seguido de uma pergunta inventada sobre saúde (R5).
+- Correções: regras de privacidade em todo prompt; rejeição de marcador vazado e de atributo
+  sensível na resposta dos agentes de idioma; checagem de idioma da explicação (`langcheck`);
+  resposta vazia rejeitada; toda reprovação vai para a fila de revisão. As 10 respostas reais
+  viraram teste de regressão (`tests/agents/test_live_regression.py`): agora 6/10 são barradas.
 
 ### Evidência
 `uv run python scripts/verify.py` → `verify: GREEN`, 181 testes.
