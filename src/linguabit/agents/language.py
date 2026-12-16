@@ -7,6 +7,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from linguabit.agents.base import AgentContext, AgentSpec, run_agent
+from linguabit.agents.langcheck import guess_language
 from linguabit.pedagogy.error_log import ErrorLog
 
 LanguageCode = Literal["pt", "es", "ar", "ht", "fr", "en"]
@@ -34,6 +35,7 @@ WELCOME = AgentSpec(
     input_model=WelcomeInput,
     output_model=WelcomeOutput,
     external_fields=("message",),
+    quality_check=lambda _p, o: ["empty_field"] if _blank(o.reply) else [],
 )
 
 
@@ -76,12 +78,34 @@ def _keep_two(output: CorrectionOutput) -> CorrectionOutput:
     )
 
 
+def _blank(*values: str) -> bool:
+    return any(not v.strip() for v in values)
+
+
+def _check_correction(payload: CorrectionInput, output: CorrectionOutput) -> list[str]:
+    issues: list[str] = []
+    if _blank(output.acknowledgement, output.next_step):
+        issues.append("empty_field")
+    native = payload.native_language
+    declared = output.explanation_language
+    if declared not in (native, "pt"):
+        issues.append("explanation_not_native")
+    if declared == "pt" and native != "pt" and not output.used_fallback_language:
+        issues.append("fallback_not_flagged")
+    explanations = " ".join(c.explanation for c in output.corrections)
+    actual = guess_language(explanations)
+    if actual is not None and actual != declared:
+        issues.append("explanation_language_mismatch")
+    return issues
+
+
 CORRECTION = AgentSpec(
     name="correction",
     input_model=CorrectionInput,
     output_model=CorrectionOutput,
     external_fields=("message",),
     postprocess=_keep_two,
+    quality_check=_check_correction,
 )
 
 
@@ -103,6 +127,7 @@ CONVERSATION = AgentSpec(
     input_model=ConversationInput,
     output_model=ConversationOutput,
     external_fields=("message",),
+    quality_check=lambda _p, o: ["empty_field"] if _blank(o.reply) else [],
 )
 
 
@@ -116,6 +141,9 @@ class NeurolearningInput(_Model):
     recurring_errors: list[ErrorCount]
     native_language: LanguageCode
     level: Literal["A1", "A2", "B1", "B2"]
+    request: str | None = Field(
+        default=None, description="Pedido da pessoa, se houver (por exemplo, o tema)"
+    )
 
 
 class Exercise(_Model):
@@ -137,7 +165,9 @@ NEUROLEARNING = AgentSpec(
     name="neurolearning",
     input_model=NeurolearningInput,
     output_model=NeurolearningOutput,
+    external_fields=("request",),
     postprocess=_keep_five,
+    quality_check=lambda _p, o: [] if o.exercises else ["no_exercises"],
 )
 
 
@@ -162,10 +192,20 @@ def converse(payload: ConversationInput, ctx: AgentContext) -> ConversationOutpu
 
 
 def exercises(
-    ctx: AgentContext, error_log: ErrorLog, learner: str, native_language: LanguageCode, level: str
+    ctx: AgentContext,
+    error_log: ErrorLog,
+    learner: str,
+    native_language: LanguageCode,
+    level: str,
+    request: str | None = None,
 ) -> NeurolearningOutput:
     recurring = [ErrorCount(category=c, count=n) for c, n in error_log.top(learner, 3)]
     payload = NeurolearningInput.model_validate(
-        {"recurring_errors": recurring, "native_language": native_language, "level": level}
+        {
+            "recurring_errors": recurring,
+            "native_language": native_language,
+            "level": level,
+            "request": request,
+        }
     )
     return run_agent(NEUROLEARNING, payload, ctx)

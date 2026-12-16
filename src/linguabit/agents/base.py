@@ -21,7 +21,13 @@ from linguabit.data_files import REPO_ROOT
 from linguabit.llm.resilient import ResilientLLM
 from linguabit.llm.types import ChatMessage, Effort, LLMError, LLMRequest
 from linguabit.safety.injection import sanitize, wrap_external
-from linguabit.safety.pii import InventedPlaceholderError, PiiMap, restore, scrub
+from linguabit.safety.pii import (
+    SENSITIVE_TERMS,
+    InventedPlaceholderError,
+    PiiMap,
+    restore,
+    scrub,
+)
 
 PROMPTS_DIR = Path(__file__).resolve().parent / "prompts"
 PERSONA_PATH = REPO_ROOT / "brain" / "persona-base.md"
@@ -42,6 +48,40 @@ LANGUAGE_NAMES: dict[str, str] = {
 }
 
 _BANNED_TONE = re.compile(r"(?i)\bvocê errou\b|\bestá errad[oa]\b|\bresposta errada\b")
+
+# Appended to every agent prompt (R4, R5). Added after a live run where a local model turned
+# [[SENSIVEL_1]] into "SENSIVEL_1" and then invented and asked about a health problem.
+PRIVACY_RULES = (
+    "Regras de privacidade (obrigatórias): marcadores entre colchetes duplos, como [[NOME_1]] ou "
+    "[[SENSIVEL_1]], escondem dados pessoais. Nunca comente, pergunte ou tente adivinhar o que há "
+    "neles. Se precisar citar o trecho, copie o marcador exatamente, com os colchetes. "
+    "Nunca fale de religião, saúde, deficiência, origem étnica, orientação sexual ou "
+    "identidade de gênero."
+)
+
+# Placeholder names without their brackets: the model mangled one and it cannot be restored.
+_LEAKED_PLACEHOLDER = re.compile(r"\b(?:NOME|DOC|EMAIL|TEL|END|NASC|LINK|SENSIVEL|LIT)_\d+\b")
+
+# R5 for agents that talk to learners: never bring up protected attributes, health included.
+# Kept apart from SENSITIVE_TERMS because career text may legitimately say "agente de saúde".
+_SENSITIVE_OUTPUT = re.compile(
+    r"(?i)\b(?:"
+    + "|".join(
+        re.escape(t)
+        for t in (
+            *SENSITIVE_TERMS,
+            "saúde",
+            "salud",
+            "santé",
+            "doença",
+            "doente",
+            "enfermedad",
+            "maladie",
+            "religios",
+        )
+    )
+    + r")\w*"
+)
 
 In = TypeVar("In", bound=BaseModel)
 Out = TypeVar("Out", bound=BaseModel)
@@ -107,6 +147,10 @@ class AgentSpec(Generic[In, Out]):
     max_tokens: int = 4096
     effort: Effort = "low"
     postprocess: Callable[[Out], Out] | None = None
+    # Pedagogical checks on a well-formed answer; any issue sends it to the review queue.
+    quality_check: Callable[[In, Out], list[str]] | None = None
+    # Learner-facing agents must never raise protected attributes (R5).
+    block_sensitive_output: bool = True
 
     def __post_init__(self) -> None:
         if self.external_fields and self.allowed_tools:
@@ -117,6 +161,8 @@ def run_agent(spec: AgentSpec[In, Out], payload: In, ctx: AgentContext) -> Out:
     data = payload.model_dump(mode="json")
     pii_map = PiiMap()
     for name in spec.external_fields:
+        if data.get(name) is None:
+            continue
         result = sanitize(str(data[name]))
         ctx.security_events.extend(f"{spec.name}:{e}" for e in result.events)
         clean, pii_map = scrub(result.text, ctx.known_names, pii_map)
@@ -125,7 +171,7 @@ def run_agent(spec: AgentSpec[In, Out], payload: In, ctx: AgentContext) -> Out:
     request = LLMRequest(
         task=spec.name,
         system_prefix=load_persona(),
-        system=load_prompt(spec.name),
+        system=f"{load_prompt(spec.name)}\n\n{PRIVACY_RULES}",
         messages=[ChatMessage(role="user", content=json.dumps(data, ensure_ascii=False))],
         max_tokens=spec.max_tokens,
         effort=spec.effort,
@@ -144,7 +190,19 @@ def run_agent(spec: AgentSpec[In, Out], payload: In, ctx: AgentContext) -> Out:
 
     if spec.postprocess is not None:
         output = spec.postprocess(output)
-    issues = [i for s in _strings(output.model_dump(mode="json")) for i in tone_issues(s)]
+    texts = _strings(output.model_dump(mode="json"))
+    issues = [i for s in texts for i in tone_issues(s)]
     if issues:
         raise AgentFailure("tone_violation")
+    problems: list[str] = []
+    if any(_LEAKED_PLACEHOLDER.search(s) for s in texts):
+        problems.append("placeholder_leak")
+    if spec.block_sensitive_output and any(_SENSITIVE_OUTPUT.search(s) for s in texts):
+        problems.append("sensitive_attribute")
+    if spec.quality_check is not None:
+        problems.extend(spec.quality_check(payload, output))
+    if problems:
+        reason = "quality:" + ",".join(problems)
+        ctx.llm.review_queue.enqueue(spec.name, reason)  # never silent: educator reviews
+        raise AgentFailure(reason)
     return output
