@@ -1,9 +1,30 @@
 # Progresso
 
 ## Fase 5: demonstração na Vercel (branch `phase-5-vercel`, ADR-0008)
-**Status:** aprovada em 2026-12-17 ("aprovar fase 5"), PR #9. O deploy na Vercel e a
-conferência na URL publicada ainda não foram feitos e continuam pendentes em `docs/TODO.md`; a
-demonstração só deve ser divulgada depois deles.
+**Status:** aprovada em 2026-12-17 ("aprovar fase 5"), PR #9. Demonstração no ar em
+https://linguabit.vercel.app desde 2026-12-17. Falta rodar uma história de ponta a ponta com o
+código de acesso e conferir os logs da Vercel antes de divulgar (`docs/TODO.md`).
+
+### Deploy (2026-12-17)
+- Primeiro deploy pelo painel da Vercel. O Root Directory estava como `web` e o build falhava
+  (`cd: web: No such file or directory`); com a raiz do repositório e o preset FastAPI, publicou.
+- O deploy pelo GitHub Actions (ADR-0009) ainda não publica: os segredos `VERCEL_TOKEN`,
+  `VERCEL_ORG_ID` e `VERCEL_PROJECT_ID` não existem no repositório, e o job pulava em verde. Agora
+  um "Run workflow" manual sem eles falha em vermelho, e um push na `main` avisa no resumo.
+- Região: função em Washington (`iad1`), borda em São Paulo (`gru1`).
+- Conferido de fora, sem o código de acesso:
+
+| Teste | Resultado |
+|---|---|
+| `/` e `/api/health` | 200; provedor só `gemini` |
+| `/api/config` | modo demonstração, lista as histórias sintéticas |
+| POST sem `X-LinguaBit` | 403 |
+| POST sem código ou com código errado (também com texto livre) | 401 |
+| `/api/review` | 404 (não existe na demonstração) |
+| Download com `state` forjado | 403 |
+| Cabeçalhos | CSP `default-src 'self'`, `X-Frame-Options: DENY`, `Cache-Control: no-store` na API |
+| `/docs` | só a página da interface (FastAPI sem documentação exposta) |
+
 
 ### Feito
 - Python 3.12 em todo o projeto (a Vercel não aceita 3.11); genéricos no estilo PEP 695.
