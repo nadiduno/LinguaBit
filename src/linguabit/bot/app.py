@@ -1,0 +1,335 @@
+"""Bot logic: one Telegram update in, replies out (spec 1.6, D3, D8, D9).
+
+Flow for a new person: ``/start CODE`` (single-use invite from the admin) -> adult check ->
+consent (study) -> native language -> ready. Without consent the bot answers only /start and
+/ajuda. Every failure is answered with a message from the inclusive-language guide; none is
+silent. Logs carry the pseudonym and metadata only.
+"""
+
+from __future__ import annotations
+
+import time
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from typing import Any, Literal
+
+from linguabit.agents.base import AgentContext, AgentFailure
+from linguabit.agents.language import (
+    ConversationInput,
+    CorrectionInput,
+    WelcomeInput,
+    converse,
+    correct,
+    exercises,
+    welcome,
+)
+from linguabit.bot import messages
+from linguabit.bot.audio import AudioInfo, Transcriber, process_audio
+from linguabit.bot.store import (
+    CostLedger,
+    DataLayout,
+    EventLog,
+    InviteStore,
+    Member,
+    MemberStore,
+    erase_person,
+)
+from linguabit.llm.resilient import ResilientLLM
+from linguabit.pedagogy.error_log import ErrorLog
+from linguabit.router import route
+from linguabit.safety.pseudonym import pseudonym
+
+Send = Callable[[int, str], None]
+Download = Callable[[str], bytes]
+
+YES = {"sim", "s", "si", "sí", "yes", "y", "oui", "wi", "نعم", "1"}
+NO = {"não", "nao", "n", "no", "non", "non.", "لا", "2"}
+LANGUAGE_CHOICES = {
+    "1": "es",
+    "2": "ar",
+    "3": "ht",
+    "4": "fr",
+    "5": "pt",
+    "6": "en",
+    "español": "es",
+    "espanol": "es",
+    "العربية": "ar",
+    "kreyòl": "ht",
+    "kreyol": "ht",
+    "français": "fr",
+    "francais": "fr",
+    "português": "pt",
+    "portugues": "pt",
+    "english": "en",
+}
+OFFLINE_GRACE_S = 120
+# People without consent are never logged under a pseudonym (R4): not even that they wrote.
+ANONYMOUS = "-"
+
+
+def _answer(text: str) -> str:
+    return text.strip().lower().rstrip(".!")
+
+
+@dataclass
+class Bot:
+    layout: DataLayout
+    llm: ResilientLLM
+    pseudonym_key: bytes
+    send: Send
+    download: Download
+    transcriber: Transcriber
+    ledger: CostLedger | None = None
+    started_at: float = field(default_factory=time.time)
+    level: Literal["A1", "A2", "B1", "B2"] = "B1"
+    members: MemberStore = field(init=False)
+    invites: InviteStore = field(init=False)
+    errors: ErrorLog = field(init=False)
+    events: EventLog = field(init=False)
+    _offline_noticed: set[str] = field(default_factory=set, init=False)
+
+    def __post_init__(self) -> None:
+        self.members = MemberStore(self.layout)
+        self.invites = InviteStore(self.layout)
+        self.errors = ErrorLog(self.layout.error_log)
+        self.events = EventLog(self.layout)
+
+    # --- entry point ----------------------------------------------------------------------
+    def handle_update(self, update: dict[str, Any]) -> None:
+        message = update.get("message")
+        if not isinstance(message, dict):
+            return
+        chat = message.get("chat") or {}
+        if chat.get("type") != "private" or "id" not in chat:
+            return  # groups are out of scope: never read other people's messages
+        chat_id = int(chat["id"])
+        pseudo = pseudonym(str(chat_id), self.pseudonym_key)
+        if self.ledger is not None:
+            self.ledger.current = pseudo
+
+        def reply(text: str) -> None:
+            self.send(chat_id, text)
+
+        member = self.members.get(pseudo)
+        if member is not None and member.stage == "ready":
+            self._notice_offline(message, pseudo, reply)
+        text = message.get("text")
+        if isinstance(text, str) and text.startswith("/"):
+            self._command(text, pseudo, member, reply)
+            return
+        if member is None:
+            self.events.write(ANONYMOUS, "not_invited")
+            reply(messages.NOT_INVITED)
+            return
+        if member.stage != "ready":
+            self._onboarding(text, pseudo, member, reply)
+            return
+        if isinstance(text, str) and text.strip():
+            self._study(text.strip(), pseudo, member, reply, kind="text")
+            return
+        info = AudioInfo.from_message(message)
+        if info is not None:
+            self._audio(info, pseudo, member, reply)
+            return
+        reply(messages.UNSUPPORTED_MESSAGE)
+
+    # --- commands -------------------------------------------------------------------------
+    def _command(
+        self, text: str, pseudo: str, member: Member | None, reply: Callable[[str], None]
+    ) -> None:
+        command, _, arg = text.partition(" ")
+        command = command.split("@", 1)[0].lower()
+        if command == "/ajuda":
+            reply(messages.HELP)
+        elif command == "/start":
+            self._start(arg.strip(), pseudo, member, reply)
+        elif command == "/apagar_meus_dados" and member is not None:
+            if member.stage != "erase_confirm":
+                member.previous_stage = member.stage
+            member.stage = "erase_confirm"
+            self.members.put(pseudo, member)
+            reply(messages.ERASE_CONFIRM)
+        elif command == "/apagar_meus_dados":
+            reply(messages.ERASE_DONE)  # nothing stored about this person
+        elif member is None:
+            reply(messages.NOT_INVITED)
+        else:
+            reply(messages.UNKNOWN_COMMAND)
+
+    def _start(
+        self, code: str, pseudo: str, member: Member | None, reply: Callable[[str], None]
+    ) -> None:
+        if member is not None and member.stage == "ready":
+            reply(messages.READY)
+            return
+        if member is None:
+            if not code:
+                reply(messages.NOT_INVITED)
+                return
+            if not self.invites.redeem(code):
+                self.events.write(ANONYMOUS, "invite_invalid")
+                reply(messages.INVALID_INVITE)
+                return
+            member = Member()
+            self.members.put(pseudo, member)
+            self.events.write(pseudo, "invite_redeemed")
+        member.stage = "adult"
+        self.members.put(pseudo, member)
+        reply(messages.ASK_ADULT)
+
+    # --- onboarding and deletion ----------------------------------------------------------
+    def _onboarding(
+        self, text: Any, pseudo: str, member: Member, reply: Callable[[str], None]
+    ) -> None:
+        answer = _answer(text) if isinstance(text, str) else ""
+        if member.stage == "erase_confirm":
+            if isinstance(text, str) and text.strip().upper().rstrip(".!") == messages.ERASE_WORD:
+                erase_person(self.layout, pseudo, self.members, self.errors)
+                reply(messages.ERASE_DONE)
+            else:
+                member.stage = member.previous_stage or "ready"
+                member.previous_stage = None
+                self.members.put(pseudo, member)
+                reply(messages.ERASE_CANCELLED)
+            return
+        if member.stage == "adult":
+            if answer in YES:
+                member.adult_confirmed = True
+                member.stage = "consent"
+                self.members.put(pseudo, member)
+                reply(messages.CONSENT)
+            elif answer in NO:
+                erase_person(self.layout, pseudo, self.members, self.errors)
+                reply(messages.NOT_ADULT)
+            else:
+                reply(messages.ASK_YES_NO)
+        elif member.stage == "consent":
+            if answer in YES:
+                member.consent_study_at = datetime.now(UTC).date().isoformat()
+                member.stage = "language"
+                self.members.put(pseudo, member)
+                self.events.write(pseudo, "consent_study")
+                reply(messages.ASK_LANGUAGE)
+            elif answer in NO:
+                erase_person(self.layout, pseudo, self.members, self.errors)
+                reply(messages.CONSENT_DECLINED)
+            else:
+                reply(messages.ASK_YES_NO)
+        elif member.stage == "language":
+            lang = LANGUAGE_CHOICES.get(answer)
+            if lang is None:
+                reply(messages.LANGUAGE_RETRY)
+                return
+            member.native_language = lang
+            member.stage = "ready"
+            self.members.put(pseudo, member)
+            reply(messages.READY)
+
+    def _notice_offline(
+        self, message: dict[str, Any], pseudo: str, reply: Callable[[str], None]
+    ) -> None:
+        sent_at = message.get("date")
+        if (
+            isinstance(sent_at, int)
+            and sent_at < self.started_at - OFFLINE_GRACE_S
+            and pseudo not in self._offline_noticed
+        ):
+            self._offline_noticed.add(pseudo)
+            reply(messages.WAS_OFFLINE)
+
+    # --- audio ----------------------------------------------------------------------------
+    def _audio(
+        self, info: AudioInfo, pseudo: str, member: Member, reply: Callable[[str], None]
+    ) -> None:
+        try:
+            result = process_audio(info, self.download, self.layout, pseudo, self.transcriber)
+        except Exception as exc:  # transcriber missing or crashed: tell the person, queue it
+            self.llm.review_queue.enqueue("audio", f"transcriber:{type(exc).__name__}")
+            self.events.write(pseudo, "audio_failed", reason=type(exc).__name__)
+            reply(messages.AUDIO_UNAVAILABLE)
+            return
+        self.events.write(pseudo, "audio", reason=result.reason)
+        if result.reply is not None:
+            reply(result.reply)
+            return
+        if result.text is None:
+            return
+        self._study(result.text, pseudo, member, reply, kind="audio")
+
+    # --- study ----------------------------------------------------------------------------
+    def _study(
+        self, text: str, pseudo: str, member: Member, reply: Callable[[str], None], kind: str
+    ) -> None:
+        native: Any = member.native_language
+        r = route(text, native)
+        if r.agent == "delete_data":
+            self._command("/apagar_meus_dados", pseudo, member, reply)
+            return
+        if r.agent == "cv":
+            self.events.write(pseudo, "message", intent=r.intent, agent="cv", kind=kind)
+            reply(messages.CV_NOT_HERE)
+            return
+
+        warned = False
+
+        def on_retry() -> None:
+            nonlocal warned
+            if not warned:
+                warned = True
+                reply(messages.RETRYING)
+
+        started = time.monotonic()
+        ctx = AgentContext(llm=self.llm)
+        previous_hook = self.llm.on_retry
+        self.llm.on_retry = on_retry
+        try:
+            for line in self._run_agent(r.agent, text, native, pseudo, ctx):
+                reply(line)
+            reason = "ok"
+        except AgentFailure as exc:
+            reply(exc.user_message)
+            reason = str(exc)[:60]
+        finally:
+            self.llm.on_retry = previous_hook
+        self.events.write(
+            pseudo,
+            "message",
+            intent=r.intent,
+            agent=r.agent,
+            lang=member.native_language,
+            kind=kind,
+            length=len(text),
+            latency_ms=int((time.monotonic() - started) * 1000),
+            reason=reason,
+        )
+        if ctx.security_events:
+            self.events.write(pseudo, "security", count=len(ctx.security_events))
+
+    def _run_agent(
+        self, agent: str, text: str, native: Any, pseudo: str, ctx: AgentContext
+    ) -> list[str]:
+        if agent == "welcome":
+            w = welcome(WelcomeInput(message=text, native_language=native), ctx)
+            return [w.reply, f"Próximo passo: {w.next_step}"]
+        if agent == "neurolearning":
+            ex = exercises(ctx, self.errors, pseudo, native, self.level, text)
+            items = [f"{i}. {item.prompt}" for i, item in enumerate(ex.exercises, 1)]
+            return [ex.intro + "\n\n" + "\n".join(items) + f"\n\nDica: {ex.review_tip}"]
+        if agent == "conversation":
+            c = converse(
+                ConversationInput(
+                    message=text, native_language=native, topic="trabalho", level=self.level
+                ),
+                ctx,
+            )
+            return [c.reply, c.follow_up_question]
+        out = correct(
+            CorrectionInput(message=text, native_language=native), ctx, self.errors, pseudo
+        )
+        lines = [out.acknowledgement]
+        lines += [
+            f"• {fix.original} → {fix.suggestion}: {fix.explanation}" for fix in out.corrections
+        ]
+        lines.append(f"Próximo passo: {out.next_step}")
+        return ["\n".join(lines)]
