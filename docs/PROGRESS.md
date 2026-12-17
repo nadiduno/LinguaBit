@@ -1,5 +1,32 @@
 # Progresso
 
+## Fase 2: Pipeline e CLI (branch `phase-2-pipeline`)
+**Status:** código e testes concluídos (2026-12-17); aguardando "Aprovar Fase 2"
+
+### Feito
+- `router.py`: roteador em código. Intenções `practice`, `question`, `vent`, `exercise`, `cv`,
+  `delete_data`; frustração e desabafo vão para o acolhimento antes de qualquer correção.
+- `agents/career.py`: `recruiter_analyst` (`AnalysisReport`) e `resume_writer`, com prompts em
+  Markdown, Pydantic, sem ferramentas; perguntas sobre atributos sensíveis são barradas.
+- `career/pipeline.py`: separa os dados pessoais do relato antes do LLM, scrub com um mapa único,
+  Evidence Map, análise, redação, validador de fidelidade (linhas reprovadas ficam visíveis, nunca
+  somem), valores ambíguos viram pergunta, scorecard determinístico da vaga, round-trip de PII e
+  fila de revisão (linhas bloqueadas, atividade fora do catálogo, eventos de segurança).
+- `career/interview.py`: Entrevista Guiada mínima, roteiro fixo, uma pergunta por vez, pausa com
+  "parar", resumo com as palavras da pessoa e confirmação obrigatória (R3).
+- `career/document.py`: DOCX e TXT em coluna única, sem tabelas, caixas ou imagens (pt e en).
+- `cli.py`: `linguabit chat` e `linguabit cv --input | --interview [--job] [--lang] [--out]`.
+
+### Evidência
+`uv run python scripts/verify.py` → `verify: GREEN`, 265 testes.
+- E2E pela CLI com LLM simulado: currículo de arquivo, Entrevista Guiada e chat.
+- DOCX e TXT relidos pelo parser com o mesmo conteúdo.
+- Teste contrafactual de viés: as 3 variantes do golden set geram o mesmo `AnalysisReport`, e nome,
+  cidade e pronome nunca chegam ao analista.
+- Pipeline: pedido de "gerente" bloqueado e explicado; número inventado bloqueado; "1,500" e
+  "04/13/2019" viram pergunta; injeção no currículo e na vaga neutralizadas; condição quilombola
+  fora do currículo; atividade fora do catálogo vai para revisão.
+
 ## Fase 1: Núcleo (branch `phase-1-core`)
 **Status:** aprovada em 2026-12-16 ("aprovar fase 1 sem anthropic e com gemini"). A execução real
 com Claude foi dispensada nesta fase; o ADR-0006 (Gemini, plano pago) foi aceito. Integrada na `main`.

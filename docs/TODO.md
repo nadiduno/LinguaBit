@@ -30,7 +30,14 @@
   dependem de `known_names` (por exemplo, o cabeçalho do currículo).
 - O scorecard é por palavras-chave; serve como triagem, não como nota.
 
-## Fase 2 (Pipeline e CLI)
+## Fase 2: pendências conhecidas
+- [ ] Rodar o pipeline de currículo com um modelo real (Haiku ou Gemini) sobre os casos `cv-*` e
+  revisar à mão; hoje os testes usam respostas simuladas.
+- [ ] `linguabit admin invite` e `admin costs` (spec 1.5) ficam para a Fase 3, com a whitelist do bot.
+- [ ] `split_header` usa heurística (nome, contatos e linhas curtas no topo); revisar com currículos
+  sintéticos de formatos variados.
+
+## Fase 2 (Pipeline e CLI): plano original
 - [ ] Roteador em código (língua materna, intenção, frustração antes da correção).
 - [ ] `recruiter_analyst` e `resume_writer` sobre o Evidence Map; Entrevista Guiada mínima (J1).
 - [ ] DOCX ATS-safe e TXT; CLI `linguabit chat` e `linguabit cv`.
