@@ -12,6 +12,10 @@ dependencies = [
     "pyyaml>=6.0,<7",
 ]
 
+[project.optional-dependencies]
+# Local audio transcription for the bot (D7). Heavy (CTranslate2 + model download on first use).
+audio = ["faster-whisper>=1.1"]
+
 [project.scripts]
 linguabit = "linguabit.cli:main"
 
@@ -43,12 +47,18 @@ ignore = ["S603", "S607"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101"]
+# Texts shown to people: one sentence per line reads better than wrapped fragments.
+"src/linguabit/bot/messages.py" = ["E501"]
 
 [tool.mypy]
 python_version = "3.11"
 strict = true
 files = ["src", "scripts", "tests"]
 mypy_path = "src"
+
+[[tool.mypy.overrides]]
+module = ["faster_whisper", "faster_whisper.*"]
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
