@@ -105,6 +105,15 @@ flowchart LR
     G -->|falhou| RQ[(Fila de revisão)]
 ```
 
+`LLM_PROVIDER` no `.env` escolhe onde a cadeia começa:
+
+| Valor | Cadeia |
+|---|---|
+| `auto` (padrão) | a do diagrama; sem `ANTHROPIC_API_KEY`, começa no Ollama |
+| `anthropic` | Haiku → Sonnet → Gemini |
+| `ollama` | Ollama → Gemini |
+| `gemini` | só Gemini (sem crédito na Anthropic e sem GPU para o Ollama) |
+
 ### Pipeline de currículo
 
 ```mermaid
@@ -207,7 +216,9 @@ uv run linguabit cv --interview
 uv run linguabit cv --input meu_curriculo.docx --job vaga.txt
 ```
 
-Bot do Telegram (use um bot de testes; `TELEGRAM_BOT_TOKEN` e `LINGUABIT_PSEUDONYM_KEY` no `.env`):
+Bot do Telegram (use um bot de testes; `TELEGRAM_BOT_TOKEN` e `LINGUABIT_PSEUDONYM_KEY` no `.env`).
+O acesso é só por convite. Sem crédito na Anthropic e sem GPU, use `LLM_PROVIDER=gemini`: com o
+Ollama só no processador, cada mensagem pode esperar vários minutos.
 
 ```powershell
 uv sync --extra audio              # transcrição local de áudio (faster-whisper)
@@ -298,13 +309,14 @@ LinguaBit/
 | 0 · Fundação | Regras, specs, ADRs, golden set, verify | ✅ Aprovada |
 | 1 · Núcleo | LLMClient, segurança, Evidence Map, fidelidade, agentes de idioma | ✅ Aprovada |
 | 2 · Pipeline e CLI | Roteador, pipeline de currículo, Entrevista Guiada, DOCX/TXT, CLI, teste de viés | ✅ Aprovada |
-| 3 · Telegram | Bot com whitelist, áudio transcrito localmente, exclusão total de dados | ✅ Aprovada (falta o teste com bot real) |
+| 3 · Telegram | Bot com convite, áudio transcrito localmente, exclusão total de dados | ✅ Aprovada (teste com bot real em andamento) |
 | 4 · Web local | FastAPI + React, diff com evidência, acessibilidade WCAG 2.2 AA | ✅ Aprovada (falta o checklist manual de acessibilidade) |
-| 5 · Demonstração na Vercel | Só histórias fictícias, servidor sem estado, código de acesso, Gemini gratuito | ✅ Aprovada (falta o deploy na Vercel) |
+| 5 · Demonstração na Vercel | Só histórias fictícias, servidor sem estado, código de acesso, Gemini gratuito | ✅ No ar em [linguabit.vercel.app](https://linguabit.vercel.app) (falta o teste de ponta a ponta) |
 
 ## Observações: sustentabilidade e dados
 O LinguaBit está em **fase de testes**. Por enquanto, o Gemini no plano gratuito é usado só para
-testar, com dados sintéticos.
+testar: com dados sintéticos na demonstração e com as mensagens de quem testa o bot, sempre sem
+dados pessoais.
 
 Estamos buscando **escalar o produto** com apoio de **ONGs, empresas e universidades** que possam
 financiar o projeto. Com esse apoio, poderemos usar provedores pagos com garantias contratuais de
