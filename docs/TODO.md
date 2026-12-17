@@ -39,8 +39,13 @@
 - O scorecard é por palavras-chave; serve como triagem, não como nota.
 
 ## Fase 2: pendências conhecidas
-- [ ] Rodar o pipeline de currículo com um modelo real (Haiku ou Gemini) sobre os casos `cv-*` e
-  revisar à mão; hoje os testes usam respostas simuladas.
+- [x] Pipeline de currículo com modelo real (Gemini gratuito, 2026-12-17): 17/17 execuções sem
+  falha, relatório em `docs/eval/2026-12-17-cv-gemini.md` (`scripts/eval_cv_live.py`).
+- [ ] Revisão humana do relatório (vereditos em branco).
+- [ ] Corrigir o que a pré-revisão achou: currículo em inglês saiu em português; RQ10 sem
+  evidência; RQ01 copiado inteiro; períodos e locais perdidos; atividade fora do catálogo sem
+  revisão; "[instrução removida]" no scorecard. Decidir se RQ32/RQ19 podem detalhar mais do que a
+  pessoa contou (revisão do catálogo).
 - [x] `linguabit admin invite` e `admin costs` (feitos na Fase 3).
 - [ ] `split_header` usa heurística (nome, contatos e linhas curtas no topo); revisar com currículos
   sintéticos de formatos variados.
