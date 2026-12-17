@@ -1,0 +1,28 @@
+{
+    "name": "linguabit-web",
+    "private": true,
+    "version": "0.0.1",
+    "type": "module",
+    "dependencies": {
+        "react": "19.3.1",
+        "react-dom": "19.3.1"
+    },
+    "devDependencies": {
+        "@axe-core/playwright": "4.14.1",
+        "@playwright/test": "1.66.0",
+        "@tailwindcss/vite": "4.3.5",
+        "@types/node": "26.6.12",
+        "@types/react": "19.3.4",
+        "@types/react-dom": "19.3.0",
+        "@vitejs/plugin-react": "6.3.1",
+        "tailwindcss": "4.3.5",
+        "typescript": "7.0.2",
+        "vite": "8.4.4"
+    },
+    "scripts": {
+        "dev": "vite",
+        "typecheck": "tsc -p tsconfig.json",
+        "build": "tsc -p tsconfig.json && vite build",
+        "test:e2e": "playwright test"
+    }
+}

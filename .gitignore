@@ -16,6 +16,12 @@ dist/
 build/
 *.egg-info/
 
+# Web (Phase 4): dependencies, build and Playwright output (traces can hold page text)
+web/node_modules/
+web/dist/
+web/test-results/
+web/playwright-report/
+
 # Claude Code local settings
 .claude/settings.local.json
 
