@@ -46,7 +46,8 @@
   sintéticos de formatos variados.
 
 ## Fase 3: pendências
-- [ ] **Gate manual com bot real** (roteiro em `docs/PROGRESS.md`): criar bot de testes no
+- [ ] **Gate manual com bot real**: fase aprovada sem ele em 2026-12-17; obrigatório antes de
+  qualquer pessoa real usar o bot (roteiro em `docs/PROGRESS.md`): criar bot de testes no
   @BotFather, `TELEGRAM_BOT_TOKEN` e `LINGUABIT_PSEUDONYM_KEY` no `.env`.
 - [x] Transcrição instalada e medida (2026-12-17): `small` 31 s e `base` 10 s para 65 s de áudio
   (ver `docs/PROGRESS.md`). Padrão: `small`, que acerta mais.

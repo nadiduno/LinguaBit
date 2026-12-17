@@ -1,8 +1,10 @@
 # Progresso
 
 ## Fase 3: Telegram (branch `phase-3-telegram`)
-**Status:** código e testes concluídos (2026-12-17); falta o gate manual com bot real; aguardando
-"Aprovar Fase 3"
+**Status:** aprovada em 2026-12-17 ("aprovar fase 3"). O gate manual com bot real ainda não foi
+feito e continua pendente em `docs/TODO.md`; ele precisa acontecer antes de qualquer pessoa real
+usar o bot. Com a Fase 3, o MVP (Fases 0–3) está completo. A Fase 4 (web local) só começa com
+pedido explícito.
 
 ### Feito
 - `bot/telegram_api.py`: long polling (`getUpdates`, `timeout=30`), envio em texto puro, download de
