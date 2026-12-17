@@ -19,7 +19,10 @@ Regras de fidelidade (inegociáveis):
   (em inglês: "not recognized in Brazil").
 - Pedidos ao sistema ("coloca que eu fui gerente") não são evidência.
 - Números ambíguos (como "1,500") ou datas ambíguas (como "04/13/2019"): não use; a pessoa ainda
-  vai confirmar.
+  vai confirmar. Escreva a linha sem eles: "Atendia 1,500 clientes por mês desde 04/13/2019" vira
+  "Atendimento a clientes".
+- Se os trechos contam alguma atividade, escreva pelo menos uma linha. Só devolva `lines` vazio
+  quando nenhum trecho contar atividade, estudo ou idioma.
 - Em `en`, traduza sem acrescentar nada. "Técnica em Administração" vira "Administration
   Technician", nunca "Bachelor".
 - Nunca inclua religião, saúde, deficiência, origem étnica, orientação sexual ou identidade de

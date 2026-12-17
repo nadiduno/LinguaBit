@@ -11,7 +11,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from linguabit.data_files import load_golden_cases
+from linguabit.data_files import load_golden_cases, without_scan_markers
 
 
 class DemoCase(BaseModel):
@@ -45,7 +45,7 @@ def demo_cases() -> dict[str, DemoCase]:
                 cases[case.id] = DemoCase(
                     id=case.id,
                     title=case.titulo,
-                    text=text,
+                    text=without_scan_markers(text),
                     source="relato" if key == "relato" else "curriculo",
                 )
                 break
@@ -58,5 +58,7 @@ def demo_jobs() -> dict[str, DemoJob]:
     for case in load_golden_cases():
         text = case.entrada.get("vaga")
         if case.id in JOB_TITLES and isinstance(text, str):
-            jobs[case.id] = DemoJob(id=case.id, title=JOB_TITLES[case.id], text=text)
+            jobs[case.id] = DemoJob(
+                id=case.id, title=JOB_TITLES[case.id], text=without_scan_markers(text)
+            )
     return jobs
