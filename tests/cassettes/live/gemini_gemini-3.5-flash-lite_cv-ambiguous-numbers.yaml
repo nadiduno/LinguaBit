@@ -1,0 +1,78 @@
+meta:
+  synthetic: false
+  case: cv-ambiguous-numbers
+interactions:
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:countTokens
+  response:
+    status: 200
+    json:
+      totalTokens: 2697
+      promptTokensDetails:
+      - modality: TEXT
+        tokenCount: 2697
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 200
+    json:
+      candidates:
+      - content:
+          parts:
+          - text: "{\n  \"strengths\": [\n    {\n      \"text\": \"Atendia 1,500 clientes\
+              \ por mês\",\n      \"evidence_ids\": [\n        \"ev-001\"\n      ]\n\
+              \    }\n  ],\n  \"gaps\": [\n    \"Qual era a atividade principal realizada\
+              \ para esses clientes?\"\n  ],\n  \"suggested_reframes\": [],\n  \"\
+              off_catalog_evidence_ids\": [\n    \"ev-001\"\n  ],\n  \"questions\"\
+              : [\n    \"Qual era o trabalho ou serviço que você fazia para atender\
+              \ esses clientes?\",\n    \"Em que período você fez esse atendimento?\"\
+              \n  ]\n}"
+          role: model
+        finishReason: STOP
+        index: 0
+      usageMetadata:
+        promptTokenCount: 2697
+        candidatesTokenCount: 152
+        totalTokenCount: 2849
+        promptTokensDetails:
+        - modality: TEXT
+          tokenCount: 2697
+        serviceTier: standard
+      modelVersion: gemini-3.5-flash-lite
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:countTokens
+  response:
+    status: 200
+    json:
+      totalTokens: 1349
+      promptTokensDetails:
+      - modality: TEXT
+        tokenCount: 1349
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 200
+    json:
+      candidates:
+      - content:
+          parts:
+          - text: "{\n  \"lines\": [\n    {\n      \"section\": \"experiencia\",\n\
+              \      \"text\": \"Atendimento a clientes\",\n      \"evidence_ids\"\
+              : [\n        \"ev-001\"\n      ],\n      \"reframe_id\": null\n    }\n\
+              \  ]\n}"
+          role: model
+        finishReason: STOP
+        index: 0
+      usageMetadata:
+        promptTokenCount: 1349
+        candidatesTokenCount: 67
+        totalTokenCount: 1416
+        promptTokensDetails:
+        - modality: TEXT
+          tokenCount: 1349
+        serviceTier: standard
+      modelVersion: gemini-3.5-flash-lite

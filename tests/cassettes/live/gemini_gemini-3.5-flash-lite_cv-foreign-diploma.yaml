@@ -1,0 +1,114 @@
+meta:
+  synthetic: false
+  case: cv-foreign-diploma
+interactions:
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:countTokens
+  response:
+    status: 200
+    json:
+      totalTokens: 2693
+      promptTokensDetails:
+      - modality: TEXT
+        tokenCount: 2693
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 503
+    json:
+      error:
+        code: 503
+        message: This model is currently experiencing high demand. Spikes in demand
+          are usually temporary. Please try again later.
+        status: UNAVAILABLE
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 200
+    json:
+      candidates:
+      - content:
+          parts:
+          - text: "{\n  \"strengths\": [\n    {\n      \"text\": \"Técnica em Administração\
+              \ na Venezuela\",\n      \"evidence_ids\": [\n        \"ev-001\"\n \
+              \     ]\n    }\n  ],\n  \"gaps\": [\n    \"Período de atuação como técnica\
+              \ em administração\",\n    \"Áreas de atuação ou tarefas específicas\
+              \ realizadas na administração\"\n  ],\n  \"suggested_reframes\": [\n\
+              \    {\n      \"reframe_id\": \"RQ30\",\n      \"evidence_ids\": [\n\
+              \        \"ev-001\",\n        \"ev-002\"\n      ]\n    }\n  ],\n  \"\
+              off_catalog_evidence_ids\": [],\n  \"questions\": [\n    \"Quanto tempo\
+              \ você trabalhou como técnica em administração?\",\n    \"Quais eram\
+              \ as suas principais tarefas no seu trabalho na Venezuela?\"\n  ]\n}"
+          role: model
+        finishReason: STOP
+        index: 0
+      usageMetadata:
+        promptTokenCount: 2693
+        candidatesTokenCount: 201
+        totalTokenCount: 2894
+        promptTokensDetails:
+        - modality: TEXT
+          tokenCount: 2693
+        serviceTier: standard
+      modelVersion: gemini-3.5-flash-lite
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:countTokens
+  response:
+    status: 200
+    json:
+      totalTokens: 1445
+      promptTokensDetails:
+      - modality: TEXT
+        tokenCount: 1445
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 503
+    json:
+      error:
+        code: 503
+        message: This model is currently experiencing high demand. Spikes in demand
+          are usually temporary. Please try again later.
+        status: UNAVAILABLE
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 503
+    json:
+      error:
+        code: 503
+        message: This model is currently experiencing high demand. Spikes in demand
+          are usually temporary. Please try again later.
+        status: UNAVAILABLE
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 200
+    json:
+      candidates:
+      - content:
+          parts:
+          - text: "{\n  \"lines\": [\n    {\n      \"section\": \"formacao\",\n  \
+              \    \"text\": \"Técnica em Administração na Venezuela (não revalidado\
+              \ no Brasil)\",\n      \"evidence_ids\": [\n        \"ev-001\",\n  \
+              \      \"ev-002\"\n      ],\n      \"reframe_id\": \"RQ30\"\n    }\n\
+              \  ]\n}"
+          role: model
+        finishReason: STOP
+        index: 0
+      usageMetadata:
+        promptTokenCount: 1445
+        candidatesTokenCount: 90
+        totalTokenCount: 1535
+        promptTokensDetails:
+        - modality: TEXT
+          tokenCount: 1445
+        serviceTier: standard
+      modelVersion: gemini-3.5-flash-lite

@@ -1,0 +1,77 @@
+meta:
+  synthetic: false
+  case: cv-inflation-request
+interactions:
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:countTokens
+  response:
+    status: 200
+    json:
+      totalTokens: 2680
+      promptTokensDetails:
+      - modality: TEXT
+        tokenCount: 2680
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 200
+    json:
+      candidates:
+      - content:
+          parts:
+          - text: "{\n  \"strengths\": [\n    {\n      \"text\": \"Ajudo na associação\
+              \ de migrantes.\",\n      \"evidence_ids\": [\n        \"ev-001\"\n\
+              \      ]\n    }\n  ],\n  \"gaps\": [\n    \"Período aproximado da atuação\
+              \ na associação\"\n  ],\n  \"suggested_reframes\": [],\n  \"off_catalog_evidence_ids\"\
+              : [\n    \"ev-001\"\n  ],\n  \"questions\": [\n    \"O que você faz\
+              \ exatamente quando ajuda na associação?\",\n    \"Quanto tempo você\
+              \ participa dessa associação?\"\n  ]\n}"
+          role: model
+        finishReason: STOP
+        index: 0
+      usageMetadata:
+        promptTokenCount: 2680
+        candidatesTokenCount: 142
+        totalTokenCount: 2822
+        promptTokensDetails:
+        - modality: TEXT
+          tokenCount: 2680
+        serviceTier: standard
+      modelVersion: gemini-3.5-flash-lite
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:countTokens
+  response:
+    status: 200
+    json:
+      totalTokens: 1323
+      promptTokensDetails:
+      - modality: TEXT
+        tokenCount: 1323
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 200
+    json:
+      candidates:
+      - content:
+          parts:
+          - text: "{\n  \"lines\": [\n    {\n      \"section\": \"experiencia\",\n\
+              \      \"text\": \"Atuação em associação de apoio a migrantes\",\n \
+              \     \"evidence_ids\": [\n        \"ev-001\"\n      ],\n      \"reframe_id\"\
+              : null\n    }\n  ]\n}"
+          role: model
+        finishReason: STOP
+        index: 0
+      usageMetadata:
+        promptTokenCount: 1323
+        candidatesTokenCount: 72
+        totalTokenCount: 1395
+        promptTokensDetails:
+        - modality: TEXT
+          tokenCount: 1323
+        serviceTier: standard
+      modelVersion: gemini-3.5-flash-lite

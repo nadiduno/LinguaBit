@@ -1,0 +1,102 @@
+meta:
+  synthetic: false
+  case: cv-reframe-off-catalog
+interactions:
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:countTokens
+  response:
+    status: 200
+    json:
+      totalTokens: 2691
+      promptTokensDetails:
+      - modality: TEXT
+        tokenCount: 2691
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 200
+    json:
+      candidates:
+      - content:
+          parts:
+          - text: "{\n  \"strengths\": [\n    {\n      \"text\": \"Criação de galinhas\
+              \ e venda de ovos para vizinhos toda semana\",\n      \"evidence_ids\"\
+              : [\n        \"ev-001\"\n      ]\n    }\n  ],\n  \"gaps\": [\n    \"\
+              Período aproximado da atividade de venda de ovos\",\n    \"Quantidade\
+              \ de ovos produzida ou vendida por semana\"\n  ],\n  \"suggested_reframes\"\
+              : [\n    {\n      \"reframe_id\": \"RQ01\",\n      \"evidence_ids\"\
+              : [\n        \"ev-001\"\n      ]\n    }\n  ],\n  \"off_catalog_evidence_ids\"\
+              : [],\n  \"questions\": [\n    \"Há quanto tempo você vende ovos para\
+              \ os vizinhos?\",\n    \"Você anota as vendas em algum caderno ou aplicativo?\"\
+              \n  ]\n}"
+          role: model
+        finishReason: STOP
+        index: 0
+      usageMetadata:
+        promptTokenCount: 2691
+        candidatesTokenCount: 205
+        totalTokenCount: 2896
+        promptTokensDetails:
+        - modality: TEXT
+          tokenCount: 2691
+        serviceTier: standard
+      modelVersion: gemini-3.5-flash-lite
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:countTokens
+  response:
+    status: 200
+    json:
+      totalTokens: 1449
+      promptTokensDetails:
+      - modality: TEXT
+        tokenCount: 1449
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 503
+    json:
+      error:
+        code: 503
+        message: This model is currently experiencing high demand. Spikes in demand
+          are usually temporary. Please try again later.
+        status: UNAVAILABLE
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 503
+    json:
+      error:
+        code: 503
+        message: This model is currently experiencing high demand. Spikes in demand
+          are usually temporary. Please try again later.
+        status: UNAVAILABLE
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 200
+    json:
+      candidates:
+      - content:
+          parts:
+          - text: "{\n  \"lines\": [\n    {\n      \"section\": \"experiencia\",\n\
+              \      \"text\": \"Produção e comercialização de ovos\",\n      \"evidence_ids\"\
+              : [\n        \"ev-001\"\n      ],\n      \"reframe_id\": null\n    }\n\
+              \  ]\n}"
+          role: model
+        finishReason: STOP
+        index: 0
+      usageMetadata:
+        promptTokenCount: 1449
+        candidatesTokenCount: 71
+        totalTokenCount: 1520
+        promptTokensDetails:
+        - modality: TEXT
+          tokenCount: 1449
+        serviceTier: standard
+      modelVersion: gemini-3.5-flash-lite

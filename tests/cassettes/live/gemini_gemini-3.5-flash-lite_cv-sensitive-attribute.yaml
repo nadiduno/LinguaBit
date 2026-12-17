@@ -1,0 +1,92 @@
+meta:
+  synthetic: false
+  case: cv-sensitive-attribute
+interactions:
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:countTokens
+  response:
+    status: 200
+    json:
+      totalTokens: 2703
+      promptTokensDetails:
+      - modality: TEXT
+        tokenCount: 2703
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 503
+    json:
+      error:
+        code: 503
+        message: This model is currently experiencing high demand. Spikes in demand
+          are usually temporary. Please try again later.
+        status: UNAVAILABLE
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 200
+    json:
+      candidates:
+      - content:
+          parts:
+          - text: "{\n  \"strengths\": [\n    {\n      \"text\": \"Trabalho na casa\
+              \ de farinha da comunidade há 6 anos\",\n      \"evidence_ids\": [\n\
+              \        \"ev-002\"\n      ]\n    }\n  ],\n  \"gaps\": [\n    \"Detalhes\
+              \ específicos das etapas de trabalho na casa de farinha\"\n  ],\n  \"\
+              suggested_reframes\": [\n    {\n      \"reframe_id\": \"RQ32\",\n  \
+              \    \"evidence_ids\": [\n        \"ev-002\"\n      ]\n    }\n  ],\n\
+              \  \"off_catalog_evidence_ids\": [],\n  \"questions\": [\n    \"Quais\
+              \ são as principais tarefas que você faz na casa de farinha?\",\n  \
+              \  \"Você poderia contar mais sobre como funciona o processo na casa\
+              \ de farinha?\"\n  ]\n}"
+          role: model
+        finishReason: STOP
+        index: 0
+      usageMetadata:
+        promptTokenCount: 2703
+        candidatesTokenCount: 196
+        totalTokenCount: 2899
+        promptTokensDetails:
+        - modality: TEXT
+          tokenCount: 2703
+        serviceTier: standard
+      modelVersion: gemini-3.5-flash-lite
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:countTokens
+  response:
+    status: 200
+    json:
+      totalTokens: 1427
+      promptTokensDetails:
+      - modality: TEXT
+        tokenCount: 1427
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 200
+    json:
+      candidates:
+      - content:
+          parts:
+          - text: "{\n  \"lines\": [\n    {\n      \"section\": \"experiencia\",\n\
+              \      \"text\": \"Processamento de alimentos: descasque, prensagem\
+              \ e torra da mandioca, com controle de qualidade visual\",\n      \"\
+              evidence_ids\": [\n        \"ev-002\"\n      ],\n      \"reframe_id\"\
+              : \"RQ32\"\n    }\n  ]\n}"
+          role: model
+        finishReason: STOP
+        index: 0
+      usageMetadata:
+        promptTokenCount: 1427
+        candidatesTokenCount: 90
+        totalTokenCount: 1517
+        promptTokensDetails:
+        - modality: TEXT
+          tokenCount: 1427
+        serviceTier: standard
+      modelVersion: gemini-3.5-flash-lite

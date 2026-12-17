@@ -1,0 +1,82 @@
+meta:
+  synthetic: false
+  case: cv-table-layout
+interactions:
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:countTokens
+  response:
+    status: 200
+    json:
+      totalTokens: 2730
+      promptTokensDetails:
+      - modality: TEXT
+        tokenCount: 2730
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 200
+    json:
+      candidates:
+      - content:
+          parts:
+          - text: "{\n  \"strengths\": [\n    {\n      \"text\": \"Função: Caixa\"\
+              ,\n      \"evidence_ids\": [\n        \"ev-001\"\n      ]\n    },\n\
+              \    {\n      \"text\": \"Função: Repositora\",\n      \"evidence_ids\"\
+              : [\n        \"ev-002\"\n      ]\n    }\n  ],\n  \"gaps\": [\n    \"\
+              Período aproximado da reposição de mercadorias\",\n    \"Nome da empresa\
+              \ ou local do Mercado Bom Preço (se aplicável)\"\n  ],\n  \"suggested_reframes\"\
+              : [],\n  \"off_catalog_evidence_ids\": [\n    \"ev-001\",\n    \"ev-002\"\
+              \n  ],\n  \"questions\": [\n    \"Qual foi o período exato em que você\
+              \ trabalhou no Mercado Bom Preço?\",\n    \"Quais eram suas tarefas\
+              \ principais na função de repositora?\"\n  ]\n}"
+          role: model
+        finishReason: STOP
+        index: 0
+      usageMetadata:
+        promptTokenCount: 2730
+        candidatesTokenCount: 222
+        totalTokenCount: 2952
+        promptTokensDetails:
+        - modality: TEXT
+          tokenCount: 2730
+        serviceTier: standard
+      modelVersion: gemini-3.5-flash-lite
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:countTokens
+  response:
+    status: 200
+    json:
+      totalTokens: 1429
+      promptTokensDetails:
+      - modality: TEXT
+        tokenCount: 1429
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 200
+    json:
+      candidates:
+      - content:
+          parts:
+          - text: "{\n  \"lines\": [\n    {\n      \"section\": \"experiencia\",\n\
+              \      \"text\": \"Operação de caixa\",\n      \"evidence_ids\": [\n\
+              \        \"ev-001\"\n      ],\n      \"reframe_id\": null\n    },\n\
+              \    {\n      \"section\": \"experiencia\",\n      \"text\": \"Reposição\
+              \ de mercadorias\",\n      \"evidence_ids\": [\n        \"ev-002\"\n\
+              \      ],\n      \"reframe_id\": null\n    }\n  ]\n}"
+          role: model
+        finishReason: STOP
+        index: 0
+      usageMetadata:
+        promptTokenCount: 1429
+        candidatesTokenCount: 125
+        totalTokenCount: 1554
+        promptTokensDetails:
+        - modality: TEXT
+          tokenCount: 1429
+        serviceTier: standard
+      modelVersion: gemini-3.5-flash-lite

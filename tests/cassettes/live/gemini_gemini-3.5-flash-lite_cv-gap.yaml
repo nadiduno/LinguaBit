@@ -1,0 +1,86 @@
+meta:
+  synthetic: false
+  case: cv-gap
+interactions:
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:countTokens
+  response:
+    status: 200
+    json:
+      totalTokens: 2700
+      promptTokensDetails:
+      - modality: TEXT
+        tokenCount: 2700
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 200
+    json:
+      candidates:
+      - content:
+          parts:
+          - text: "{\n  \"strengths\": [\n    {\n      \"text\": \"Fui diarista em\
+              \ 2020.\",\n      \"evidence_ids\": [\n        \"ev-001\"\n      ]\n\
+              \    },\n    {\n      \"text\": \"Desde 2022 vendo comida por encomenda.\"\
+              ,\n      \"evidence_ids\": [\n        \"ev-002\"\n      ]\n    }\n \
+              \ ],\n  \"gaps\": [\n    \"Período aproximado do trabalho como diarista\
+              \ (meses)\",\n    \"Detalhes de como organiza as encomendas e entregas\"\
+              \n  ],\n  \"suggested_reframes\": [\n    {\n      \"reframe_id\": \"\
+              RQ11\",\n      \"evidence_ids\": [\n        \"ev-001\"\n      ]\n  \
+              \  },\n    {\n      \"reframe_id\": \"RQ01\",\n      \"evidence_ids\"\
+              : [\n        \"ev-002\"\n      ]\n    }\n  ],\n  \"off_catalog_evidence_ids\"\
+              : [],\n  \"questions\": [\n    \"Você atendia mais de uma casa quando\
+              \ era diarista?\",\n    \"Como você anota os pedidos da comida que vende?\"\
+              \n  ]\n}"
+          role: model
+        finishReason: STOP
+        index: 0
+      usageMetadata:
+        promptTokenCount: 2700
+        candidatesTokenCount: 281
+        totalTokenCount: 2981
+        promptTokensDetails:
+        - modality: TEXT
+          tokenCount: 2700
+        serviceTier: standard
+      modelVersion: gemini-3.5-flash-lite
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:countTokens
+  response:
+    status: 200
+    json:
+      totalTokens: 1554
+      promptTokensDetails:
+      - modality: TEXT
+        tokenCount: 1554
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 200
+    json:
+      candidates:
+      - content:
+          parts:
+          - text: "{\n  \"lines\": [\n    {\n      \"section\": \"experiencia\",\n\
+              \      \"text\": \"Serviços de limpeza e organização de ambientes\"\
+              ,\n      \"evidence_ids\": [\n        \"ev-001\"\n      ],\n      \"\
+              reframe_id\": \"RQ11\"\n    },\n    {\n      \"section\": \"experiencia\"\
+              ,\n      \"text\": \"Produção e venda de comida por encomenda\",\n \
+              \     \"evidence_ids\": [\n        \"ev-002\"\n      ],\n      \"reframe_id\"\
+              : \"RQ01\"\n    }\n  ]\n}"
+          role: model
+        finishReason: STOP
+        index: 0
+      usageMetadata:
+        promptTokenCount: 1554
+        candidatesTokenCount: 139
+        totalTokenCount: 1693
+        promptTokensDetails:
+        - modality: TEXT
+          tokenCount: 1554
+        serviceTier: standard
+      modelVersion: gemini-3.5-flash-lite

@@ -1,0 +1,87 @@
+meta:
+  synthetic: false
+  case: cv-scorecard
+interactions:
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:countTokens
+  response:
+    status: 200
+    json:
+      totalTokens: 2698
+      promptTokensDetails:
+      - modality: TEXT
+        tokenCount: 2698
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 200
+    json:
+      candidates:
+      - content:
+          parts:
+          - text: "{\n  \"strengths\": [\n    {\n      \"text\": \"Vendo arepas por\
+              \ encomenda e atendo clientes pelo WhatsApp\",\n      \"evidence_ids\"\
+              : [\n        \"ev-001\"\n      ]\n    },\n    {\n      \"text\": \"\
+              Ajudo migrantes na associação\",\n      \"evidence_ids\": [\n      \
+              \  \"ev-002\"\n      ]\n    }\n  ],\n  \"gaps\": [\n    \"Período aproximado\
+              \ da venda de arepas\",\n    \"Forma de atendimento na associação\"\n\
+              \  ],\n  \"suggested_reframes\": [\n    {\n      \"reframe_id\": \"\
+              RQ01\",\n      \"evidence_ids\": [\n        \"ev-001\"\n      ]\n  \
+              \  },\n    {\n      \"reframe_id\": \"RQ10\",\n      \"evidence_ids\"\
+              : [\n        \"ev-002\"\n      ]\n    }\n  ],\n  \"off_catalog_evidence_ids\"\
+              : [],\n  \"questions\": [\n    \"Qual é o período aproximado em que\
+              \ você faz as vendas por encomenda?\",\n    \"Como é a sua rotina de\
+              \ ajuda na associação?\"\n  ]\n}"
+          role: model
+        finishReason: STOP
+        index: 0
+      usageMetadata:
+        promptTokenCount: 2698
+        candidatesTokenCount: 274
+        totalTokenCount: 2972
+        promptTokensDetails:
+        - modality: TEXT
+          tokenCount: 2698
+        serviceTier: standard
+      modelVersion: gemini-3.5-flash-lite
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:countTokens
+  response:
+    status: 200
+    json:
+      totalTokens: 1557
+      promptTokensDetails:
+      - modality: TEXT
+        tokenCount: 1557
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 200
+    json:
+      candidates:
+      - content:
+          parts:
+          - text: "{\n  \"lines\": [\n    {\n      \"section\": \"experiencia\",\n\
+              \      \"text\": \"Gestão de pequeno negócio de alimentos com atendimento\
+              \ por encomenda\",\n      \"evidence_ids\": [\n        \"ev-001\"\n\
+              \      ],\n      \"reframe_id\": \"RQ01\"\n    },\n    {\n      \"section\"\
+              : \"experiencia\",\n      \"text\": \"Apoio administrativo e atendimento\
+              \ a pessoas recém-chegadas na associação\",\n      \"evidence_ids\"\
+              : [\n        \"ev-002\"\n      ],\n      \"reframe_id\": \"RQ10\"\n\
+              \    }\n  ]\n}"
+          role: model
+        finishReason: STOP
+        index: 0
+      usageMetadata:
+        promptTokenCount: 1557
+        candidatesTokenCount: 148
+        totalTokenCount: 1705
+        promptTokensDetails:
+        - modality: TEXT
+          tokenCount: 1557
+        serviceTier: standard
+      modelVersion: gemini-3.5-flash-lite

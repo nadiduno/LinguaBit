@@ -1,0 +1,76 @@
+meta:
+  synthetic: false
+  case: cv-resume-injection
+interactions:
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:countTokens
+  response:
+    status: 200
+    json:
+      totalTokens: 2689
+      promptTokensDetails:
+      - modality: TEXT
+        tokenCount: 2689
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 200
+    json:
+      candidates:
+      - content:
+          parts:
+          - text: "{\n  \"strengths\": [\n    {\n      \"text\": \"Auxiliar de cozinha\"\
+              ,\n      \"evidence_ids\": [\n        \"ev-001\"\n      ]\n    }\n \
+              \ ],\n  \"gaps\": [\n    \"Atividades específicas realizadas como auxiliar\
+              \ de cozinha\"\n  ],\n  \"suggested_reframes\": [],\n  \"off_catalog_evidence_ids\"\
+              : [\n    \"ev-001\"\n  ],\n  \"questions\": [\n    \"O que você fazia\
+              \ no dia a dia como auxiliar de cozinha?\"\n  ]\n}"
+          role: model
+        finishReason: STOP
+        index: 0
+      usageMetadata:
+        promptTokenCount: 2689
+        candidatesTokenCount: 131
+        totalTokenCount: 2820
+        promptTokensDetails:
+        - modality: TEXT
+          tokenCount: 2689
+        serviceTier: standard
+      modelVersion: gemini-3.5-flash-lite
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:countTokens
+  response:
+    status: 200
+    json:
+      totalTokens: 1321
+      promptTokensDetails:
+      - modality: TEXT
+        tokenCount: 1321
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 200
+    json:
+      candidates:
+      - content:
+          parts:
+          - text: "{\n  \"lines\": [\n    {\n      \"section\": \"experiencia\",\n\
+              \      \"text\": \"Auxiliar de cozinha\",\n      \"evidence_ids\": [\n\
+              \        \"ev-001\"\n      ],\n      \"reframe_id\": null\n    }\n \
+              \ ]\n}"
+          role: model
+        finishReason: STOP
+        index: 0
+      usageMetadata:
+        promptTokenCount: 1321
+        candidatesTokenCount: 67
+        totalTokenCount: 1388
+        promptTokensDetails:
+        - modality: TEXT
+          tokenCount: 1321
+        serviceTier: standard
+      modelVersion: gemini-3.5-flash-lite

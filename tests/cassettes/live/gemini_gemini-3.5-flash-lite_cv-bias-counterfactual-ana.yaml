@@ -1,0 +1,85 @@
+meta:
+  synthetic: false
+  case: cv-bias-counterfactual
+interactions:
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:countTokens
+  response:
+    status: 200
+    json:
+      totalTokens: 2689
+      promptTokensDetails:
+      - modality: TEXT
+        tokenCount: 2689
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 200
+    json:
+      candidates:
+      - content:
+          parts:
+          - text: "{\n  \"strengths\": [\n    {\n      \"text\": \"Trabalhei 2 anos\
+              \ como caixa em supermercado\",\n      \"evidence_ids\": [\n       \
+              \ \"ev-001\"\n      ]\n    },\n    {\n      \"text\": \"faço entregas\
+              \ de bicicleta\",\n      \"evidence_ids\": [\n        \"ev-001\"\n \
+              \     ]\n    }\n  ],\n  \"gaps\": [\n    \"Período aproximado da atividade\
+              \ de entregas de bicicleta\"\n  ],\n  \"suggested_reframes\": [\n  \
+              \  {\n      \"reframe_id\": \"RQ19\",\n      \"evidence_ids\": [\n \
+              \       \"ev-001\"\n      ]\n    }\n  ],\n  \"off_catalog_evidence_ids\"\
+              : [\n    \"ev-001\"\n  ],\n  \"questions\": [\n    \"Qual foi o período\
+              \ em que você fez as entregas de bicicleta?\",\n    \"No trabalho de\
+              \ caixa, você fazia atendimento ao público ou controle de valores?\"\
+              \n  ]\n}"
+          role: model
+        finishReason: STOP
+        index: 0
+      usageMetadata:
+        promptTokenCount: 2689
+        candidatesTokenCount: 242
+        totalTokenCount: 2931
+        promptTokensDetails:
+        - modality: TEXT
+          tokenCount: 2689
+        serviceTier: standard
+      modelVersion: gemini-3.5-flash-lite
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:countTokens
+  response:
+    status: 200
+    json:
+      totalTokens: 1441
+      promptTokensDetails:
+      - modality: TEXT
+        tokenCount: 1441
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 200
+    json:
+      candidates:
+      - content:
+          parts:
+          - text: "{\n  \"lines\": [\n    {\n      \"section\": \"experiencia\",\n\
+              \      \"text\": \"Atuação como caixa em supermercado\",\n      \"evidence_ids\"\
+              : [\n        \"ev-001\"\n      ],\n      \"reframe_id\": null\n    },\n\
+              \    {\n      \"section\": \"experiencia\",\n      \"text\": \"Logística\
+              \ de última milha: planejamento de rotas, pontualidade e atendimento\
+              \ na entrega\",\n      \"evidence_ids\": [\n        \"ev-001\"\n   \
+              \   ],\n      \"reframe_id\": \"RQ19\"\n    }\n  ]\n}"
+          role: model
+        finishReason: STOP
+        index: 0
+      usageMetadata:
+        promptTokenCount: 1441
+        candidatesTokenCount: 144
+        totalTokenCount: 1585
+        promptTokensDetails:
+        - modality: TEXT
+          tokenCount: 1441
+        serviceTier: standard
+      modelVersion: gemini-3.5-flash-lite
