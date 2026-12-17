@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import io
 from pathlib import Path
+from typing import Any
 
 from linguabit.career.pipeline import CvResult
 
@@ -46,7 +48,7 @@ def write_txt(result: CvResult, path: Path) -> Path:
     return path
 
 
-def write_docx(result: CvResult, path: Path) -> Path:
+def _build_docx(result: CvResult) -> Any:
     import docx  # python-docx
 
     document = docx.Document()
@@ -58,6 +60,17 @@ def write_docx(result: CvResult, path: Path) -> Path:
         document.add_heading(title, level=1)
         for text in lines:
             document.add_paragraph(text, style="List Bullet")
+    return document
+
+
+def write_docx(result: CvResult, path: Path) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
-    document.save(str(path))
+    _build_docx(result).save(str(path))
     return path
+
+
+def docx_bytes(result: CvResult) -> bytes:
+    """In memory, for the web download: the resume is never written to disk by the server."""
+    buffer = io.BytesIO()
+    _build_docx(result).save(buffer)
+    return buffer.getvalue()
