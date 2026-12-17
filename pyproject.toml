@@ -2,7 +2,7 @@
 name = "linguabit"
 version = "0.0.1"
 description = "Language learning and career support for migrants, refugees, riverside and quilombola communities."
-readme = "AGENTS.md"
+readme = "README.md"
 requires-python = "==3.11.*"
 dependencies = [
     "anthropic>=2.21.0",
