@@ -28,6 +28,24 @@
 - Logs sem PII: depois de uma mensagem com nome, e-mail e telefone sintéticos, nenhum desses
   trechos nem o `chat_id` aparece em nenhum arquivo de `data/`.
 
+### Transcrição local medida (2026-12-17, i3-6006U, 7,9 GB, só CPU)
+faster-whisper 1.2.1 (CTranslate2 4.9.3), `int8`, língua `pt`. Áudio sintético de 65 s, gerado
+com a voz pt-BR do Windows (sem voz de pessoa real), em WAV (2,7 MB) e em OGG/Opus (236 KB, o formato
+de voz do Telegram).
+
+| Modelo | Carregar (já baixado) | Transcrever 65 s | Tempo real | Acerto de palavras | Confiança |
+|---|---|---|---|---|---|
+| `base` | 2,5 s | 10 s | 0,15x | 98,4% ("prateguei") | 0,84 |
+| `small` (padrão) | 3,8 s | 31 s | 0,48x | 100% | 0,87 |
+
+- O caminho completo do bot (`process_audio`: validar, transcrever, apagar) funcionou com OGG/Opus,
+  e nenhum áudio sobrou no disco.
+- Um áudio de 2 minutos (o limite) leva cerca de 1 minuto com `small`. Por isso o bot agora avisa
+  "Recebi seu áudio. Estou ouvindo com atenção" antes de transcrever.
+- Download inicial dos dois modelos: cerca de 600 MB em `%USERPROFILE%\.cache\huggingface`.
+- Limite: a voz sintética é limpa e sem sotaque. Fala real com sotaque e ruído vai acertar menos;
+  isso fica para o gate manual.
+
 ### Gate manual (pessoa responsável, com token de teste)
 1. Criar um bot de testes no @BotFather e pôr `TELEGRAM_BOT_TOKEN` e `LINGUABIT_PSEUDONYM_KEY` no `.env`.
 2. `uv run linguabit admin invite` e, no Telegram, `/start CÓDIGO`; responder sim, sim, 1.

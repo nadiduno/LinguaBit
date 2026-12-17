@@ -48,9 +48,10 @@
 ## Fase 3: pendências
 - [ ] **Gate manual com bot real** (roteiro em `docs/PROGRESS.md`): criar bot de testes no
   @BotFather, `TELEGRAM_BOT_TOKEN` e `LINGUABIT_PSEUDONYM_KEY` no `.env`.
-- [ ] Instalar a transcrição: `uv sync --extra audio` (baixa o CTranslate2 e, no primeiro áudio, o
-  modelo `small`, cerca de 500 MB). Medir o tempo num áudio de 1 minuto neste i3; se for lento,
-  usar `WHISPER_MODEL=base`.
+- [x] Transcrição instalada e medida (2026-12-17): `small` 31 s e `base` 10 s para 65 s de áudio
+  (ver `docs/PROGRESS.md`). Padrão: `small`, que acerta mais.
+- [ ] No gate manual, testar fala real com sotaque (espanhol, crioulo, árabe) e decidir entre
+  `small` (mais preciso) e `base` (3x mais rápido) em `WHISPER_MODEL`.
 - [ ] Textos de consentimento e ajuda também na língua materna (hoje só pt-BR; R1, SECURITY §2).
 - [ ] Segundo consentimento (carreira) quando o currículo entrar no bot; hoje o bot só orienta.
 - [ ] Limite diário de mensagens por pessoa, para controlar custo (R7).

@@ -243,7 +243,14 @@ class Bot:
         self, info: AudioInfo, pseudo: str, member: Member, reply: Callable[[str], None]
     ) -> None:
         try:
-            result = process_audio(info, self.download, self.layout, pseudo, self.transcriber)
+            result = process_audio(
+                info,
+                self.download,
+                self.layout,
+                pseudo,
+                self.transcriber,
+                on_transcribing=lambda: reply(messages.AUDIO_LISTENING),
+            )
         except Exception as exc:  # transcriber missing or crashed: tell the person, queue it
             self.llm.review_queue.enqueue("audio", f"transcriber:{type(exc).__name__}")
             self.events.write(pseudo, "audio_failed", reason=type(exc).__name__)

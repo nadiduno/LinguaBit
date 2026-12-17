@@ -141,6 +141,7 @@ def process_audio(
     layout: DataLayout,
     pseudo: str,
     transcriber: Transcriber,
+    on_transcribing: Callable[[], None] | None = None,
 ) -> AudioResult:
     declared = info.declared_format()
     if declared is None:
@@ -158,6 +159,8 @@ def process_audio(
     folder = layout.audio_dir(pseudo)
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / f"{uuid.uuid4().hex}.{actual}"
+    if on_transcribing is not None:
+        on_transcribing()  # about 0.5 s per second of audio with "small" on a CPU-only i3
     try:
         path.write_bytes(data)
         transcript = transcriber.transcribe(path)

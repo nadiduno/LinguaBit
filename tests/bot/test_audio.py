@@ -35,14 +35,15 @@ def test_golden_noisy_audio_is_echoed_not_corrected(h: Harness) -> None:
     )
     h.onboard(ANA)
     replies = h.voice(ANA, duration=a["duracao_s"])
-    assert replies == [messages.audio_unclear(str(a["transcricao"]))]
+    assert replies == [messages.AUDIO_LISTENING, messages.audio_unclear(str(a["transcricao"]))]
     assert h.client.requests == []  # no correction of low-confidence text
 
 
 def test_clear_audio_is_corrected_and_raw_file_deleted(h: Harness) -> None:
     h.onboard(ANA)
     replies = h.voice(ANA)
-    assert "el leite → o leite" in replies[0]
+    assert replies[0] == messages.AUDIO_LISTENING  # said before the slow transcription
+    assert "el leite → o leite" in replies[1]
     assert len(h.transcriber.calls) == 1
     assert not h.transcriber.calls[0].exists()
     assert not h.layout.audio_dir(h.pseudo(ANA)).exists()
@@ -62,7 +63,7 @@ def test_wrong_signature_or_type_is_refused(h: Harness) -> None:
 def test_transcriber_failure_is_told_and_queued(h: Harness) -> None:
     h.onboard(ANA)
     h.transcriber.error = ModuleNotFoundError("faster_whisper")
-    assert h.voice(ANA) == [messages.AUDIO_UNAVAILABLE]
+    assert h.voice(ANA) == [messages.AUDIO_LISTENING, messages.AUDIO_UNAVAILABLE]
     assert h.queue.items == [("audio", "transcriber:ModuleNotFoundError")]
     assert not h.layout.audio_dir(h.pseudo(ANA)).exists()  # deleted even on failure
 
@@ -70,7 +71,7 @@ def test_transcriber_failure_is_told_and_queued(h: Harness) -> None:
 def test_transcript_longer_than_limit_is_refused(h: Harness) -> None:
     h.onboard(ANA)
     h.transcriber.result = Transcript("texto", 0.9, 130)
-    assert h.voice(ANA, duration=None) == [messages.AUDIO_TOO_BIG]
+    assert h.voice(ANA, duration=None) == [messages.AUDIO_LISTENING, messages.AUDIO_TOO_BIG]
 
 
 def test_sniff_and_declared_formats() -> None:

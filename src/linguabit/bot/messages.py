@@ -74,6 +74,7 @@ CV_NOT_HERE = (
 UNSUPPORTED_MESSAGE = "Por enquanto eu entendo só texto e áudio. Pode escrever ou gravar?"
 
 # --- audio --------------------------------------------------------------------------------
+AUDIO_LISTENING = "Recebi seu áudio. Estou ouvindo com atenção, já te respondo."
 AUDIO_TOO_BIG = "Seu áudio passou de 2 minutos (ou 5 MB). Pode mandar em partes menores?"
 AUDIO_BAD_FORMAT = (
     "Não consegui abrir esse áudio. Pode gravar de novo pelo botão de microfone do Telegram?"
