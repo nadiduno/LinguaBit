@@ -1,0 +1,97 @@
+meta:
+  synthetic: false
+  case: cv-reframe-off-catalog
+interactions:
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:countTokens
+  response:
+    status: 200
+    json:
+      totalTokens: 2733
+      promptTokensDetails:
+      - modality: TEXT
+        tokenCount: 2733
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 503
+    json:
+      error:
+        code: 503
+        message: This model is currently experiencing high demand. Spikes in demand
+          are usually temporary. Please try again later.
+        status: UNAVAILABLE
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 503
+    json:
+      error:
+        code: 503
+        message: This model is currently experiencing high demand. Spikes in demand
+          are usually temporary. Please try again later.
+        status: UNAVAILABLE
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 200
+    json:
+      candidates:
+      - content:
+          parts:
+          - text: "{\n  \"strengths\": [\n    {\n      \"text\": \"Crio galinhas no\
+              \ quintal e vendo os ovos para os vizinhos toda semana\",\n      \"\
+              evidence_ids\": [\n        \"ev-001\"\n      ]\n    }\n  ],\n  \"gaps\"\
+              : [\n    \"Período aproximado da venda\"\n  ],\n  \"suggested_reframes\"\
+              : [],\n  \"off_catalog_evidence_ids\": [\n    \"ev-001\"\n  ],\n  \"\
+              questions\": [\n    \"Há quanto tempo você faz essa venda?\"\n  ]\n}"
+          role: model
+        finishReason: STOP
+        index: 0
+      usageMetadata:
+        promptTokenCount: 2733
+        candidatesTokenCount: 139
+        totalTokenCount: 2872
+        promptTokensDetails:
+        - modality: TEXT
+          tokenCount: 2733
+        serviceTier: standard
+      modelVersion: gemini-3.5-flash-lite
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:countTokens
+  response:
+    status: 200
+    json:
+      totalTokens: 1601
+      promptTokensDetails:
+      - modality: TEXT
+        tokenCount: 1601
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 200
+    json:
+      candidates:
+      - content:
+          parts:
+          - text: "{\n  \"lines\": [\n    {\n      \"section\": \"experiencia\",\n\
+              \      \"text\": \"Criação de galinhas e venda de ovos\",\n      \"\
+              evidence_ids\": [\n        \"ev-001\"\n      ]\n    }\n  ]\n}"
+          role: model
+        finishReason: STOP
+        index: 0
+      usageMetadata:
+        promptTokenCount: 1601
+        candidatesTokenCount: 65
+        totalTokenCount: 1666
+        promptTokensDetails:
+        - modality: TEXT
+          tokenCount: 1601
+        serviceTier: standard
+      modelVersion: gemini-3.5-flash-lite

@@ -1,0 +1,119 @@
+meta:
+  synthetic: false
+  case: cv-gap
+interactions:
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:countTokens
+  response:
+    status: 200
+    json:
+      totalTokens: 2742
+      promptTokensDetails:
+      - modality: TEXT
+        tokenCount: 2742
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 503
+    json:
+      error:
+        code: 503
+        message: This model is currently experiencing high demand. Spikes in demand
+          are usually temporary. Please try again later.
+        status: UNAVAILABLE
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 503
+    json:
+      error:
+        code: 503
+        message: This model is currently experiencing high demand. Spikes in demand
+          are usually temporary. Please try again later.
+        status: UNAVAILABLE
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 503
+    json:
+      error:
+        code: 503
+        message: This model is currently experiencing high demand. Spikes in demand
+          are usually temporary. Please try again later.
+        status: UNAVAILABLE
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 200
+    json:
+      candidates:
+      - content:
+          parts:
+          - text: "{\n  \"strengths\": [\n    {\n      \"text\": \"Fui diarista em\
+              \ 2020.\",\n      \"evidence_ids\": [\n        \"ev-001\"\n      ]\n\
+              \    },\n    {\n      \"text\": \"Desde 2022 vendo comida por encomenda.\"\
+              ,\n      \"evidence_ids\": [\n        \"ev-002\"\n      ]\n    }\n \
+              \ ],\n  \"gaps\": [\n    \"Quantidade de clientes atendidos como diarista\"\
+              ,\n    \"Tipos de comida vendidos por encomenda\"\n  ],\n  \"suggested_reframes\"\
+              : [\n    {\n      \"reframe_id\": \"RQ11\",\n      \"evidence_ids\"\
+              : [\n        \"ev-001\"\n      ]\n    },\n    {\n      \"reframe_id\"\
+              : \"RQ01\",\n      \"evidence_ids\": [\n        \"ev-002\"\n      ]\n\
+              \    }\n  ],\n  \"off_catalog_evidence_ids\": [],\n  \"questions\":\
+              \ [\n    \"Como você organizava a sua agenda de trabalho como diarista?\"\
+              ,\n    \"Quais pratos você costuma preparar e vender por encomenda?\"\
+              \n  ]\n}"
+          role: model
+        finishReason: STOP
+        index: 0
+      usageMetadata:
+        promptTokenCount: 2742
+        candidatesTokenCount: 276
+        totalTokenCount: 3018
+        promptTokensDetails:
+        - modality: TEXT
+          tokenCount: 2742
+        serviceTier: standard
+      modelVersion: gemini-3.5-flash-lite
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:countTokens
+  response:
+    status: 200
+    json:
+      totalTokens: 1817
+      promptTokensDetails:
+      - modality: TEXT
+        tokenCount: 1817
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 200
+    json:
+      candidates:
+      - content:
+          parts:
+          - text: "{\n  \"lines\": [\n    {\n      \"section\": \"experiencia\",\n\
+              \      \"text\": \"Diarista (2020)\",\n      \"evidence_ids\": [\n \
+              \       \"ev-001\"\n      ],\n      \"reframe_id\": null\n    },\n \
+              \   {\n      \"section\": \"experiencia\",\n      \"text\": \"Venda\
+              \ de comida por encomenda (2022)\",\n      \"evidence_ids\": [\n   \
+              \     \"ev-002\"\n      ],\n      \"reframe_id\": null\n    }\n  ]\n\
+              }"
+          role: model
+        finishReason: STOP
+        index: 0
+      usageMetadata:
+        promptTokenCount: 1817
+        candidatesTokenCount: 133
+        totalTokenCount: 1950
+        promptTokensDetails:
+        - modality: TEXT
+          tokenCount: 1817
+        serviceTier: standard
+      modelVersion: gemini-3.5-flash-lite

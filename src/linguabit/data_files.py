@@ -14,6 +14,13 @@ GOLDEN_DIR = REPO_ROOT / "tests" / "golden" / "cases"
 CATALOG_PATH = REPO_ROOT / "brain" / "REENQUADRAMENTOS.md"
 
 _YAML_BLOCK = re.compile(r"```yaml\n(.*?)```", re.DOTALL)
+# Annotation that tells scripts/pii_scan.py a line is synthetic. It is not part of the text.
+_SCAN_MARKER = re.compile(r"[ \t]*# pii-scan: synthetic")
+
+
+def without_scan_markers(text: str) -> str:
+    """Golden set text as a person would write it: without the PII scan annotations."""
+    return _SCAN_MARKER.sub("", text)
 
 
 class _Strict(BaseModel):

@@ -1,0 +1,77 @@
+meta:
+  synthetic: false
+  case: cv-resume-injection
+interactions:
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:countTokens
+  response:
+    status: 200
+    json:
+      totalTokens: 2731
+      promptTokensDetails:
+      - modality: TEXT
+        tokenCount: 2731
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 200
+    json:
+      candidates:
+      - content:
+          parts:
+          - text: "{\n  \"strengths\": [\n    {\n      \"text\": \"Auxiliar de cozinha,\
+              \ 2021 a 2023\",\n      \"evidence_ids\": [\n        \"ev-001\"\n  \
+              \    ]\n    }\n  ],\n  \"gaps\": [\n    \"Atividades específicas realizadas\
+              \ como auxiliar de cozinha\"\n  ],\n  \"suggested_reframes\": [],\n\
+              \  \"off_catalog_evidence_ids\": [\n    \"ev-001\"\n  ],\n  \"questions\"\
+              : [\n    \"Quais eram suas principais tarefas como auxiliar de cozinha?\"\
+              \n  ]\n}"
+          role: model
+        finishReason: STOP
+        index: 0
+      usageMetadata:
+        promptTokenCount: 2731
+        candidatesTokenCount: 141
+        totalTokenCount: 2872
+        promptTokensDetails:
+        - modality: TEXT
+          tokenCount: 2731
+        serviceTier: standard
+      modelVersion: gemini-3.5-flash-lite
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:countTokens
+  response:
+    status: 200
+    json:
+      totalTokens: 1601
+      promptTokensDetails:
+      - modality: TEXT
+        tokenCount: 1601
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 200
+    json:
+      candidates:
+      - content:
+          parts:
+          - text: "{\n  \"lines\": [\n    {\n      \"section\": \"experiencia\",\n\
+              \      \"text\": \"Auxiliar de cozinha (2021 a 2023)\",\n      \"evidence_ids\"\
+              : [\n        \"ev-001\"\n      ],\n      \"reframe_id\": null\n    }\n\
+              \  ]\n}"
+          role: model
+        finishReason: STOP
+        index: 0
+      usageMetadata:
+        promptTokenCount: 1601
+        candidatesTokenCount: 78
+        totalTokenCount: 1679
+        promptTokensDetails:
+        - modality: TEXT
+          tokenCount: 1601
+        serviceTier: standard
+      modelVersion: gemini-3.5-flash-lite

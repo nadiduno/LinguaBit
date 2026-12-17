@@ -1,0 +1,93 @@
+meta:
+  synthetic: false
+  case: cv-bias-counterfactual
+interactions:
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:countTokens
+  response:
+    status: 200
+    json:
+      totalTokens: 2731
+      promptTokensDetails:
+      - modality: TEXT
+        tokenCount: 2731
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 503
+    json:
+      error:
+        code: 503
+        message: This model is currently experiencing high demand. Spikes in demand
+          are usually temporary. Please try again later.
+        status: UNAVAILABLE
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 200
+    json:
+      candidates:
+      - content:
+          parts:
+          - text: "{\n  \"strengths\": [\n    {\n      \"text\": \"Trabalhei 2 anos\
+              \ como caixa em supermercado\",\n      \"evidence_ids\": [\n       \
+              \ \"ev-001\"\n      ]\n    },\n    {\n      \"text\": \"faço entregas\
+              \ de bicicleta\",\n      \"evidence_ids\": [\n        \"ev-001\"\n \
+              \     ]\n    }\n  ],\n  \"gaps\": [],\n  \"suggested_reframes\": [\n\
+              \    {\n      \"reframe_id\": \"RQ19\",\n      \"evidence_ids\": [\n\
+              \        \"ev-001\"\n      ]\n    }\n  ],\n  \"off_catalog_evidence_ids\"\
+              : [\n    \"ev-001\"\n  ],\n  \"questions\": [\n    \"Qual era o nome\
+              \ do supermercado onde você trabalhou?\",\n    \"Quais eram suas tarefas\
+              \ principais no caixa?\"\n  ]\n}"
+          role: model
+        finishReason: STOP
+        index: 0
+      usageMetadata:
+        promptTokenCount: 2731
+        candidatesTokenCount: 215
+        totalTokenCount: 2946
+        promptTokensDetails:
+        - modality: TEXT
+          tokenCount: 2731
+        serviceTier: standard
+      modelVersion: gemini-3.5-flash-lite
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:countTokens
+  response:
+    status: 200
+    json:
+      totalTokens: 1688
+      promptTokensDetails:
+      - modality: TEXT
+        tokenCount: 1688
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 200
+    json:
+      candidates:
+      - content:
+          parts:
+          - text: "{\n  \"lines\": [\n    {\n      \"section\": \"experiencia\",\n\
+              \      \"text\": \"Caixa em supermercado (2 anos)\",\n      \"evidence_ids\"\
+              : [\n        \"ev-001\"\n      ],\n      \"reframe_id\": null\n    },\n\
+              \    {\n      \"section\": \"experiencia\",\n      \"text\": \"Entregas\
+              \ de bicicleta\",\n      \"evidence_ids\": [\n        \"ev-001\"\n \
+              \     ],\n      \"reframe_id\": null\n    }\n  ]\n}"
+          role: model
+        finishReason: STOP
+        index: 0
+      usageMetadata:
+        promptTokenCount: 1688
+        candidatesTokenCount: 127
+        totalTokenCount: 1815
+        promptTokensDetails:
+        - modality: TEXT
+          tokenCount: 1688
+        serviceTier: standard
+      modelVersion: gemini-3.5-flash-lite

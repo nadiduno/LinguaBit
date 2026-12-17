@@ -8,6 +8,7 @@ generic sensitive-output block is off and replaced by narrower checks.
 
 from __future__ import annotations
 
+import re
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -71,6 +72,9 @@ class WriterInput(_Model):
     analysis: str = Field(description="AnalysisReport em JSON")
     reframes: str = Field(description="Pares do catálogo sugeridos, com limites")
     language: Literal["pt", "en"] = "pt"
+    retry_note: str = Field(
+        default="", description="Correção pedida depois de uma resposta recusada"
+    )
 
 
 class WriterLine(_Model):
@@ -84,11 +88,55 @@ class WriterOutput(_Model):
     lines: list[WriterLine]
 
 
+_WORDS = re.compile(r"[^\W\d_]+", re.UNICODE)
+# Portuguese function words and endings that do not occur in English resume lines.
+_PT_WORDS = frozenset("de da do das dos em na no nas nos com para por e ou um uma não".split())
+_NAME_PARTICLES = frozenset("de da do das dos".split())
+_PT_CHARS = re.compile(r"[ãõçâêôáéíóú]", re.IGNORECASE)
+
+
+def portuguese_words(line: str, evidence: str) -> list[str]:
+    """Words of an English line that look Portuguese.
+
+    Function words always count, except a name particle inside a proper name ("Rio de Janeiro").
+    Words with Portuguese accents count unless copied from the evidence, since names of places and
+    companies stay as the person wrote them ("Mercado Bom Preço").
+    """
+    quoted = {w.lower() for w in _WORDS.findall(evidence)}
+    words = _WORDS.findall(line)
+    found: list[str] = []
+    for i, w in enumerate(words):
+        low = w.lower()
+        if w in _PT_WORDS:
+            # Name particles: "Rio de Janeiro", "Rua das Flores" (between capitalized words).
+            inside_name = (
+                w in _NAME_PARTICLES
+                and 0 < i < len(words) - 1
+                and words[i - 1][0].isupper()
+                and words[i + 1][0].isupper()
+            )
+            if not inside_name:
+                found.append(w)
+        elif _PT_CHARS.search(w) and low not in quoted:
+            found.append(w)
+    return found
+
+
+def _check_resume(payload: WriterInput, output: WriterOutput) -> list[str]:
+    if not output.lines:
+        return ["empty_resume"]
+    if payload.language == "en" and any(
+        portuguese_words(ln.text, payload.evidence) for ln in output.lines
+    ):
+        return ["wrong_language"]
+    return []
+
+
 RESUME_WRITER = AgentSpec(
     name="resume_writer",
     input_model=WriterInput,
     output_model=WriterOutput,
     external_fields=("evidence",),
     block_sensitive_output=False,
-    quality_check=lambda _p, o: [] if o.lines else ["empty_resume"],
+    quality_check=_check_resume,
 )

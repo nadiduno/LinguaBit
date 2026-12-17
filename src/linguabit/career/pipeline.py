@@ -167,6 +167,12 @@ def _catalog_text(catalog: ReframeCatalog, ids: list[str] | None = None) -> str:
     )
 
 
+WRONG_LANGUAGE_NOTE = (
+    "A resposta anterior tinha palavras em português. Escreva todas as linhas em inglês, "
+    "traduzindo também os reenquadramentos; só nomes próprios ficam como estão."
+)
+
+
 def run_cv_pipeline(source: CvSource, ctx: AgentContext, catalog: ReframeCatalog) -> CvResult:
     events: list[str] = []
 
@@ -193,17 +199,20 @@ def run_cv_pipeline(source: CvSource, ctx: AgentContext, catalog: ReframeCatalog
     )
     analysis = _filter_analysis(analysis, evidence, catalog)
     reframe_ids = sorted({r.reframe_id for r in analysis.suggested_reframes})
-    written = run_agent(
-        RESUME_WRITER,
-        WriterInput(
-            evidence=evidence_text,
-            analysis=analysis.model_dump_json(),
-            reframes=_catalog_text(catalog, reframe_ids),
-            language=source.language,
-        ),
-        ctx,
-        prescrubbed=pii_map,
+    writer_input = WriterInput(
+        evidence=evidence_text,
+        analysis=analysis.model_dump_json(),
+        reframes=_catalog_text(catalog, reframe_ids),
+        language=source.language,
     )
+    try:
+        written = run_agent(RESUME_WRITER, writer_input, ctx, prescrubbed=pii_map)
+    except AgentFailure as exc:
+        if str(exc) != "quality:wrong_language":
+            raise
+        # One more try with the reason spelled out; a second miss fails (and is queued).
+        retry = writer_input.model_copy(update={"retry_note": WRONG_LANGUAGE_NOTE})
+        written = run_agent(RESUME_WRITER, retry, ctx, prescrubbed=pii_map)
 
     # 4. Fidelity gate: lines that fail are blocked and shown as such, never silently dropped.
     resume = GeneratedResume(
@@ -249,7 +258,17 @@ def run_cv_pipeline(source: CvSource, ctx: AgentContext, catalog: ReframeCatalog
     review_reasons: list[str] = []
     if blocked:
         review_reasons.append("blocked_lines")
-    if analysis.off_catalog_evidence_ids:
+    # An experience line with no catalog pair, from evidence the analysis did not reframe, is
+    # off catalog even if the analysis forgot to say so: a person checks the wording.
+    reframed = {i for r in analysis.suggested_reframes for i in r.evidence_ids}
+    unpaired = {
+        i
+        for ln in kept
+        if ln.section == "experiencia" and ln.reframe_id is None
+        for i in ln.evidence_ids
+        if i not in reframed
+    }
+    if analysis.off_catalog_evidence_ids or unpaired:
         review_reasons.append("off_catalog")
         notes.append(OFF_CATALOG_NOTE)
     if events:

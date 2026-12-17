@@ -1,0 +1,96 @@
+meta:
+  synthetic: false
+  case: cv-informal-work
+interactions:
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:countTokens
+  response:
+    status: 200
+    json:
+      totalTokens: 2752
+      promptTokensDetails:
+      - modality: TEXT
+        tokenCount: 2752
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 503
+    json:
+      error:
+        code: 503
+        message: This model is currently experiencing high demand. Spikes in demand
+          are usually temporary. Please try again later.
+        status: UNAVAILABLE
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 200
+    json:
+      candidates:
+      - content:
+          parts:
+          - text: "{\n  \"strengths\": [\n    {\n      \"text\": \"Faço arepas por\
+              \ encomenda\",\n      \"evidence_ids\": [\n        \"ev-001\"\n    \
+              \  ]\n    },\n    {\n      \"text\": \"Anoto num caderno o que compro\
+              \ e o que vendo\",\n      \"evidence_ids\": [\n        \"ev-002\"\n\
+              \      ]\n    },\n    {\n      \"text\": \"Os pedidos chegam pelo WhatsApp\"\
+              ,\n      \"evidence_ids\": [\n        \"ev-003\"\n      ]\n    }\n \
+              \ ],\n  \"gaps\": [\n    \"Período aproximado da atividade\"\n  ],\n\
+              \  \"suggested_reframes\": [\n    {\n      \"reframe_id\": \"RQ01\"\
+              ,\n      \"evidence_ids\": [\n        \"ev-001\",\n        \"ev-002\"\
+              ,\n        \"ev-003\"\n      ]\n    }\n  ],\n  \"off_catalog_evidence_ids\"\
+              : [],\n  \"questions\": [\n    \"Por quanto tempo você fez ou faz esse\
+              \ trabalho?\",\n    \"Você tem alguma outra atividade que gostaria de\
+              \ colocar no currículo?\"\n  ]\n}"
+          role: model
+        finishReason: STOP
+        index: 0
+      usageMetadata:
+        promptTokenCount: 2752
+        candidatesTokenCount: 277
+        totalTokenCount: 3029
+        promptTokensDetails:
+        - modality: TEXT
+          tokenCount: 2752
+        serviceTier: standard
+      modelVersion: gemini-3.5-flash-lite
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:countTokens
+  response:
+    status: 200
+    json:
+      totalTokens: 1775
+      promptTokensDetails:
+      - modality: TEXT
+        tokenCount: 1775
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 200
+    json:
+      candidates:
+      - content:
+          parts:
+          - text: "{\n  \"lines\": [\n    {\n      \"section\": \"experiencia\",\n\
+              \      \"text\": \"Gestão de pequeno negócio de alimentos: compras,\
+              \ produção, controle de caixa e atendimento por encomenda\",\n     \
+              \ \"evidence_ids\": [\n        \"ev-001\",\n        \"ev-002\",\n  \
+              \      \"ev-003\"\n      ],\n      \"reframe_id\": \"RQ01\"\n    }\n\
+              \  ]\n}"
+          role: model
+        finishReason: STOP
+        index: 0
+      usageMetadata:
+        promptTokenCount: 1775
+        candidatesTokenCount: 104
+        totalTokenCount: 1879
+        promptTokensDetails:
+        - modality: TEXT
+          tokenCount: 1775
+        serviceTier: standard
+      modelVersion: gemini-3.5-flash-lite

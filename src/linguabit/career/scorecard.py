@@ -13,6 +13,7 @@ from pydantic import BaseModel, Field
 
 from linguabit.career.evidence import EvidenceMap
 from linguabit.career.text import fold, keywords
+from linguabit.safety.injection import REMOVED
 from linguabit.safety.pii import SENSITIVE_TERMS
 
 Status = Literal["atende", "parcial", "lacuna", "ignorado"]
@@ -48,7 +49,8 @@ class Scorecard(BaseModel):
 
 
 def _requirements(job_text: str) -> list[str]:
-    parts = [p.strip(" -•\t") for p in _SPLIT.split(job_text)]
+    # A sanitized injection ("[instrução removida]") is not a requirement of the job.
+    parts = [p.replace(REMOVED, "").strip(" -•\t") for p in _SPLIT.split(job_text)]
     return [p for p in parts if len(keywords(p)) >= 1]
 
 

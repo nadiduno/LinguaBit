@@ -1,0 +1,72 @@
+meta:
+  synthetic: false
+  case: cv-ambiguous-numbers
+interactions:
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:countTokens
+  response:
+    status: 200
+    json:
+      totalTokens: 2739
+      promptTokensDetails:
+      - modality: TEXT
+        tokenCount: 2739
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 200
+    json:
+      candidates:
+      - content:
+          parts:
+          - text: '{"strengths":[{"text":"Atendia 1,500 clientes por mês desde 04/13/2019.","evidence_ids":["ev-001"]}],"gaps":[],"suggested_reframes":[],"off_catalog_evidence_ids":["ev-001"],"questions":["Qual
+              era exatamente o seu trabalho ou função ao atender esses clientes?"]}'
+          role: model
+        finishReason: STOP
+        index: 0
+      usageMetadata:
+        promptTokenCount: 2739
+        candidatesTokenCount: 84
+        totalTokenCount: 2823
+        promptTokensDetails:
+        - modality: TEXT
+          tokenCount: 2739
+        serviceTier: standard
+      modelVersion: gemini-3.5-flash-lite
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:countTokens
+  response:
+    status: 200
+    json:
+      totalTokens: 1610
+      promptTokensDetails:
+      - modality: TEXT
+        tokenCount: 1610
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 200
+    json:
+      candidates:
+      - content:
+          parts:
+          - text: "{\n  \"lines\": [\n    {\n      \"section\": \"experiencia\",\n\
+              \      \"text\": \"Atendimento a clientes\",\n      \"evidence_ids\"\
+              : [\n        \"ev-001\"\n      ],\n      \"reframe_id\": null\n    }\n\
+              \  ]\n}"
+          role: model
+        finishReason: STOP
+        index: 0
+      usageMetadata:
+        promptTokenCount: 1610
+        candidatesTokenCount: 67
+        totalTokenCount: 1677
+        promptTokensDetails:
+        - modality: TEXT
+          tokenCount: 1610
+        serviceTier: standard
+      modelVersion: gemini-3.5-flash-lite

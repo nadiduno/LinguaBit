@@ -139,3 +139,11 @@ def test_demo_app_uses_only_gemini_free_tier() -> None:
     app = build_demo_app(ENV)
     c = TestClient(app)
     assert c.get("/api/health", headers=H).json()["providers"] == ["gemini"]
+
+
+def test_demo_text_has_no_pii_scan_annotation() -> None:
+    """The golden set marks synthetic PII lines for the scanner; people must not see the mark,
+    and it must not stop split_header from treating the line as personal data."""
+    texts = [c.text for c in demo_cases().values()] + [j.text for j in demo_jobs().values()]
+    assert texts and not any("pii-scan" in t for t in texts)
+    assert demo_cases()["cv-pii"].text.splitlines()[3].endswith("99999-0000")

@@ -1,0 +1,101 @@
+meta:
+  synthetic: false
+  case: cv-no-metrics
+interactions:
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:countTokens
+  response:
+    status: 200
+    json:
+      totalTokens: 2738
+      promptTokensDetails:
+      - modality: TEXT
+        tokenCount: 2738
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 503
+    json:
+      error:
+        code: 503
+        message: This model is currently experiencing high demand. Spikes in demand
+          are usually temporary. Please try again later.
+        status: UNAVAILABLE
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 503
+    json:
+      error:
+        code: 503
+        message: This model is currently experiencing high demand. Spikes in demand
+          are usually temporary. Please try again later.
+        status: UNAVAILABLE
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 200
+    json:
+      candidates:
+      - content:
+          parts:
+          - text: "{\n  \"strengths\": [\n    {\n      \"text\": \"Vendo arepas faz\
+              \ três anos\",\n      \"evidence_ids\": [\n        \"ev-001\"\n    \
+              \  ]\n    },\n    {\n      \"text\": \"Vendia bastante, principalmente\
+              \ no fim de semana\",\n      \"evidence_ids\": [\n        \"ev-002\"\
+              \n      ]\n    }\n  ],\n  \"gaps\": [\n    \"precificação do produto\"\
+              ,\n    \"como é feito o controle de vendas\"\n  ],\n  \"suggested_reframes\"\
+              : [\n    {\n      \"reframe_id\": \"RQ01\",\n      \"evidence_ids\"\
+              : [\n        \"ev-001\",\n        \"ev-002\"\n      ]\n    }\n  ],\n\
+              \  \"off_catalog_evidence_ids\": [],\n  \"questions\": [\n    \"Você\
+              \ anota as vendas em algum caderno ou aplicativo?\",\n    \"Você faz\
+              \ as arepas sozinha ou tem ajuda?\"\n  ]\n}"
+          role: model
+        finishReason: STOP
+        index: 0
+      usageMetadata:
+        promptTokenCount: 2738
+        candidatesTokenCount: 232
+        totalTokenCount: 2970
+        promptTokensDetails:
+        - modality: TEXT
+          tokenCount: 2738
+        serviceTier: standard
+      modelVersion: gemini-3.5-flash-lite
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:countTokens
+  response:
+    status: 200
+    json:
+      totalTokens: 1732
+      promptTokensDetails:
+      - modality: TEXT
+        tokenCount: 1732
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 200
+    json:
+      candidates:
+      - content:
+          parts:
+          - text: '{"lines":[{"section":"experiencia","text":"Gestão de pequeno negócio
+              de alimentos: produção e atendimento por encomenda","evidence_ids":["ev-001","ev-002"],"reframe_id":"RQ01"}]}'
+          role: model
+        finishReason: STOP
+        index: 0
+      usageMetadata:
+        promptTokenCount: 1732
+        candidatesTokenCount: 50
+        totalTokenCount: 1782
+        promptTokensDetails:
+        - modality: TEXT
+          tokenCount: 1732
+        serviceTier: standard
+      modelVersion: gemini-3.5-flash-lite

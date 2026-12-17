@@ -1,0 +1,80 @@
+meta:
+  synthetic: false
+  case: cv-scorecard
+interactions:
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:countTokens
+  response:
+    status: 200
+    json:
+      totalTokens: 2740
+      promptTokensDetails:
+      - modality: TEXT
+        tokenCount: 2740
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 200
+    json:
+      candidates:
+      - content:
+          parts:
+          - text: "{\n  \"strengths\": [\n    {\n      \"text\": \"Vendo arepas por\
+              \ encomenda e atendo clientes pelo WhatsApp\",\n      \"evidence_ids\"\
+              : [\n        \"ev-001\"\n      ]\n    },\n    {\n      \"text\": \"\
+              Ajudo migrantes na associação\",\n      \"evidence_ids\": [\n      \
+              \  \"ev-002\"\n      ]\n    }\n  ],\n  \"gaps\": [\n    \"Período aproximado\
+              \ da venda de arepas\",\n    \"Forma de atendimento na associação\"\n\
+              \  ],\n  \"suggested_reframes\": [\n    {\n      \"reframe_id\": \"\
+              RQ01\",\n      \"evidence_ids\": [\n        \"ev-001\"\n      ]\n  \
+              \  }\n  ],\n  \"off_catalog_evidence_ids\": [\n    \"ev-002\"\n  ],\n\
+              \  \"questions\": [\n    \"Há quanto tempo você faz as arepas por encomenda?\"\
+              ,\n    \"Como é a sua ajuda para as pessoas na associação?\"\n  ]\n}"
+          role: model
+        finishReason: STOP
+        index: 0
+      usageMetadata:
+        promptTokenCount: 2740
+        candidatesTokenCount: 243
+        totalTokenCount: 2983
+        promptTokensDetails:
+        - modality: TEXT
+          tokenCount: 2740
+        serviceTier: standard
+      modelVersion: gemini-3.5-flash-lite
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:countTokens
+  response:
+    status: 200
+    json:
+      totalTokens: 1744
+      promptTokensDetails:
+      - modality: TEXT
+        tokenCount: 1744
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 200
+    json:
+      candidates:
+      - content:
+          parts:
+          - text: '{"lines":[{"section":"experiencia","text":"Gestão de pequeno negócio
+              de alimentos: produção e atendimento por encomenda","evidence_ids":["ev-001"],"reframe_id":"RQ01"},{"section":"experiencia","text":"Ajuda
+              a migrantes na associação","evidence_ids":["ev-002"],"reframe_id":null}]}'
+          role: model
+        finishReason: STOP
+        index: 0
+      usageMetadata:
+        promptTokenCount: 1744
+        candidatesTokenCount: 75
+        totalTokenCount: 1819
+        promptTokensDetails:
+        - modality: TEXT
+          tokenCount: 1744
+        serviceTier: standard
+      modelVersion: gemini-3.5-flash-lite
