@@ -6,7 +6,7 @@
 Português para não nativos, inglês para TI e um currículo fiel à trajetória real, para migrantes,
 pessoas refugiadas, comunidades ribeirinhas da Amazônia e quilombolas.
 
-[![Python 3.11](https://img.shields.io/badge/python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![uv](https://img.shields.io/badge/deps-uv-DE5FE9?logo=astral&logoColor=white)](https://docs.astral.sh/uv/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![mypy strict](https://img.shields.io/badge/mypy-strict-2A6DB2)](https://mypy.readthedocs.io/)
@@ -126,7 +126,7 @@ viés).
 ### Decisões de arquitetura
 | ADR | Decisão |
 |---|---|
-| [0001](specs/adr/0001-stack.md) | Python 3.11, uv, Pydantic, python-docx; orquestração em código |
+| [0001](specs/adr/0001-stack.md) | Python 3.12 (ADR-0008), uv, Pydantic, python-docx; orquestração em código |
 | [0002](specs/adr/0002-llm-providers.md) | Claude Haiku 5.5 como padrão, Sonnet 5.5 como secundário, Ollama sem crédito |
 | [0003](specs/adr/0003-local-first.md) | Local-first: dados no computador de quem administra |
 | [0004](specs/adr/0004-phase-checkpoints.md) | Entrega por fases, cada uma aprovada com evidência |
@@ -176,7 +176,7 @@ código, e as 10 respostas reais viraram **testes de regressão**: hoje as 6 rep
 A avaliação do Claude Haiku 5.5 fica para a próxima rodada.
 
 ## Como rodar
-Pré-requisitos: [uv](https://docs.astral.sh/uv/) (ele instala o Python 3.11).
+Pré-requisitos: [uv](https://docs.astral.sh/uv/) (ele instala o Python 3.12).
 
 ```powershell
 git clone https://github.com/nadiduno/LinguaBit.git

@@ -13,7 +13,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from functools import cache
 from pathlib import Path
-from typing import Any, Generic, TypeVar
+from typing import Any
 
 from pydantic import BaseModel, ValidationError
 
@@ -86,9 +86,6 @@ _SENSITIVE_OUTPUT = re.compile(
     + r")\w*"
 )
 
-In = TypeVar("In", bound=BaseModel)
-Out = TypeVar("Out", bound=BaseModel)
-
 
 class AgentFailure(Exception):
     """Raised when an agent cannot produce a valid answer. ``user_message`` is safe to show."""
@@ -146,7 +143,7 @@ class AgentContext:
 
 
 @dataclass(frozen=True)
-class AgentSpec(Generic[In, Out]):
+class AgentSpec[In: BaseModel, Out: BaseModel]:
     name: str
     input_model: type[In]
     output_model: type[Out]
@@ -165,7 +162,7 @@ class AgentSpec(Generic[In, Out]):
             raise ValueError(f"{self.name}: agents that read external text get no tools (R6)")
 
 
-def run_agent(
+def run_agent[In: BaseModel, Out: BaseModel](
     spec: AgentSpec[In, Out],
     payload: In,
     ctx: AgentContext,
