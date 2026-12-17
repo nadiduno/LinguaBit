@@ -1,8 +1,9 @@
 # Progresso
 
 ## Fase 4: Web local (branch `phase-4-web`)
-**Status:** implementada; falta o checklist manual de acessibilidade (abaixo). Aguardando
-"Aprovar Fase 4".
+**Status:** aprovada em 2026-12-17 ("aprovar fase 4"), PR #7. O checklist manual de
+acessibilidade (abaixo) ainda não foi feito e continua pendente em `docs/TODO.md`; ele precisa
+acontecer antes de qualquer pessoa real usar a web.
 
 ### Feito
 - `web/api.py` (FastAPI, só 127.0.0.1): estimativa de custo antes de rodar (R7), pipeline de

@@ -61,7 +61,8 @@
 - [ ] Nível de português fixo em B1 no bot; deixar a pessoa escolher ou estimar.
 
 ## Fase 4: pendências
-- [ ] Checklist manual de acessibilidade (teclado, NVDA, zoom 200%, contraste); roteiro em
+- [ ] **Checklist manual de acessibilidade** (teclado, NVDA, zoom 200%, contraste): fase
+  aprovada sem ele em 2026-12-17; obrigatório antes de qualquer pessoa real usar a web. Roteiro em
   `docs/PROGRESS.md`.
 - [ ] Rodar a web com um modelo real (Gemini, dados sintéticos) e revisar o resultado à mão.
 
