@@ -73,7 +73,8 @@
 - [x] Python 3.12 (2026-12-17).
 - [x] Servidor sem estado com resultado assinado; modo demonstração só com casos sintéticos.
 - [x] Código de acesso, hosts configuráveis, limite diário, `vercel.json`.
-- [ ] Importar o repositório na Vercel e definir as variáveis de ambiente (roteiro no README).
+- [ ] **Deploy na Vercel** (fase aprovada sem ele em 2026-12-17; obrigatório antes de divulgar a
+  demonstração): importar o repositório e definir as variáveis de ambiente (roteiro no README).
 - [ ] Rodar o fluxo na URL publicada e conferir que a interface carrega (pacote da função) e que
   nenhum texto aparece nos logs da Vercel.
 - [ ] O limite diário é por instância da função: com várias instâncias, o total pode passar dele.

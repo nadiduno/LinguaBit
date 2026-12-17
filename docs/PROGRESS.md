@@ -1,8 +1,9 @@
 # Progresso
 
 ## Fase 5: demonstração na Vercel (branch `phase-5-vercel`, ADR-0008)
-**Status:** código pronto e verde; falta publicar na Vercel (precisa da conta da pessoa
-responsável) e rodar o teste na URL publicada. Aguardando "Aprovar Fase 5".
+**Status:** aprovada em 2026-12-17 ("aprovar fase 5"), PR #9. O deploy na Vercel e a
+conferência na URL publicada ainda não foram feitos e continuam pendentes em `docs/TODO.md`; a
+demonstração só deve ser divulgada depois deles.
 
 ### Feito
 - Python 3.12 em todo o projeto (a Vercel não aceita 3.11); genéricos no estilo PEP 695.

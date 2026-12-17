@@ -283,7 +283,7 @@ LinguaBit/
 | 2 · Pipeline e CLI | Roteador, pipeline de currículo, Entrevista Guiada, DOCX/TXT, CLI, teste de viés | ✅ Aprovada |
 | 3 · Telegram | Bot com whitelist, áudio transcrito localmente, exclusão total de dados | ✅ Aprovada (falta o teste com bot real) |
 | 4 · Web local | FastAPI + React, diff com evidência, acessibilidade WCAG 2.2 AA | ✅ Aprovada (falta o checklist manual de acessibilidade) |
-| 5 · Demonstração na Vercel | Só histórias fictícias, servidor sem estado, código de acesso, Gemini gratuito | ⏳ |
+| 5 · Demonstração na Vercel | Só histórias fictícias, servidor sem estado, código de acesso, Gemini gratuito | ✅ Aprovada (falta o deploy na Vercel) |
 
 ## Observações: sustentabilidade e dados
 O LinguaBit está em **fase de testes**. Por enquanto, o Gemini no plano gratuito é usado só para
