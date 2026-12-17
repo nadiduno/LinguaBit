@@ -12,15 +12,18 @@
 - [ ] Rodar de novo com o `qwen3:4b` depois das correções para medir quantas respostas passam agora.
 - [x] Gemini (ADR-0006) aprovado em 2026-12-16.
 - [x] Gemini no plano gratuito, por enquanto só para teste (ADR-0007, 2026-12-17).
-- [ ] Gemini: criar a chave (plano gratuito), definir `GEMINI_API_KEY` no `.env` e rodar
-  `eval_language_live.py --provider gemini --record` (custo US$ 0, casos sintéticos).
+- [x] Gemini ao vivo (2026-12-17): 8/10 aprovados na revisão humana, 2 barrados pela verificação
+  de língua (ver `docs/PROGRESS.md`).
+- [ ] Reforçar no prompt de correção que a explicação inteira vai na língua materna (as 2 falhas
+  do Gemini) e repetir a avaliação.
 - [ ] Buscar financiamento (ONGs, empresas, universidades) para escalar e passar a um plano pago que
   não use os textos para treino. Rever o ADR-0007 quando houver apoio ou antes de usuárias reais.
 - [ ] Antes de usuárias reais: aviso de privacidade e consentimento mencionando o Gemini gratuito
   (se ele continuar na cadeia).
 - [ ] Decidir o papel do Ollama neste computador: (a) último recurso com revisão humana de toda
   resposta (recomendado) ou (b) fora da cadeia.
-- [ ] Confirmar ao vivo no Gemini: `responseJsonSchema` com `$defs`/`$ref`, `thinkingLevel` no flash-lite.
+- [x] Confirmado ao vivo no Gemini: `responseJsonSchema` com `$defs`/`$ref` e `thinkingLevel` no
+  flash-lite funcionam (10/10 respostas em JSON válido).
 
 ## Fase 1: execução real adiada (fase aprovada sem ela em 2026-12-16)
 - [ ] `uv run python scripts/eval_language_live.py --provider anthropic --record` (custo máximo ≈ US$ 0,02).
@@ -38,15 +41,24 @@
 ## Fase 2: pendências conhecidas
 - [ ] Rodar o pipeline de currículo com um modelo real (Haiku ou Gemini) sobre os casos `cv-*` e
   revisar à mão; hoje os testes usam respostas simuladas.
-- [ ] `linguabit admin invite` e `admin costs` (spec 1.5) ficam para a Fase 3, com a whitelist do bot.
+- [x] `linguabit admin invite` e `admin costs` (feitos na Fase 3).
 - [ ] `split_header` usa heurística (nome, contatos e linhas curtas no topo); revisar com currículos
   sintéticos de formatos variados.
 
-## Fase 2 (Pipeline e CLI): plano original
-- [ ] Roteador em código (língua materna, intenção, frustração antes da correção).
-- [ ] `recruiter_analyst` e `resume_writer` sobre o Evidence Map; Entrevista Guiada mínima (J1).
-- [ ] DOCX ATS-safe e TXT; CLI `linguabit chat` e `linguabit cv`.
-- [ ] Teste contrafactual de viés.
+## Fase 3: pendências
+- [ ] **Gate manual com bot real**: fase aprovada sem ele em 2026-12-17; obrigatório antes de
+  qualquer pessoa real usar o bot (roteiro em `docs/PROGRESS.md`): criar bot de testes no
+  @BotFather, `TELEGRAM_BOT_TOKEN` e `LINGUABIT_PSEUDONYM_KEY` no `.env`.
+- [x] Transcrição instalada e medida (2026-12-17): `small` 31 s e `base` 10 s para 65 s de áudio
+  (ver `docs/PROGRESS.md`). Padrão: `small`, que acerta mais.
+- [ ] No gate manual, testar fala real com sotaque (espanhol, crioulo, árabe) e decidir entre
+  `small` (mais preciso) e `base` (3x mais rápido) em `WHISPER_MODEL`.
+- [ ] Textos de consentimento e ajuda também na língua materna (hoje só pt-BR; R1, SECURITY §2).
+- [ ] Segundo consentimento (carreira) quando o currículo entrar no bot; hoje o bot só orienta.
+- [ ] Limite diário de mensagens por pessoa, para controlar custo (R7).
+- [ ] Notificar quem administra pelo Telegram quando algo entra na fila de revisão (hoje: console e
+  `data/review_queue.jsonl`).
+- [ ] Nível de português fixo em B1 no bot; deixar a pessoa escolher ou estimar.
 
 ## Depois
 - [ ] Rever o ADR-0003 (hospedagem) antes de abrir para mais pessoas.

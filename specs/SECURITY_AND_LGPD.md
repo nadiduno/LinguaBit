@@ -5,11 +5,14 @@ Complementa o ADR-0003. Regras R3, R4, R5 e R6 do `AGENTS.md`.
 ## 1. Inventário de dados
 | Dado | Origem | Finalidade | Onde fica | Retenção | Vai ao LLM? |
 |---|---|---|---|---|---|
-| `chat_id` do Telegram | Telegram | Acesso (whitelist) | `data/` | Até exclusão | Não (pseudônimo nos logs) |
-| Nome de exibição | Telegram / pessoa | Tratamento cordial | `data/` | Até exclusão | Não (marcador) |
-| Mensagens de estudo | Pessoa | Ensino | `data/` | Enquanto a pessoa quiser (D8) | Sim, após scrub |
-| Áudio bruto | Pessoa | Transcrição | `data/tmp/` | Apagado após transcrição (máx. 30 dias) | **Nunca** |
-| Transcrição | Local | Ensino | `data/` | Como mensagens | Sim, após scrub |
+| `chat_id` do Telegram | Telegram | Acesso (whitelist) | **Não é guardado**: só o pseudônimo (HMAC) em `data/members.json` | Até exclusão | Não |
+| Nome de exibição | Telegram | — | **Não é lido nem guardado** | — | Não |
+| Convite | Quem administra | Entrada na whitelist | Hash em `data/invites.json`, apagado ao ser usado | 7 dias | Não |
+| Língua materna e data do consentimento | Pessoa | Ensino | `data/members.json` | Até exclusão | Só a língua |
+| Mensagens de estudo | Pessoa | Ensino | **Não são guardadas** (Fase 3); só passam pela memória | — | Sim, após scrub |
+| Áudio bruto | Pessoa | Transcrição | `data/tmp/audio/<pseudônimo>/` | Apagado logo após a transcrição (varredura de 30 dias no início do bot) | **Nunca** |
+| Transcrição | Local | Ensino | Não é guardada | — | Sim, após scrub |
+| Log de eventos | Derivado | Operação | `data/logs/bot.jsonl` (só metadados) | Até exclusão da pessoa | Não |
 | Currículo e relato | Pessoa | Currículo | `data/` | Até exclusão | Sim, após scrub |
 | Mapa PII | Local | Restaurar dados no currículo final | `data/` (separado) | Até exclusão | **Nunca** |
 | Erros recorrentes | Derivado | Apoio pedagógico | `data/` | Como mensagens | Agregado, sem PII |
@@ -62,6 +65,14 @@ Detecta e troca por marcadores estáveis por sessão:
 Confirmação em duas etapas. Apaga: registros no banco, arquivos de áudio e transcrição, currículos,
 caches, mapa PII, linhas de log associadas ao pseudônimo e o próprio `chat_id` da whitelist (reinclusão
 só por novo convite). Teste automatizado na Fase 3 verifica cada local.
+
+Implementação (Fase 3, `linguabit.bot.store.erase_person`): o bot pede para escrever `APAGAR`; depois
+remove a pessoa de `members.json`, os erros recorrentes de `error_log.json`, as linhas dela em
+`logs/bot.jsonl` e `costs.jsonl`, e as pastas `tmp/audio/`, `cache/` e `pii/` do pseudônimo. O teste
+`tests/bot/test_erasure.py` lê **todos os bytes** de `data/` e confirma que o pseudônimo e o `chat_id`
+sumiram e que os dados de outra pessoa continuam. Por isso os dados ficam em JSON e não em SQLite: uma
+linha apagada no SQLite pode sobrar nas páginas livres do arquivo.
+Quem não tem convite nem consentimento nunca é registrado sob pseudônimo.
 
 ## 7. Segredos
 - `.env` fora do git; `.env.example` versionado (D11).

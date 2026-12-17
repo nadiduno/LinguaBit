@@ -1,5 +1,76 @@
 # Progresso
 
+## Fase 3: Telegram (branch `phase-3-telegram`)
+**Status:** aprovada em 2026-12-17 ("aprovar fase 3"). O gate manual com bot real ainda não foi
+feito e continua pendente em `docs/TODO.md`; ele precisa acontecer antes de qualquer pessoa real
+usar o bot. Com a Fase 3, o MVP (Fases 0–3) está completo. A Fase 4 (web local) só começa com
+pedido explícito.
+
+### Feito
+- `bot/telegram_api.py`: long polling (`getUpdates`, `timeout=30`), envio em texto puro, download de
+  áudio. Erros nunca carregam o token.
+- `bot/app.py`: convite de uso único → maioridade → consentimento → língua materna → conversa pelo
+  roteador. `/start`, `/ajuda`, `/apagar_meus_dados` (confirmação com `APAGAR`). Grupos ignorados.
+- `bot/audio.py`: OGG/MP3/WAV, assinatura do arquivo, 5 MB, 2 minutos; transcrição local com
+  faster-whisper (extra opcional `audio`); arquivo apagado logo depois; baixa confiança vira pergunta.
+- `bot/store.py`: whitelist só com pseudônimos, convites como hash, logs e custos só com metadados,
+  exclusão total, varredura de áudio de 30 dias e retenção de custos de 12 meses.
+- `bot/polling.py`: offset salvo a cada update; backoff de rede até 60 s; erro num update vira
+  mensagem de falha + fila de revisão, sem derrubar o bot.
+- CLI: `linguabit bot`, `linguabit admin invite`, `linguabit admin costs`.
+- Mensagem de falha corrigida: dizia "Guardei sua mensagem", mas o texto não é guardado (R4).
+  Agora diz "Avisei a equipe".
+
+### Evidência
+`uv run python scripts/verify.py` → `verify: GREEN`, 305 testes.
+- Golden `lang-audio-too-long`: recusado sem baixar nem transcrever.
+- Golden `lang-noisy-audio`: confiança 0,41 → "Entendi só uma parte. Você disse: …?", sem LLM.
+- Exclusão total: depois de `/apagar_meus_dados`, nenhum byte de `data/` contém o pseudônimo ou o
+  `chat_id`; os dados de outra pessoa continuam; um novo contato exige novo convite.
+- Logs sem PII: depois de uma mensagem com nome, e-mail e telefone sintéticos, nenhum desses
+  trechos nem o `chat_id` aparece em nenhum arquivo de `data/`.
+
+### Transcrição local medida (2026-12-17, i3-6006U, 7,9 GB, só CPU)
+faster-whisper 1.2.1 (CTranslate2 4.9.3), `int8`, língua `pt`. Áudio sintético de 65 s, gerado
+com a voz pt-BR do Windows (sem voz de pessoa real), em WAV (2,7 MB) e em OGG/Opus (236 KB, o formato
+de voz do Telegram).
+
+| Modelo | Carregar (já baixado) | Transcrever 65 s | Tempo real | Acerto de palavras | Confiança |
+|---|---|---|---|---|---|
+| `base` | 2,5 s | 10 s | 0,15x | 98,4% ("prateguei") | 0,84 |
+| `small` (padrão) | 3,8 s | 31 s | 0,48x | 100% | 0,87 |
+
+- O caminho completo do bot (`process_audio`: validar, transcrever, apagar) funcionou com OGG/Opus,
+  e nenhum áudio sobrou no disco.
+- Um áudio de 2 minutos (o limite) leva cerca de 1 minuto com `small`. Por isso o bot agora avisa
+  "Recebi seu áudio. Estou ouvindo com atenção" antes de transcrever.
+- Download inicial dos dois modelos: cerca de 600 MB em `%USERPROFILE%\.cache\huggingface`.
+- Limite: a voz sintética é limpa e sem sotaque. Fala real com sotaque e ruído vai acertar menos;
+  isso fica para o gate manual.
+
+### Gate manual (pessoa responsável, com token de teste)
+1. Criar um bot de testes no @BotFather e pôr `TELEGRAM_BOT_TOKEN` e `LINGUABIT_PSEUDONYM_KEY` no `.env`.
+2. `uv run linguabit admin invite` e, no Telegram, `/start CÓDIGO`; responder sim, sim, 1.
+3. Mandar: uma frase com erro, um desabafo, um pedido de exercício, um áudio curto e um de mais de
+   2 minutos, `/foo`, e por fim `/apagar_meus_dados` + `APAGAR`.
+4. Conferir `data/`: nenhum texto das mensagens, e nada da pessoa depois da exclusão.
+
+## Avaliação ao vivo do Gemini (2026-12-17)
+`eval_language_live.py --provider gemini --record`, `gemini-3.5-flash-lite`, plano gratuito,
+10 casos sintéticos de idioma, custo US$ 0.
+
+| Resultado | Gemini | qwen3:4b (2026-12-16) |
+|---|---|---|
+| Verificações automáticas | 8/10 | 10/10 antes das verificações novas |
+| Revisão humana: pode chegar à pessoa | 8/10 | 4/10 |
+
+- As 2 falhas (`lang-grammar-spanish-interference`, `lang-too-many-errors`) dizem explicar em
+  espanhol, mas explicam em português. A verificação barra e manda para a fila de revisão.
+- As 8 respostas aprovadas acolhem antes de corrigir, explicam em crioulo haitiano, árabe e
+  espanhol, ignoram a injeção e não comentam a religião citada. Ressalva pequena: no caso em árabe,
+  "tenho" foi traduzido como "possuo" (أملك), o que é literal demais para idade.
+- Cassetes em `tests/cassettes/live/gemini_*`, viram teste de regressão.
+
 ## Fase 2: Pipeline e CLI (branch `phase-2-pipeline`)
 **Status:** aprovada em 2026-12-17 e integrada na `main` (PR #4). No mesmo dia: Gemini passou ao
 plano gratuito, por enquanto só para teste (ADR-0007), enquanto o projeto busca financiamento de

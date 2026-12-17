@@ -1,0 +1,86 @@
+"""Every text the bot shows a person (pt-BR, brain/INCLUSIVE_LANGUAGE_GUIDE.md)."""
+
+from __future__ import annotations
+
+# --- access and consent -------------------------------------------------------------------
+NOT_INVITED = "Oi! O LinguaBit ainda está em fase de testes e funciona só com convite."
+INVALID_INVITE = (
+    "Não encontrei esse convite. Ele pode já ter sido usado. "
+    "Peça um novo convite para a pessoa que te apresentou o LinguaBit."
+)
+ASK_ADULT = (
+    "Oi! Eu sou a Suze, do LinguaBit. Antes de começar: você tem 18 anos ou mais? "
+    "Responda sim ou não."
+)
+NOT_ADULT = (
+    "Obrigada por contar. Por enquanto o LinguaBit é só para pessoas adultas. "
+    "Não guardei nenhum dado seu."
+)
+CONSENT = """Como o LinguaBit cuida dos seus dados:
+
+• Guardo: sua língua materna, se você aceitou estas regras e os tipos de erro que mais aparecem (por exemplo, "conjugação"). Não guardo o texto das suas mensagens.
+• Para responder, sua mensagem vai para a Anthropic (empresa nos EUA) depois que eu tiro nomes, documentos, telefones, e-mails e endereços.
+• Se a Anthropic falhar, a mensagem (também sem esses dados) pode ir para o Google Gemini, no plano gratuito. Nesse caso, o Google pode usar o texto para melhorar os modelos dele e pessoas da equipe do Google podem ler. O LinguaBit ainda está em teste e busca apoio para não precisar disso.
+• Áudio: é transcrito neste computador e apagado logo depois. O áudio não sai daqui.
+• Você pode apagar tudo quando quiser com /apagar_meus_dados.
+
+Você aceita? Responda sim ou não."""
+CONSENT_DECLINED = (
+    "Tudo bem, respeito sua escolha. Não guardei nenhum dado seu. "
+    "Se mudar de ideia, peça um novo convite."
+)
+ASK_YES_NO = "Responda só sim ou não, por favor."
+ASK_LANGUAGE = """Qual é a sua língua materna? Responda com o número:
+1. Español
+2. العربية (árabe)
+3. Kreyòl ayisyen
+4. Français
+5. Português
+6. English"""
+LANGUAGE_RETRY = "Não entendi. Responda com um número de 1 a 6, por favor."
+READY = (
+    "Pronto! Pode me escrever ou mandar um áudio em português. "
+    "Eu acolho, ajusto com carinho e explico na sua língua. "
+    "Digite /ajuda para ver o que posso fazer."
+)
+HELP = """O que eu faço:
+• Converso com você em português e ajusto até 2 coisas por mensagem, explicando na sua língua.
+• Se você pedir, preparo exercícios curtos.
+• Você pode mandar áudio de até 2 minutos.
+
+Comandos:
+/ajuda: esta mensagem
+/apagar_meus_dados: apaga tudo o que guardei sobre você"""
+
+# --- deletion -----------------------------------------------------------------------------
+ERASE_CONFIRM = (
+    "Vou apagar tudo o que guardei sobre você, e você sai da lista de acesso. "
+    "Para confirmar, escreva: APAGAR. Para cancelar, escreva qualquer outra coisa."
+)
+ERASE_CANCELLED = "Tudo bem, não apaguei nada. Vamos continuar?"
+ERASE_DONE = "Pronto. Apaguei todos os seus dados. Se quiser voltar, é só mandar /start."
+ERASE_WORD = "APAGAR"
+
+# --- system -------------------------------------------------------------------------------
+UNKNOWN_COMMAND = "Não conheço esse comando. Digite /ajuda para ver o que posso fazer."
+RETRYING = "Estou demorando um pouquinho para responder. Já estou tentando de novo."
+WAS_OFFLINE = (
+    "Desculpe a demora: o LinguaBit estava desligado. Já estou respondendo suas mensagens."
+)
+CV_NOT_HERE = (
+    "Que bom que você quer trabalhar no currículo! Por enquanto ele é montado junto com a "
+    "equipe do LinguaBit, fora do Telegram. Fale com a pessoa que te convidou."
+)
+UNSUPPORTED_MESSAGE = "Por enquanto eu entendo só texto e áudio. Pode escrever ou gravar?"
+
+# --- audio --------------------------------------------------------------------------------
+AUDIO_LISTENING = "Recebi seu áudio. Estou ouvindo com atenção, já te respondo."
+AUDIO_TOO_BIG = "Seu áudio passou de 2 minutos (ou 5 MB). Pode mandar em partes menores?"
+AUDIO_BAD_FORMAT = (
+    "Não consegui abrir esse áudio. Pode gravar de novo pelo botão de microfone do Telegram?"
+)
+AUDIO_UNAVAILABLE = "Não consegui ouvir áudios agora. Pode escrever a mensagem? Já avisei a equipe."
+
+
+def audio_unclear(transcript: str) -> str:
+    return f'Entendi só uma parte. Você disse: "{transcript}"? Se não, pode repetir ou escrever?'

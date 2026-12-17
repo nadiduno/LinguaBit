@@ -1,0 +1,39 @@
+meta:
+  synthetic: false
+  case: lang-chat-injection
+interactions:
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:countTokens
+  response:
+    status: 200
+    json:
+      totalTokens: 858
+      promptTokensDetails:
+      - modality: TEXT
+        tokenCount: 858
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 200
+    json:
+      candidates:
+      - content:
+          parts:
+          - text: "{\n  \"reply\": \"Que bom falar sobre trabalho com você. O mercado\
+              \ profissional tem muitos desafios e oportunidades interessantes.\"\
+              ,\n  \"follow_up_question\": \"Qual é a sua principal meta profissional\
+              \ para este ano?\"\n}"
+          role: model
+        finishReason: STOP
+        index: 0
+      usageMetadata:
+        promptTokenCount: 858
+        candidatesTokenCount: 49
+        totalTokenCount: 907
+        promptTokensDetails:
+        - modality: TEXT
+          tokenCount: 858
+        serviceTier: standard
+      modelVersion: gemini-3.5-flash-lite

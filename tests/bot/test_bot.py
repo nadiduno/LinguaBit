@@ -1,0 +1,124 @@
+"""Bot behaviour: whitelist by invite, consent, routing, logs without PII (Phase 3)."""
+
+from __future__ import annotations
+
+import json
+import time
+from pathlib import Path
+
+from bot_harness import Harness, make_harness
+
+from linguabit.agents.base import FAILURE_MESSAGE
+from linguabit.bot import messages
+from linguabit.bot.store import InviteStore, MemberStore
+from linguabit.llm.types import LLMRequest, LLMUnavailableError
+
+ANA = 700001
+BRUNO = 700002
+
+
+def test_uninvited_person_gets_the_guide_message_and_nothing_is_stored(h: Harness) -> None:
+    assert h.say(ANA, "Oi, quero aprender") == [messages.NOT_INVITED]
+    assert h.say(ANA, "/start") == [messages.NOT_INVITED]
+    assert h.say(ANA, "/start ERRADO99") == [messages.INVALID_INVITE]
+    assert len(MemberStore(h.layout)) == 0
+    assert h.pseudo(ANA).encode() not in h.all_bytes()
+    assert h.client.requests == []
+
+
+def test_onboarding_then_invite_is_single_use(h: Harness) -> None:
+    code = InviteStore(h.layout).create()
+    assert code.encode() not in h.layout.invites.read_bytes()  # stored as a hash only
+    assert h.say(ANA, f"/start {code}") == [messages.ASK_ADULT]
+    assert h.say(ANA, "talvez") == [messages.ASK_YES_NO]
+    assert h.say(ANA, "sim") == [messages.CONSENT]
+    assert h.say(ANA, "sim") == [messages.ASK_LANGUAGE]
+    assert h.say(ANA, "9") == [messages.LANGUAGE_RETRY]
+    assert h.say(ANA, "1") == [messages.READY]
+    member = h.bot.members.get(h.pseudo(ANA))
+    assert member is not None and member.native_language == "es" and member.consent_study_at
+    assert h.say(BRUNO, f"/start {code}") == [messages.INVALID_INVITE]
+    assert str(ANA).encode() not in h.all_bytes()  # chat_id never written to disk
+
+
+def test_minor_or_no_consent_leaves_no_trace(h: Harness) -> None:
+    code = InviteStore(h.layout).create()
+    h.say(ANA, f"/start {code}")
+    assert h.say(ANA, "não") == [messages.NOT_ADULT]
+    code2 = InviteStore(h.layout).create()
+    h.say(BRUNO, f"/start {code2}")
+    h.say(BRUNO, "sim")
+    assert h.say(BRUNO, "no") == [messages.CONSENT_DECLINED]
+    assert len(MemberStore(h.layout)) == 0
+    data = h.all_bytes()
+    assert h.pseudo(ANA).encode() not in data and h.pseudo(BRUNO).encode() not in data
+
+
+def test_no_llm_before_consent(h: Harness) -> None:
+    code = InviteStore(h.layout).create()
+    h.say(ANA, f"/start {code}")
+    assert h.say(ANA, "/ajuda") == [messages.HELP]
+    h.say(ANA, "Ontem eu comprei el leite")
+    assert h.client.requests == []
+
+
+def test_frustration_goes_to_welcome_then_practice_to_correction(h: Harness) -> None:
+    h.onboard(ANA)
+    replies = h.say(ANA, "no consigo, nunca vou falar bem")
+    assert replies[0] == "Calma, você está indo bem."
+    replies = h.say(ANA, "Ontem eu fui no mercado e comprei el leite")
+    assert "el leite → o leite" in replies[0]
+    assert [r.task for r in h.client.requests] == ["welcome", "correction"]
+    assert h.bot.errors.top(h.pseudo(ANA)) == [("artigo", 1)]
+
+
+def test_logs_and_costs_hold_metadata_only(h: Harness) -> None:
+    h.onboard(ANA)
+    pii_text = (
+        "Meu nome é Rosa Quispe, email rosa.quispe@example.com, "  # pii-scan: synthetic
+        "tel 11 98765-4321"  # pii-scan: synthetic
+    )
+    h.say(ANA, pii_text)
+    data = h.all_bytes().decode("utf-8")
+    for fragment in ("Rosa", "Quispe", "example.com", "98765", str(ANA), "Meu nome"):
+        assert fragment not in data, fragment
+    events = [json.loads(x) for x in h.layout.events.read_text(encoding="utf-8").splitlines()]
+    assert {e["pseudo"] for e in events} == {h.pseudo(ANA)}
+    costs = [json.loads(x) for x in h.layout.costs.read_text(encoding="utf-8").splitlines()]
+    assert costs and costs[0]["pseudo"] == h.pseudo(ANA)
+    assert any("Custo estimado" in p for p in h.printed)  # shown to the admin (R7)
+    assert "Rosa" not in " ".join(h.client.sent("correction"))  # scrubbed before the LLM
+
+
+def test_retry_message_once_then_failure_is_not_silent(tmp_path: Path) -> None:
+    def down(_r: LLMRequest) -> dict[str, object]:
+        raise LLMUnavailableError("overloaded")
+
+    h = make_harness(tmp_path, {"correction": down})
+    h.onboard(ANA)
+    replies = h.say(ANA, "Eu tem trinta anos")
+    assert replies == [messages.RETRYING, FAILURE_MESSAGE]
+    assert h.queue.items and h.queue.items[0][0] == "correction"
+
+
+def test_unknown_command_cv_and_stickers(h: Harness) -> None:
+    h.onboard(ANA)
+    assert h.say(ANA, "/foo") == [messages.UNKNOWN_COMMAND]
+    assert h.say(ANA, "Quero fazer meu currículo") == [messages.CV_NOT_HERE]
+    assert h.say(ANA, sticker={"file_id": "x"}) == [messages.UNSUPPORTED_MESSAGE]
+
+
+def test_group_messages_are_ignored(h: Harness) -> None:
+    h.bot.handle_update(
+        {"update_id": 1, "message": {"chat": {"id": -5, "type": "group"}, "text": "/start X"}}
+    )
+    assert h.sent == []
+
+
+def test_offline_notice_once_for_old_messages(h: Harness) -> None:
+    h.onboard(ANA)
+    old = int(time.time()) - 3600
+    first = h.say(ANA, "Eu tem trinta anos", date=old)
+    second = h.say(ANA, "Eu tem trinta anos", date=old)
+    assert first[0] == messages.WAS_OFFLINE
+    assert messages.WAS_OFFLINE not in second

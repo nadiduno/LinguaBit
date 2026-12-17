@@ -1,9 +1,9 @@
 """Failure policy and cost gate shared by every LLM call.
 
 Order (spec 1.1, ADR-0006): estimate and notify the cost (R7) -> up to 3 attempts with backoff
-on the primary model -> secondary model -> fallback providers in order (Ollama, then Gemini paid
-tier) when there is no credit or the provider stays down -> educator review queue. Never fail
-silently.
+on the primary model -> secondary model -> fallback providers in order (Ollama, then Gemini,
+ADR-0007) when there is no credit or the provider stays down -> educator review queue. Never
+fail silently.
 """
 
 from __future__ import annotations
@@ -85,6 +85,8 @@ class ResilientLLM:
     attempts: int = 3
     base_delay_s: float = 1.0
     sleep: Callable[[float], None] = time.sleep
+    # Called before each backoff wait, so the person hears "já estou tentando de novo".
+    on_retry: Callable[[], None] | None = None
 
     def _try(self, client: LLMClient, request: LLMRequest, model: str | None) -> LLMResponse:
         self.notifier.notify(client.estimate(request, model))
@@ -95,6 +97,8 @@ class ResilientLLM:
             except LLMUnavailableError as exc:
                 last = exc
                 if attempt < self.attempts - 1:
+                    if self.on_retry is not None:
+                        self.on_retry()
                     self.sleep(self.base_delay_s * (2**attempt))
         raise last
 

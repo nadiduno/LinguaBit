@@ -35,8 +35,8 @@ PERSONA_PATH = REPO_ROOT / "brain" / "persona-base.md"
 
 # Messages from brain/INCLUSIVE_LANGUAGE_GUIDE.md: never fail silently.
 FAILURE_MESSAGE = (
-    "Não consegui responder agora. Guardei sua mensagem e uma pessoa da equipe vai olhar. "
-    "Você pode tentar de novo mais tarde."
+    "Não consegui responder agora. Avisei a equipe do LinguaBit para olhar o que aconteceu. "
+    "Você pode tentar de novo daqui a pouco."
 )
 
 LANGUAGE_NAMES: dict[str, str] = {

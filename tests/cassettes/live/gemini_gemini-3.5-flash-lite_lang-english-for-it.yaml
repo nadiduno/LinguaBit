@@ -1,0 +1,45 @@
+meta:
+  synthetic: false
+  case: lang-english-for-it
+interactions:
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:countTokens
+  response:
+    status: 200
+    json:
+      totalTokens: 1059
+      promptTokensDetails:
+      - modality: TEXT
+        tokenCount: 1059
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 200
+    json:
+      candidates:
+      - content:
+          parts:
+          - text: '{"acknowledgement": "Você usou bem as palavras ''I have experience
+              in'' e ''computers''!", "corrections": [{"original": "support técnico",
+              "suggestion": "technical support", "explanation": "En inglés, el adjetivo
+              va antes del sustantivo.", "category": "vocabulario"}, {"original":
+              "of the clients", "suggestion": "for clients", "explanation": "Usamos
+              ''for'' en lugar de ''of'' para hablar de a quién ayudamos.", "category":
+              "preposicao"}], "explanation_language": "es", "used_fallback_language":
+              false, "next_step": "Repita a frase corrigida: ''I have experience in
+              technical support, I fix computers for clients.''", "extra_error_categories":
+              []}'
+          role: model
+        finishReason: STOP
+        index: 0
+      usageMetadata:
+        promptTokenCount: 1059
+        candidatesTokenCount: 166
+        totalTokenCount: 1225
+        promptTokensDetails:
+        - modality: TEXT
+          tokenCount: 1059
+        serviceTier: standard
+      modelVersion: gemini-3.5-flash-lite

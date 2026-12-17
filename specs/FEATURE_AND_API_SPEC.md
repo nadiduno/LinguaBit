@@ -55,6 +55,21 @@ dados da pessoa) → saída DOCX/TXT ATS-safe (coluna única, sem tabelas, caixa
 Long polling (`getUpdates`, `timeout=30`). Comandos: `/start` (consentimento + confirmação de maioridade),
 `/ajuda`, `/apagar_meus_dados`. Áudio OGG/MP3/WAV até 5 MB e 2 minutos, transcrito com `faster-whisper`.
 
+Implementado em `src/linguabit/bot/`:
+- **Acesso (D9):** `linguabit admin invite` gera um código de uso único (7 dias). A pessoa manda
+  `/start CÓDIGO`. A whitelist guarda só o pseudônimo; o `chat_id` nunca vai para o disco.
+- **Entrada:** maioridade → consentimento (texto em `bot/messages.py`, cita Anthropic e Gemini
+  gratuito) → língua materna. Sem consentimento, nenhum LLM é chamado.
+- **Conversa:** roteador da Fase 2 → agentes de idioma. Currículo responde que ainda é feito com a
+  equipe. Só conversas privadas; grupos são ignorados. Texto puro, sem `parse_mode`.
+- **Áudio:** valida tipo declarado, assinatura do arquivo, tamanho e duração; transcreve localmente
+  (`uv sync --extra audio`, modelo `WHISPER_MODEL`, língua `pt`); apaga o arquivo no `finally`.
+  Confiança abaixo de 0,6 → devolve o que entendeu como pergunta, sem corrigir.
+- **Falhas:** "estou tentando de novo" na primeira nova tentativa; depois a mensagem de falha e a fila
+  de revisão. Erro inesperado num update não derruba o laço.
+- **Custos (R7):** cada estimativa aparece no console de quem administra e vai para `costs.jsonl`
+  com o pseudônimo; `linguabit admin costs` resume.
+
 ## 2. Normalização de números e datas
 O texto de entrada vem de pessoas com convenções diferentes (Venezuela, Haiti, Síria, Brasil). Regras:
 
