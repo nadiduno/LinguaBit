@@ -1,10 +1,12 @@
-"""Run every quality gate: lint, format, types, tests, secret scan and PII scan.
+"""Run every quality gate: lint, format, types, tests, secret scan, PII scan and web types.
 
-Usage: uv run python scripts/verify.py
+Usage: uv run python scripts/verify.py          (fast)
+       uv run python scripts/verify.py --e2e    (adds web build + Playwright/axe E2E)
 """
 
 from __future__ import annotations
 
+import shutil
 import subprocess
 import sys
 import time
@@ -46,7 +48,26 @@ def _steps() -> list[tuple[str, list[str]]]:
             ],
         ),
         ("PII scan", [py, "scripts/pii_scan.py"]),
+        *_web_steps(),
     ]
+
+
+def _web_steps() -> list[tuple[str, list[str]]]:
+    """TypeScript check of the web app, when its dependencies are installed (Phase 4).
+
+    The Playwright + axe E2E suite is slower and needs a build: ``--e2e`` adds it.
+    """
+    if not (REPO_ROOT / "web" / "node_modules").is_dir():
+        print("web: dependencies not installed (cd web; npm ci) - skipping web checks")
+        return []
+    npm = shutil.which("npm.cmd") or shutil.which("npm") or "npm"
+    steps = [("web types (tsc)", [npm, "--prefix", "web", "run", "typecheck"])]
+    if "--e2e" in sys.argv:
+        steps += [
+            ("web build (vite)", [npm, "--prefix", "web", "run", "build"]),
+            ("web E2E + axe (playwright)", [npm, "--prefix", "web", "run", "test:e2e"]),
+        ]
+    return steps
 
 
 def main() -> int:
