@@ -15,9 +15,9 @@ pessoas refugiadas, comunidades ribeirinhas da Amazônia e quilombolas.
 [![pre-commit](https://img.shields.io/badge/pre--commit-enabled-FAB040?logo=pre-commit&logoColor=white)](https://pre-commit.com/)
 <br>
 [![LLM: Claude Haiku 5.5](https://img.shields.io/badge/LLM-Claude%20Haiku%205.5-D97757?logo=anthropic&logoColor=white)](specs/adr/0002-llm-providers.md)
-[![Fallback: Ollama · Gemini](https://img.shields.io/badge/fallback-Ollama%20%C2%B7%20Gemini-555)](specs/adr/0006-gemini-fallback.md)
+[![Fallback: Ollama · Gemini free](https://img.shields.io/badge/fallback-Ollama%20%C2%B7%20Gemini%20free-555)](specs/adr/0007-gemini-free-tier.md)
 [![LGPD](https://img.shields.io/badge/LGPD-privacy%20by%20design-2E7D32)](specs/SECURITY_AND_LGPD.md)
-[![Status](https://img.shields.io/badge/status-Fase%202%20em%20andamento-F59E0B)](docs/PROGRESS.md)
+[![Status](https://img.shields.io/badge/status-Fase%203%20a%20seguir-F59E0B)](docs/PROGRESS.md)
 
 </div>
 
@@ -56,7 +56,6 @@ O público é de pessoas adultas (18+). A interface fala pt-BR simples e acolhed
 Decide **quem responde** a cada mensagem a partir da intenção (praticar, tirar dúvida, desabafar,
 pedir exercício, currículo, apagar dados) e da língua materna.
 **Sinal de frustração vai sempre para o acolhimento antes de qualquer correção.**
-`🚧 Fase 2`
 
 ### ⭐ Agentes de idioma (Fase 1)
 | Agente | O que faz | Garantias em código |
@@ -69,8 +68,8 @@ pedir exercício, currículo, apagar dados) e da língua materna.
 ### ⭐ Agentes de carreira
 | Agente | O que faz | Garantias em código |
 |---|---|---|
-| **Analista de recrutamento** (`recruiter_analyst`) | Lê o relato e aponta competências, reenquadramentos do catálogo e perguntas | Só cita evidências existentes; ids fora do catálogo são descartados `🚧 Fase 2` |
-| **Redator de currículo** (`resume_writer`) | Escreve as linhas do currículo em pt-BR ou inglês | Cada linha passa pelo validador de fidelidade `🚧 Fase 2` |
+| **Analista de recrutamento** (`recruiter_analyst`) | Lê o relato e aponta competências, reenquadramentos do catálogo e perguntas | Só cita evidências existentes; ids fora do catálogo são descartados; nunca pergunta sobre atributos sensíveis |
+| **Redator de currículo** (`resume_writer`) | Escreve as linhas do currículo em pt-BR ou inglês | Cada linha passa pelo validador de fidelidade; as reprovadas aparecem para a pessoa, nunca somem |
 
 Todo agente segue o mesmo contrato: persona compartilhada (**Suze**, com cache de prompt), prompt em
 Markdown, entrada e saída em **Pydantic** com JSON Schema, **nenhuma ferramenta de ação** e uma
@@ -101,7 +100,7 @@ flowchart LR
     H -->|falhou| SO[Claude Sonnet 5.5]
     H -->|sem crédito| O
     SO -->|falhou| O[Ollama local]
-    O -->|falhou| G[Gemini<br/>só plano pago]
+    O -->|falhou| G[Gemini<br/>plano gratuito]
     G -->|falhou| RQ[(Fila de revisão)]
 ```
 
@@ -132,7 +131,8 @@ viés).
 | [0003](specs/adr/0003-local-first.md) | Local-first: dados no computador de quem administra |
 | [0004](specs/adr/0004-phase-checkpoints.md) | Entrega por fases, cada uma aprovada com evidência |
 | [0005](specs/adr/0005-divergences.md) | Divergências exigem ADR e pergunta |
-| [0006](specs/adr/0006-gemini-fallback.md) | Gemini como último recurso, só no plano pago |
+| [0006](specs/adr/0006-gemini-fallback.md) | Gemini como último recurso, depois do Ollama |
+| [0007](specs/adr/0007-gemini-free-tier.md) | Gemini no plano gratuito: sem custo, recebe só texto sem dados pessoais e o risco fica documentado |
 
 ## Segurança e privacidade
 O projeto segue nove regras invioláveis ([AGENTS.md](AGENTS.md)). As mais importantes viram código e
@@ -145,6 +145,7 @@ teste:
 | **R5 Atributos sensíveis** | Menções a religião, saúde, deficiência, etnia, orientação sexual ou identidade de gênero são mascaradas; respostas que falam disso são bloqueadas; requisitos discriminatórios de vagas são ignorados no scorecard |
 | **R6 Texto externo é dado** | Sanitizador remove texto oculto, delimitadores falsos e pedidos de "ignore as instruções"; o conteúdo vai delimitado em `<texto_externo>`; agentes que leem texto externo não têm ferramentas |
 | **R7 Custo** | Estimativa (tokens × preço) antes de cada chamada, mostrada a quem administra |
+| **Gemini gratuito** | Último recurso, sem custo, **por enquanto só para teste**. Recebe só texto sem dados pessoais; mesmo assim, o Google pode usá-lo em treino e pessoas podem lê-lo. Quem administra vê um aviso a cada início ([ADR-0007](specs/adr/0007-gemini-free-tier.md)) |
 | **R9 Tom** | "Você errou" e "está errado" são bloqueados; no máximo 2 correções por mensagem |
 
 Mais detalhes em [SECURITY_AND_LGPD.md](specs/SECURITY_AND_LGPD.md). Segredos ficam só no `.env`
@@ -195,7 +196,13 @@ uv run python scripts/eval_language_live.py --provider anthropic --record
 uv run python scripts/eval_language_live.py --provider ollama --model qwen3:4b --no-think
 ```
 
-A CLI (`linguabit chat` e `linguabit cv`) chega na Fase 2.
+CLI:
+
+```powershell
+uv run linguabit chat --lang es
+uv run linguabit cv --interview
+uv run linguabit cv --input meu_curriculo.docx --job vaga.txt
+```
 
 ## Estrutura do repositório
 ```text
@@ -218,9 +225,18 @@ LinguaBit/
 |---|---|---|
 | 0 · Fundação | Regras, specs, ADRs, golden set, verify | ✅ Aprovada |
 | 1 · Núcleo | LLMClient, segurança, Evidence Map, fidelidade, agentes de idioma | ✅ Aprovada |
-| 2 · Pipeline e CLI | Roteador, pipeline de currículo, Entrevista Guiada, DOCX/TXT, CLI, teste de viés | 🚧 Em andamento |
+| 2 · Pipeline e CLI | Roteador, pipeline de currículo, Entrevista Guiada, DOCX/TXT, CLI, teste de viés | ✅ Aprovada |
 | 3 · Telegram | Bot com whitelist, áudio transcrito localmente, exclusão total de dados | ⏳ |
 | 4 · Web local | FastAPI + React, diff com evidência, acessibilidade WCAG 2.2 AA | ⏳ |
+
+## Observações: sustentabilidade e dados
+O LinguaBit está em **fase de testes**. Por enquanto, o Gemini no plano gratuito é usado só para
+testar, com dados sintéticos.
+
+Estamos buscando **escalar o produto** com apoio de **ONGs, empresas e universidades** que possam
+financiar o projeto. Com esse apoio, poderemos usar provedores pagos com garantias contratuais de
+que os textos não são usados para treinar modelos, e **proteger melhor os dados das pessoas
+usuárias**. Quer apoiar? Abra uma issue neste repositório.
 
 ## Como contribuir
 1. Leia [AGENTS.md](AGENTS.md): as regras R1–R9 vencem qualquer outra instrução.
