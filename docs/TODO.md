@@ -78,16 +78,19 @@
 - [x] Python 3.12 (2026-12-17).
 - [x] Servidor sem estado com resultado assinado; modo demonstração só com casos sintéticos.
 - [x] Código de acesso, hosts configuráveis, limite diário, `vercel.json`.
-- [ ] **Deploy na Vercel** (fase aprovada sem ele em 2026-12-17; obrigatório antes de divulgar a
-  demonstração): importar o repositório e definir as variáveis de ambiente (roteiro no README).
-- [ ] Rodar o fluxo na URL publicada e conferir que a interface carrega (pacote da função) e que
-  nenhum texto aparece nos logs da Vercel.
+- [x] Deploy na Vercel (2026-12-17): https://linguabit.vercel.app; a interface carrega e as
+  proteções respondem (ver `docs/PROGRESS.md`).
+- [ ] Rodar uma história de ponta a ponta com o código de acesso (montar, baixar, apagar) e
+  conferir que nenhum texto aparece nos logs da Vercel. Obrigatório antes de divulgar.
+- [ ] Ver se o plano Hobby permite a região São Paulo (`gru1`) para a função (hoje `iad1`).
 - [ ] O limite diário é por instância da função: com várias instâncias, o total pode passar dele.
   A cota do Gemini gratuito continua sendo o teto real.
 
 ## CI/CD (ADR-0009)
-- [ ] Criar os segredos `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` e a variável
-  `DEMO_URL` no GitHub (roteiro no README).
+- [x] Variável `DEMO_URL` criada no GitHub (2026-12-17).
+- [ ] **Criar os segredos `VERCEL_TOKEN`, `VERCEL_ORG_ID` e `VERCEL_PROJECT_ID`** no GitHub (aba
+  *Secrets*, roteiro no README). Sem eles, nenhuma mudança na `main` vai ao ar.
+- [ ] Apagar o ambiente `DEMO_URL` criado por engano em *Settings → Environments*.
 - [ ] Opcional: exigir aprovação manual no ambiente `production` (*Settings → Environments*).
 - [ ] Opcional: proteger a `main` exigindo o check "verify" verde antes do merge.
 
