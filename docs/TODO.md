@@ -85,6 +85,12 @@
 - [ ] O limite diário é por instância da função: com várias instâncias, o total pode passar dele.
   A cota do Gemini gratuito continua sendo o teto real.
 
+## CI/CD (ADR-0009)
+- [ ] Criar os segredos `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` e a variável
+  `DEMO_URL` no GitHub (roteiro no README).
+- [ ] Opcional: exigir aprovação manual no ambiente `production` (*Settings → Environments*).
+- [ ] Opcional: proteger a `main` exigindo o check "verify" verde antes do merge.
+
 ## Depois
 - [ ] Rever o ADR-0003 (hospedagem) antes de abrir para mais pessoas.
 - [ ] Criptografia do disco onde fica `data/` (Windows 10 Home não tem BitLocker).

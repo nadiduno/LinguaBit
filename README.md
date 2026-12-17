@@ -6,6 +6,7 @@
 Português para não nativos, inglês para TI e um currículo fiel à trajetória real, para migrantes,
 pessoas refugiadas, comunidades ribeirinhas da Amazônia e quilombolas.
 
+[![CI/CD](https://github.com/nadiduno/LinguaBit/actions/workflows/ci.yml/badge.svg)](https://github.com/nadiduno/LinguaBit/actions/workflows/ci.yml)
 [![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![uv](https://img.shields.io/badge/deps-uv-DE5FE9?logo=astral&logoColor=white)](https://docs.astral.sh/uv/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
@@ -134,6 +135,7 @@ viés).
 | [0006](specs/adr/0006-gemini-fallback.md) | Gemini como último recurso, depois do Ollama |
 | [0007](specs/adr/0007-gemini-free-tier.md) | Gemini no plano gratuito: sem custo, recebe só texto sem dados pessoais e o risco fica documentado |
 | [0008](specs/adr/0008-vercel-demo.md) | Demonstração na Vercel só com dados sintéticos, servidor sem estado; bot continua local |
+| [0009](specs/adr/0009-ci-cd.md) | CI/CD no GitHub Actions: verificação completa em todo push e PR; deploy na Vercel só com CI verde |
 
 ## Segurança e privacidade
 O projeto segue nove regras invioláveis ([AGENTS.md](AGENTS.md)). As mais importantes viram código e
@@ -238,7 +240,9 @@ fictícias do golden set, sem campo de texto livre nem envio de arquivo, com có
 Gemini gratuito. Para publicar:
 
 1. Na Vercel, importe o repositório (a configuração está em `vercel.json`; a entrada é `src/app.py`).
-2. Em *Settings → Environment Variables*, defina:
+   Os deploys automáticos da Vercel pelo Git ficam desligados: quem publica é o GitHub Actions,
+   só com o CI verde ([ADR-0009](specs/adr/0009-ci-cd.md)).
+2. Em *Settings → Environment Variables* da Vercel, defina:
    - `GEMINI_API_KEY`;
    - `LINGUABIT_DEMO_CODE`: o código que você passa às pessoas (8 caracteres ou mais);
    - `LINGUABIT_SIGNING_KEY`: 32 caracteres aleatórios ou mais. Para gerar:
@@ -246,6 +250,18 @@ Gemini gratuito. Para publicar:
    - `LINGUABIT_ALLOWED_HOSTS`: o domínio da demonstração, por exemplo `linguabit.vercel.app`;
    - `LINGUABIT_DEMO_DAILY_LIMIT` (opcional, padrão 30 currículos por dia).
 3. Sem uma dessas variáveis, a demonstração não liga, de propósito.
+4. No GitHub, em *Settings → Secrets and variables → Actions*:
+   - segredos `VERCEL_TOKEN` (criado em vercel.com, *Account Settings → Tokens*), `VERCEL_ORG_ID`
+     e `VERCEL_PROJECT_ID` (em *Project Settings → General* da Vercel, ou no arquivo
+     `.vercel/project.json` depois de `npx vercel link`);
+   - variável `DEMO_URL` (opcional), por exemplo `https://linguabit.vercel.app`, para o teste
+     rápido depois do deploy.
+5. A partir daí, cada push na `main` com o CI verde publica a demonstração. Sem os segredos, o CI
+   roda e o deploy é pulado com um aviso.
+
+CI/CD (`.github/workflows/ci.yml`): todo push e pull request roda `verify.py --e2e` no Linux
+(lint, tipos, testes, secret scan, PII scan, build e Playwright + axe). Nenhum teste chama modelo
+real.
 
 Testes da web no navegador (Playwright + axe, WCAG 2.2 AA), local e demonstração:
 
@@ -259,6 +275,7 @@ uv run python scripts/verify.py --e2e
 ## Estrutura do repositório
 ```text
 LinguaBit/
+├── .github/          # CI/CD (GitHub Actions)
 ├── brain/            # persona Suze, catálogo de reenquadramentos, guias e perfis sintéticos
 ├── docs/             # prompt mestre, progresso e pendências
 ├── specs/            # especificação, segurança e LGPD, matriz de testes, ADRs
