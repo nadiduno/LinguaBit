@@ -267,7 +267,7 @@ LinguaBit/
 | 1 · Núcleo | LLMClient, segurança, Evidence Map, fidelidade, agentes de idioma | ✅ Aprovada |
 | 2 · Pipeline e CLI | Roteador, pipeline de currículo, Entrevista Guiada, DOCX/TXT, CLI, teste de viés | ✅ Aprovada |
 | 3 · Telegram | Bot com whitelist, áudio transcrito localmente, exclusão total de dados | ✅ Aprovada (falta o teste com bot real) |
-| 4 · Web local | FastAPI + React, diff com evidência, acessibilidade WCAG 2.2 AA | ⏳ |
+| 4 · Web local | FastAPI + React, diff com evidência, acessibilidade WCAG 2.2 AA | ✅ Aprovada (falta o checklist manual de acessibilidade) |
 
 ## Observações: sustentabilidade e dados
 O LinguaBit está em **fase de testes**. Por enquanto, o Gemini no plano gratuito é usado só para
