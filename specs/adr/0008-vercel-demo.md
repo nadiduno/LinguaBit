@@ -1,6 +1,6 @@
 # ADR-0008: Web de demonstração na Vercel
 
-- **Status:** proposta (aguardando aceite)
+- **Status:** aceita ("aceito o ADR-0008, começa a Fase 5", 2026-12-17)
 - **Data:** 2026-12-17
 - **Complementa:** ADR-0003. O bot e a web local continuam no computador da pessoa responsável.
 - **Altera:** "multiusuário hospedado" fora de escopo (`docs/PROMPT-MESTRE.md` §5), só para esta

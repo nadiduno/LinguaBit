@@ -65,8 +65,8 @@
   `docs/PROGRESS.md`.
 - [ ] Rodar a web com um modelo real (Gemini, dados sintéticos) e revisar o resultado à mão.
 
-## Fase 5: demonstração na Vercel (ADR-0008, proposta)
-- [ ] Aceitar o ADR-0008.
+## Fase 5: demonstração na Vercel (ADR-0008)
+- [x] ADR-0008 aceito (2026-12-17).
 - [ ] Conferir nos termos da Vercel se o plano Hobby permite o uso do projeto (pessoal ou não
   comercial) e se a região São Paulo (`gru1`) pode ser escolhida no Hobby.
 - [ ] Passar o projeto para Python 3.12 (a Vercel não aceita 3.11).
