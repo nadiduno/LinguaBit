@@ -24,6 +24,9 @@ class ReframeCatalog:
     def get(self, reframe_id: str) -> Reframe:
         return self._items[reframe_id]
 
+    def items(self) -> list[Reframe]:
+        return list(self._items.values())
+
     @cached_property
     def forbidden_phrases(self) -> frozenset[str]:
         """Folded 'exemplos_que_nao_valem', without explanatory notes in parentheses."""

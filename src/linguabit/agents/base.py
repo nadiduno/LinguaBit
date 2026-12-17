@@ -25,6 +25,7 @@ from linguabit.safety.pii import (
     SENSITIVE_TERMS,
     InventedPlaceholderError,
     PiiMap,
+    check_placeholders,
     restore,
     scrub,
 )
@@ -60,7 +61,9 @@ PRIVACY_RULES = (
 )
 
 # Placeholder names without their brackets: the model mangled one and it cannot be restored.
-_LEAKED_PLACEHOLDER = re.compile(r"\b(?:NOME|DOC|EMAIL|TEL|END|NASC|LINK|SENSIVEL|LIT)_\d+\b")
+_LEAKED_PLACEHOLDER = re.compile(
+    r"(?<!\[\[)\b(?:NOME|DOC|EMAIL|TEL|END|NASC|LINK|SENSIVEL|LIT)_\d+\b(?!\]\])"
+)
 
 # R5 for agents that talk to learners: never bring up protected attributes, health included.
 # Kept apart from SENSITIVE_TERMS because career text may legitimately say "agente de saúde".
@@ -104,6 +107,11 @@ def load_persona() -> str:
 
 def load_prompt(name: str) -> str:
     return (PROMPTS_DIR / f"{name}.md").read_text(encoding="utf-8").strip()
+
+
+def mentions_sensitive(text: str) -> bool:
+    """True if the text brings up a protected attribute, health included (R5)."""
+    return _SENSITIVE_OUTPUT.search(text) is not None
 
 
 def tone_issues(text: str) -> list[str]:
@@ -157,15 +165,25 @@ class AgentSpec(Generic[In, Out]):
             raise ValueError(f"{self.name}: agents that read external text get no tools (R6)")
 
 
-def run_agent(spec: AgentSpec[In, Out], payload: In, ctx: AgentContext) -> Out:
+def run_agent(
+    spec: AgentSpec[In, Out],
+    payload: In,
+    ctx: AgentContext,
+    prescrubbed: PiiMap | None = None,
+) -> Out:
+    """``prescrubbed``: the external fields were already scrubbed with this map (a pipeline
+    that keeps one map for the whole run). They are then only sanitized and wrapped, and the
+    output keeps the placeholders, checked against that map, for the caller to restore."""
     data = payload.model_dump(mode="json")
-    pii_map = PiiMap()
+    pii_map = prescrubbed or PiiMap()
     for name in spec.external_fields:
         if data.get(name) is None:
             continue
         result = sanitize(str(data[name]))
         ctx.security_events.extend(f"{spec.name}:{e}" for e in result.events)
-        clean, pii_map = scrub(result.text, ctx.known_names, pii_map)
+        clean = result.text
+        if prescrubbed is None:
+            clean, pii_map = scrub(clean, ctx.known_names, pii_map)
         data[name] = wrap_external(clean)
 
     request = LLMRequest(
@@ -180,7 +198,12 @@ def run_agent(spec: AgentSpec[In, Out], payload: In, ctx: AgentContext) -> Out:
     try:
         response = ctx.llm.run(request)
         raw = json.loads(response.text)
-        output = spec.output_model.model_validate(_restore_obj(raw, pii_map))
+        if prescrubbed is None:
+            raw = _restore_obj(raw, pii_map)
+        else:
+            for text in _strings(raw):
+                check_placeholders(text, pii_map)
+        output = spec.output_model.model_validate(raw)
     except LLMError as exc:
         raise AgentFailure(f"llm:{type(exc).__name__}") from exc
     except (json.JSONDecodeError, ValidationError) as exc:
