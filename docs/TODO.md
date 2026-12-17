@@ -60,6 +60,11 @@
   `data/review_queue.jsonl`).
 - [ ] Nível de português fixo em B1 no bot; deixar a pessoa escolher ou estimar.
 
+## Fase 4: pendências
+- [ ] Checklist manual de acessibilidade (teclado, NVDA, zoom 200%, contraste); roteiro em
+  `docs/PROGRESS.md`.
+- [ ] Rodar a web com um modelo real (Gemini, dados sintéticos) e revisar o resultado à mão.
+
 ## Depois
 - [ ] Rever o ADR-0003 (hospedagem) antes de abrir para mais pessoas.
 - [ ] Criptografia do disco onde fica `data/` (Windows 10 Home não tem BitLocker).

@@ -16,7 +16,14 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from linguabit.agents.base import AgentContext, AgentFailure, run_agent
+from linguabit.agents.base import (
+    PRIVACY_RULES,
+    AgentContext,
+    AgentFailure,
+    load_persona,
+    load_prompt,
+    run_agent,
+)
 from linguabit.agents.career import (
     RECRUITER_ANALYST,
     RESUME_WRITER,
@@ -27,10 +34,11 @@ from linguabit.agents.career import (
 )
 from linguabit.career.ambiguity import AmbiguousValue, find_ambiguities
 from linguabit.career.catalog import ReframeCatalog
-from linguabit.career.evidence import REQUEST_SOURCE, EvidenceMap
+from linguabit.career.evidence import REQUEST_SOURCE, EvidenceItem, EvidenceMap
 from linguabit.career.fidelity import GeneratedResume, ResumeLine, validate
 from linguabit.career.parser import extract_text, parse_resume_text
 from linguabit.career.scorecard import Scorecard, build
+from linguabit.llm.pricing import UnknownModelPriceError, cost_usd
 from linguabit.safety.injection import sanitize
 from linguabit.safety.pii import PiiMap, restore, scrub
 
@@ -71,8 +79,22 @@ class BlockedLine(BaseModel):
     reasons: list[str]
 
 
+class CvEstimate(BaseModel):
+    """Upper bound shown before the pipeline runs (R7). Local count: no network call."""
+
+    calls: int
+    input_tokens: int
+    max_output_tokens: int
+    model: str
+    usd_max: float
+    secondary_model: str | None = None
+    usd_max_secondary: float | None = None
+
+
 class CvResult(BaseModel):
     personal_lines: list[str]
+    # The person's own fragments, PII restored, for the "Antes / Evidência" columns (local only).
+    evidence: list[EvidenceItem] = Field(default_factory=list)
     lines: list[FinalLine]
     blocked: list[BlockedLine]
     analysis: AnalysisReport
@@ -237,6 +259,9 @@ def run_cv_pipeline(source: CvSource, ctx: AgentContext, catalog: ReframeCatalog
 
     return CvResult(
         personal_lines=source.personal_lines,
+        evidence=[
+            it.model_copy(update={"text": restore(it.text, pii_map)}) for it in evidence.items
+        ],
         lines=kept,
         blocked=blocked,
         analysis=analysis,
@@ -248,6 +273,52 @@ def run_cv_pipeline(source: CvSource, ctx: AgentContext, catalog: ReframeCatalog
         needs_review=bool(review_reasons),
         review_reasons=review_reasons,
         language=source.language,
+    )
+
+
+_CHARS_PER_TOKEN = 3  # conservative for pt-BR text and JSON: overestimates rather than under
+
+
+def estimate_cv(
+    source: CvSource,
+    catalog: ReframeCatalog,
+    model: str,
+    secondary_model: str | None = None,
+) -> CvEstimate:
+    """Upper bound for the two LLM calls of ``run_cv_pipeline``, before anything is sent (R7).
+
+    Counts characters locally (no token-counting request): persona + prompt + privacy rules +
+    account + catalog for each call, plus the maximum output of both. Unknown model prices (local
+    Ollama, Gemini free tier) count as US$ 0.
+    """
+    fixed = len(load_persona()) + len(PRIVACY_RULES) + 200  # 200: JSON keys and wrappers
+    account = len(source.account)
+    catalog_chars = len(_catalog_text(catalog))
+    analyst = fixed + len(load_prompt(RECRUITER_ANALYST.name)) + account + catalog_chars
+    writer = (
+        fixed
+        + len(load_prompt(RESUME_WRITER.name))
+        + account
+        + catalog_chars
+        + RECRUITER_ANALYST.max_tokens * _CHARS_PER_TOKEN  # the analysis is part of the input
+    )
+    input_tokens = (analyst + writer) // _CHARS_PER_TOKEN + 1
+    max_output = RECRUITER_ANALYST.max_tokens + RESUME_WRITER.max_tokens
+
+    def usd(m: str) -> float:
+        try:
+            return cost_usd(m, input_tokens, max_output)
+        except UnknownModelPriceError:
+            return 0.0
+
+    return CvEstimate(
+        calls=2,
+        input_tokens=input_tokens,
+        max_output_tokens=max_output,
+        model=model,
+        usd_max=usd(model),
+        secondary_model=secondary_model,
+        usd_max_secondary=usd(secondary_model) if secondary_model else None,
     )
 
 
@@ -280,4 +351,12 @@ def to_json(result: CvResult) -> str:
     return json.dumps(result.model_dump(mode="json"), ensure_ascii=False, indent=2)
 
 
-__all__ = ["AgentFailure", "CvResult", "CvSource", "run_cv_pipeline", "source_from_file"]
+__all__ = [
+    "AgentFailure",
+    "CvEstimate",
+    "CvResult",
+    "CvSource",
+    "estimate_cv",
+    "run_cv_pipeline",
+    "source_from_file",
+]

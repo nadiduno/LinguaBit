@@ -248,6 +248,31 @@ def run_bot(env: Mapping[str, str], tell: Tell, llm: ResilientLLM | None = None)
     return 0
 
 
+WEB_DIST = Path(__file__).resolve().parents[2] / "web" / "dist"
+
+
+def run_web(env: Mapping[str, str], port: int, tell: Tell, llm: ResilientLLM | None = None) -> int:
+    import uvicorn
+
+    from linguabit.web.api import create_app
+
+    if not (WEB_DIST / "index.html").is_file():
+        tell("A interface ainda não foi compilada. Rode: cd web ; npm ci ; npm run build")
+        return 2
+    layout = data_layout(env)
+    config = LLMConfig.from_env(env)
+    app = create_app(
+        llm or default_llm(env, tell),
+        static_dir=WEB_DIST,
+        review_queue_path=layout.review_queue,
+        model=config.default_model,
+        secondary_model=config.secondary_model,
+    )
+    tell(f"LinguaBit web: http://127.0.0.1:{port}  (só neste computador; Ctrl+C desliga)")
+    uvicorn.run(app, host="127.0.0.1", port=port, log_level="warning", access_log=False)
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="linguabit", description="LinguaBit: idioma e carreira")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -261,6 +286,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_cv.add_argument("--lang", choices=("pt", "en"), default="pt")
     p_cv.add_argument("--out", default=str(Path("data") / "out"))
     sub.add_parser("bot", help="ligar o bot do Telegram (long polling)")
+    p_web = sub.add_parser("web", help="interface web local (só 127.0.0.1)")
+    p_web.add_argument("--port", type=int, default=8765)
     p_admin = sub.add_parser("admin", help="convites e custos")
     admin_sub = p_admin.add_subparsers(dest="action", required=True)
     admin_sub.add_parser("invite", help="criar um convite de uso único")
@@ -281,6 +308,8 @@ def main(
         return admin(args, env, tell)
     if args.command == "bot":
         return run_bot(env, tell, llm)
+    if args.command == "web":
+        return run_web(env, args.port, tell, llm)
     llm = llm or default_llm(env, tell)
     if args.command == "chat":
         return chat(llm, args.lang, ask, tell)
