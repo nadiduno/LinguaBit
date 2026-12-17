@@ -6,7 +6,7 @@
 Português para não nativos, inglês para TI e um currículo fiel à trajetória real, para migrantes,
 pessoas refugiadas, comunidades ribeirinhas da Amazônia e quilombolas.
 
-[![Python 3.11](https://img.shields.io/badge/python-3.11-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Python 3.12](https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![uv](https://img.shields.io/badge/deps-uv-DE5FE9?logo=astral&logoColor=white)](https://docs.astral.sh/uv/)
 [![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)](https://github.com/astral-sh/ruff)
 [![mypy strict](https://img.shields.io/badge/mypy-strict-2A6DB2)](https://mypy.readthedocs.io/)
@@ -126,13 +126,14 @@ viés).
 ### Decisões de arquitetura
 | ADR | Decisão |
 |---|---|
-| [0001](specs/adr/0001-stack.md) | Python 3.11, uv, Pydantic, python-docx; orquestração em código |
+| [0001](specs/adr/0001-stack.md) | Python 3.12 (ADR-0008), uv, Pydantic, python-docx; orquestração em código |
 | [0002](specs/adr/0002-llm-providers.md) | Claude Haiku 5.5 como padrão, Sonnet 5.5 como secundário, Ollama sem crédito |
 | [0003](specs/adr/0003-local-first.md) | Local-first: dados no computador de quem administra |
 | [0004](specs/adr/0004-phase-checkpoints.md) | Entrega por fases, cada uma aprovada com evidência |
 | [0005](specs/adr/0005-divergences.md) | Divergências exigem ADR e pergunta |
 | [0006](specs/adr/0006-gemini-fallback.md) | Gemini como último recurso, depois do Ollama |
 | [0007](specs/adr/0007-gemini-free-tier.md) | Gemini no plano gratuito: sem custo, recebe só texto sem dados pessoais e o risco fica documentado |
+| [0008](specs/adr/0008-vercel-demo.md) | Demonstração na Vercel só com dados sintéticos, servidor sem estado; bot continua local |
 
 ## Segurança e privacidade
 O projeto segue nove regras invioláveis ([AGENTS.md](AGENTS.md)). As mais importantes viram código e
@@ -176,7 +177,7 @@ código, e as 10 respostas reais viraram **testes de regressão**: hoje as 6 rep
 A avaliação do Claude Haiku 5.5 fica para a próxima rodada.
 
 ## Como rodar
-Pré-requisitos: [uv](https://docs.astral.sh/uv/) (ele instala o Python 3.11).
+Pré-requisitos: [uv](https://docs.astral.sh/uv/) (ele instala o Python 3.12).
 
 ```powershell
 git clone https://github.com/nadiduno/LinguaBit.git
@@ -229,10 +230,24 @@ uv run linguabit web               # abra http://127.0.0.1:8765 ; Ctrl+C desliga
 
 A página mostra o custo estimado antes de chamar o modelo. Depois mostra cada linha do currículo
 como Antes → Depois → Evidência → Tipo; você decide quais linhas ficam e baixa o DOCX ou o TXT só com
-elas. O currículo fica só na memória (some em 2 horas ou em "Apagar meus dados") e nada dele é
-gravado em disco. Use `--port` para outra porta.
+elas. O servidor não guarda nada: o resultado fica só na página, assinado, e some em "Apagar meus
+dados" ou ao fechar. Use `--port` para outra porta.
 
-Testes da web no navegador (Playwright + axe, WCAG 2.2 AA):
+Demonstração pública na Vercel ([ADR-0008](specs/adr/0008-vercel-demo.md)): só histórias
+fictícias do golden set, sem campo de texto livre nem envio de arquivo, com código de acesso e só o
+Gemini gratuito. Para publicar:
+
+1. Na Vercel, importe o repositório (a configuração está em `vercel.json`; a entrada é `src/app.py`).
+2. Em *Settings → Environment Variables*, defina:
+   - `GEMINI_API_KEY`;
+   - `LINGUABIT_DEMO_CODE`: o código que você passa às pessoas (8 caracteres ou mais);
+   - `LINGUABIT_SIGNING_KEY`: 32 caracteres aleatórios ou mais. Para gerar:
+     `uv run python -c "import secrets; print(secrets.token_hex(32))"`;
+   - `LINGUABIT_ALLOWED_HOSTS`: o domínio da demonstração, por exemplo `linguabit.vercel.app`;
+   - `LINGUABIT_DEMO_DAILY_LIMIT` (opcional, padrão 30 currículos por dia).
+3. Sem uma dessas variáveis, a demonstração não liga, de propósito.
+
+Testes da web no navegador (Playwright + axe, WCAG 2.2 AA), local e demonstração:
 
 ```powershell
 cd web
@@ -267,7 +282,8 @@ LinguaBit/
 | 1 · Núcleo | LLMClient, segurança, Evidence Map, fidelidade, agentes de idioma | ✅ Aprovada |
 | 2 · Pipeline e CLI | Roteador, pipeline de currículo, Entrevista Guiada, DOCX/TXT, CLI, teste de viés | ✅ Aprovada |
 | 3 · Telegram | Bot com whitelist, áudio transcrito localmente, exclusão total de dados | ✅ Aprovada (falta o teste com bot real) |
-| 4 · Web local | FastAPI + React, diff com evidência, acessibilidade WCAG 2.2 AA | ⏳ |
+| 4 · Web local | FastAPI + React, diff com evidência, acessibilidade WCAG 2.2 AA | ✅ Aprovada (falta o checklist manual de acessibilidade) |
+| 5 · Demonstração na Vercel | Só histórias fictícias, servidor sem estado, código de acesso, Gemini gratuito | ✅ Aprovada (falta o deploy na Vercel) |
 
 ## Observações: sustentabilidade e dados
 O LinguaBit está em **fase de testes**. Por enquanto, o Gemini no plano gratuito é usado só para

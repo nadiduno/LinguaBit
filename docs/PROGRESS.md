@@ -1,8 +1,43 @@
 # Progresso
 
+## Fase 5: demonstração na Vercel (branch `phase-5-vercel`, ADR-0008)
+**Status:** aprovada em 2026-12-17 ("aprovar fase 5"), PR #9. O deploy na Vercel e a
+conferência na URL publicada ainda não foram feitos e continuam pendentes em `docs/TODO.md`; a
+demonstração só deve ser divulgada depois deles.
+
+### Feito
+- Python 3.12 em todo o projeto (a Vercel não aceita 3.11); genéricos no estilo PEP 695.
+- API sem estado: `POST /api/cv` devolve a visão e o `state` (resultado assinado com HMAC, vale
+  2 h). O download (`POST /api/cv/document`) recebe `state` e as linhas mantidas; resultado
+  alterado no navegador é recusado (R2). Sem sessões, sem `DELETE`: "Apagar meus dados" limpa a
+  página. Vale também para a web local.
+- Modo demonstração (`web/demo.py`, `web/vercel.py`, `src/app.py`): só casos sintéticos `cv-*` do
+  golden set e duas vagas sintéticas; texto livre, arquivo e vaga livre recusados; código de acesso
+  (`X-Demo-Code`); limite diário por instância; só Gemini gratuito (estimativa diz US$ 0,00); fila
+  de revisão vai para o log (tarefa e motivo); hosts e segredos obrigatórios por variável de
+  ambiente.
+- Interface: seletor de história e vaga fictícias com o texto visível, campo de código de acesso,
+  decisão das linhas só na página, download por botão; sem link para a fila na demonstração.
+- `vercel.json` (build da interface, `maxDuration` 300 s, arquivos fora do pacote) e
+  `.vercelignore` (`.env`, `data/`, `logs/`).
+
+### Evidência
+`uv run python scripts/verify.py --e2e` → `verify: GREEN` (2026-12-17).
+- pytest: 328 testes (23 da web: 13 da API local e 10 da demonstração).
+- Playwright: 15 aprovados e 1 pulado de propósito (teclado só no desktop), em 4 projetos (local e
+  demonstração × desktop e celular), axe com 0 violações em cada etapa.
+- Entrada da Vercel testada localmente: `/api/health` responde só `gemini`, a interface abre e a
+  configuração lista os casos sintéticos.
+
+### Falta (precisa da pessoa responsável)
+- Importar o repositório na Vercel e definir as variáveis (roteiro no README).
+- Confirmar no primeiro deploy: a interface compilada entra no pacote da função; a região usada;
+  os termos do plano Hobby.
+
 ## Fase 4: Web local (branch `phase-4-web`)
-**Status:** implementada; falta o checklist manual de acessibilidade (abaixo). Aguardando
-"Aprovar Fase 4".
+**Status:** aprovada em 2026-12-17 ("aprovar fase 4"), PR #7. O checklist manual de
+acessibilidade (abaixo) ainda não foi feito e continua pendente em `docs/TODO.md`; ele precisa
+acontecer antes de qualquer pessoa real usar a web.
 
 ### Feito
 - `web/api.py` (FastAPI, só 127.0.0.1): estimativa de custo antes de rodar (R7), pipeline de

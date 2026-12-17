@@ -1,0 +1,11 @@
+# Never upload secrets or local data to Vercel (ADR-0008, R4)
+.env
+.env.*
+!.env.example
+data/
+logs/
+.venv/
+web/node_modules/
+web/test-results/
+web/playwright-report/
+**/__pycache__/

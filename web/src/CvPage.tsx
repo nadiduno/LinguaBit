@@ -1,15 +1,16 @@
-import { useEffect, useId, useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent } from "react";
 import {
   ApiError,
-  deleteCv,
+  emptyInput,
   estimate,
-  getCv,
   runCv,
+  type Config,
   type CvInput,
   type CvView,
   type Estimate,
   type Language,
 } from "./api";
+import DemoFields from "./DemoFields";
 import ResultView from "./ResultView";
 import { ErrorBox, StepHeading, field, primary, secondary } from "./ui";
 
@@ -17,34 +18,31 @@ type Step =
   | { name: "form" }
   | { name: "estimate"; estimate: Estimate }
   | { name: "running" }
-  | { name: "result"; cv: CvView }
+  | { name: "result"; cv: CvView; state: string; keep: boolean[] }
   | { name: "deleted" };
 
 function message(error: unknown): string {
   return error instanceof ApiError ? error.message : "Não consegui falar com o LinguaBit. Ele está ligado?";
 }
 
-export default function CvPage({ openId }: { openId?: string }) {
+export default function CvPage({ config }: { config: Config }) {
   const [step, setStep] = useState<Step>({ name: "form" });
-  const [input, setInput] = useState<CvInput>({ file: null, text: "", job: "", language: "pt" });
+  const [input, setInput] = useState<CvInput>(emptyInput);
   const [mode, setMode] = useState<"text" | "file">("text");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const ids = { text: useId(), textHint: useId(), file: useId(), fileHint: useId(), job: useId(), lang: useId() };
-
-  useEffect(() => {
-    if (!openId) return;
-    getCv(openId)
-      .then((cv) => setStep({ name: "result", cv }))
-      .catch((e: unknown) => setError(message(e)));
-  }, [openId]);
 
   async function onEstimate(event: FormEvent) {
     event.preventDefault();
     setError(null);
     setBusy(true);
     try {
-      const payload = mode === "file" ? { ...input, text: "" } : { ...input, file: null };
+      const payload = config.demo
+        ? { ...input, file: null, text: "", job: "" }
+        : mode === "file"
+          ? { ...input, text: "" }
+          : { ...input, file: null };
       setInput(payload);
       setStep({ name: "estimate", estimate: await estimate(payload) });
     } catch (e) {
@@ -58,25 +56,20 @@ export default function CvPage({ openId }: { openId?: string }) {
     setError(null);
     setStep({ name: "running" });
     try {
-      const cv = await runCv(input);
-      setStep({ name: "result", cv });
-      window.history.replaceState(null, "", `#/curriculo/${cv.id}`);
+      const { view, state } = await runCv(input);
+      setStep({ name: "result", cv: view, state, keep: view.rows.map(() => true) });
     } catch (e) {
       setError(message(e));
       setStep({ name: "form" });
     }
   }
 
-  async function onDelete(id: string) {
+  // Stateless server (ADR-0008): the result exists only in this page, so forgetting it here
+  // deletes it. The access code is kept so the demo can start again.
+  function onDelete() {
     setError(null);
-    try {
-      await deleteCv(id);
-      setInput({ file: null, text: "", job: "", language: "pt" });
-      setStep({ name: "deleted" });
-      window.history.replaceState(null, "", "#/");
-    } catch (e) {
-      setError(message(e));
-    }
+    setInput({ ...emptyInput, code: input.code });
+    setStep({ name: "deleted" });
   }
 
   if (step.name === "running") {
@@ -95,7 +88,14 @@ export default function CvPage({ openId }: { openId?: string }) {
     return (
       <>
         <ErrorBox message={error} />
-        <ResultView cv={step.cv} onChange={(cv) => setStep({ name: "result", cv })} onDelete={onDelete} />
+        <ResultView
+          cv={step.cv}
+          state={step.state}
+          keep={step.keep}
+          demo={config.demo}
+          onKeep={(keep) => setStep({ ...step, keep })}
+          onDelete={onDelete}
+        />
       </>
     );
   }
@@ -104,7 +104,9 @@ export default function CvPage({ openId }: { openId?: string }) {
     return (
       <section aria-labelledby="deleted-title">
         <StepHeading id="deleted-title">Pronto. Apaguei todos os seus dados.</StepHeading>
-        <p className="mt-4">O currículo e o seu relato não estão mais guardados aqui.</p>
+        <p className="mt-4">
+          O currículo e o seu relato não estão mais nesta página, e o servidor não guarda nada.
+        </p>
         <button type="button" className={`${primary} mt-6`} onClick={() => setStep({ name: "form" })}>
           Começar de novo
         </button>
@@ -118,7 +120,9 @@ export default function CvPage({ openId }: { openId?: string }) {
         <StepHeading id="estimate-title">Antes de começar: o custo</StepHeading>
         <p className="mt-4 rounded-md border-l-4 border-blue-700 bg-blue-50 p-4">{step.estimate.message}</p>
         <p className="mt-3 text-slate-700">
-          Seu nome e seus contatos não são enviados ao modelo. Eles só voltam no arquivo final.
+          {config.demo
+            ? "Exemplo fictício. Os nomes e contatos dele também não são enviados ao modelo."
+            : "Seu nome e seus contatos não são enviados ao modelo. Eles só voltam no arquivo final."}
         </p>
         <ErrorBox message={error} />
         <div className="mt-6 flex flex-wrap gap-3">
@@ -126,7 +130,7 @@ export default function CvPage({ openId }: { openId?: string }) {
             Montar currículo
           </button>
           <button type="button" className={secondary} onClick={() => setStep({ name: "form" })}>
-            Voltar e mudar o texto
+            {config.demo ? "Voltar e escolher outro exemplo" : "Voltar e mudar o texto"}
           </button>
         </div>
       </section>
@@ -137,11 +141,55 @@ export default function CvPage({ openId }: { openId?: string }) {
     <section aria-labelledby="form-title">
       <StepHeading id="form-title">Seu currículo, com a sua história</StepHeading>
       <p className="mt-2 text-slate-800">
-        Conte o que você faz e já fez, do seu jeito. O LinguaBit só usa o que você contou: nada é
-        inventado, e você decide o que entra.
+        {config.demo
+          ? "Demonstração: escolha a história de uma pessoa fictícia e veja como o LinguaBit monta o currículo só com o que ela contou."
+          : "Conte o que você faz e já fez, do seu jeito. O LinguaBit só usa o que você contou: nada é inventado, e você decide o que entra."}
       </p>
       <ErrorBox message={error} />
       <form className="mt-6 space-y-6" onSubmit={onEstimate} noValidate>
+        {config.demo ? (
+          <DemoFields config={config} input={input} onChange={setInput} />
+        ) : (
+          <LocalFields input={input} mode={mode} ids={ids} onMode={setMode} onChange={setInput} />
+        )}
+
+        <div>
+          <label htmlFor={ids.lang} className="font-semibold">
+            Idioma do currículo
+          </label>
+          <select
+            id={ids.lang}
+            className={`${field} sm:w-64`}
+            value={input.language}
+            onChange={(e) => setInput({ ...input, language: e.target.value as Language })}
+          >
+            <option value="pt">Português</option>
+            <option value="en">Inglês</option>
+          </select>
+        </div>
+
+        <button type="submit" className={primary} disabled={busy}>
+          {busy ? "Calculando…" : "Ver custo estimado"}
+        </button>
+      </form>
+    </section>
+  );
+}
+
+interface LocalProps {
+  input: CvInput;
+  mode: "text" | "file";
+  ids: Record<"text" | "textHint" | "file" | "fileHint" | "job", string>;
+  onMode: (mode: "text" | "file") => void;
+  onChange: (input: CvInput) => void;
+}
+
+/** Local web only: free text or a file. Never shown in the public demo. */
+function LocalFields({ input, mode, ids, onMode, onChange }: LocalProps) {
+  const setInput = onChange;
+  const setMode = onMode;
+  return (
+    <>
         <fieldset>
           <legend className="font-semibold">Como você quer começar?</legend>
           <div className="mt-2 flex flex-wrap gap-4">
@@ -217,25 +265,6 @@ export default function CvPage({ openId }: { openId?: string }) {
           />
         </div>
 
-        <div>
-          <label htmlFor={ids.lang} className="font-semibold">
-            Idioma do currículo
-          </label>
-          <select
-            id={ids.lang}
-            className={`${field} sm:w-64`}
-            value={input.language}
-            onChange={(e) => setInput({ ...input, language: e.target.value as Language })}
-          >
-            <option value="pt">Português</option>
-            <option value="en">Inglês</option>
-          </select>
-        </div>
-
-        <button type="submit" className={primary} disabled={busy}>
-          {busy ? "Calculando…" : "Ver custo estimado"}
-        </button>
-      </form>
-    </section>
+    </>
   );
 }

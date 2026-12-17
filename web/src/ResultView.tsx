@@ -1,11 +1,14 @@
 import { useRef, useState } from "react";
-import { ApiError, downloadUrl, setKeep, type CvView } from "./api";
+import { ApiError, download, type CvView } from "./api";
 import { ErrorBox, StepHeading, danger, primary, secondary } from "./ui";
 
 interface Props {
   cv: CvView;
-  onChange: (cv: CvView) => void;
-  onDelete: (id: string) => Promise<void>;
+  state: string;
+  keep: boolean[];
+  demo: boolean;
+  onKeep: (keep: boolean[]) => void;
+  onDelete: () => void;
 }
 
 const STATUS_STYLE: Record<string, string> = {
@@ -15,22 +18,31 @@ const STATUS_STYLE: Record<string, string> = {
   ignorado: "border-slate-400 bg-white",
 };
 
-export default function ResultView({ cv, onChange, onDelete }: Props) {
+export default function ResultView({ cv, state, keep, demo, onKeep, onDelete }: Props) {
   const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const cancel = useRef<HTMLButtonElement>(null);
-  const kept = cv.rows.filter((r) => r.keep).length;
+  const kept = keep.filter(Boolean).length;
 
-  async function toggle(index: number, keep: boolean) {
+  // The choice lives only in this page: nothing is sent until the download (ADR-0008).
+  function toggle(index: number, value: boolean) {
+    onKeep(keep.map((k, i) => (i === index ? value : k)));
+  }
+
+  async function save(format: "docx" | "txt") {
     setError(null);
-    const previous = cv;
-    // Optimistic: the checkbox answers at once; the server confirms (or we undo and say so).
-    onChange({ ...cv, rows: cv.rows.map((r) => (r.index === index ? { ...r, keep } : r)) });
+    setBusy(true);
     try {
-      onChange(await setKeep(cv.id, index, keep));
+      await download(
+        state,
+        keep.flatMap((k, i) => (k ? [i] : [])),
+        format,
+      );
     } catch (e) {
-      onChange(previous);
-      setError(e instanceof ApiError ? e.message : "Não consegui salvar a escolha.");
+      setError(e instanceof ApiError ? e.message : "Não consegui gerar o arquivo. Tente de novo.");
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -56,7 +68,9 @@ export default function ResultView({ cv, onChange, onDelete }: Props) {
 
       {cv.needs_review ? (
         <div className="rounded-md border-l-4 border-amber-700 bg-amber-50 p-4">
-          <h2 className="font-semibold">Uma pessoa da equipe vai revisar</h2>
+          <h2 className="font-semibold">
+            {demo ? "Na versão real, uma pessoa da equipe revisaria" : "Uma pessoa da equipe vai revisar"}
+          </h2>
           <ul className="mt-2 list-disc pl-6">
             {cv.review_reasons.map((r) => (
               <li key={r}>{r}</li>
@@ -82,7 +96,7 @@ export default function ResultView({ cv, onChange, onDelete }: Props) {
             <li key={row.index}>
               <article
                 aria-labelledby={`row-${row.index}`}
-                className={`rounded-lg border p-4 ${row.keep ? "border-slate-400" : "border-dashed border-slate-400 bg-slate-50"}`}
+                className={`rounded-lg border p-4 ${keep[row.index] ? "border-slate-400" : "border-dashed border-slate-400 bg-slate-50"}`}
               >
                 <h3 id={`row-${row.index}`} className="font-semibold">
                   {row.section_title}: {row.after}
@@ -109,7 +123,7 @@ export default function ResultView({ cv, onChange, onDelete }: Props) {
                   <input
                     type="checkbox"
                     className="size-5"
-                    checked={row.keep}
+                    checked={keep[row.index] ?? false}
                     onChange={(e) => void toggle(row.index, e.target.checked)}
                   />
                   Manter esta linha no currículo
@@ -182,12 +196,12 @@ export default function ResultView({ cv, onChange, onDelete }: Props) {
           envia é você.
         </p>
         <div className="mt-4 flex flex-wrap gap-3">
-          <a className={primary} href={downloadUrl(cv.id, "docx")} download="curriculo.docx">
+          <button type="button" className={primary} disabled={busy} onClick={() => void save("docx")}>
             Baixar DOCX (Word)
-          </a>
-          <a className={secondary} href={downloadUrl(cv.id, "txt")} download="curriculo.txt">
+          </button>
+          <button type="button" className={secondary} disabled={busy} onClick={() => void save("txt")}>
             Baixar TXT
-          </a>
+          </button>
         </div>
       </section>
 
@@ -196,7 +210,9 @@ export default function ResultView({ cv, onChange, onDelete }: Props) {
           Seus dados
         </h2>
         <p className="mt-1 text-slate-800">
-          Quando terminar, apague. O currículo e o seu relato saem da memória deste computador.
+          {demo
+            ? "Quando terminar, apague. O resultado sai desta página; o servidor não guarda nada."
+            : "Quando terminar, apague. O currículo e o seu relato saem da memória deste computador."}
         </p>
         <button type="button" className={`${danger} mt-3`} onClick={openConfirm}>
           Apagar meus dados
@@ -222,7 +238,7 @@ export default function ResultView({ cv, onChange, onDelete }: Props) {
             className={danger}
             onClick={() => {
               dialog.current?.close();
-              void onDelete(cv.id);
+              onDelete();
             }}
           >
             Sim, apagar

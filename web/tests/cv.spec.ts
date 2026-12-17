@@ -31,7 +31,6 @@ test("full flow: estimate first, then before/after/evidence/type, decide, downlo
   await page.getByRole("button", { name: "Montar currículo" }).click();
   const title = page.getByRole("heading", { name: "Seu currículo: revise antes de usar" });
   await expect(title).toBeFocused();
-  await expect(page).toHaveURL(/#\/curriculo\//);
 
   const first = page.getByRole("article").first();
   await expect(first.getByText("Vendo arepas por encomenda.", { exact: true })).toBeVisible();
@@ -47,7 +46,7 @@ test("full flow: estimate first, then before/after/evidence/type, decide, downlo
 
   const [download] = await Promise.all([
     page.waitForEvent("download"),
-    page.getByRole("link", { name: "Baixar TXT" }).click(),
+    page.getByRole("button", { name: "Baixar TXT" }).click(),
   ]);
   const path = await download.path();
   const { readFile } = await import("node:fs/promises");
@@ -57,11 +56,10 @@ test("full flow: estimate first, then before/after/evidence/type, decide, downlo
   expect(txt).not.toContain("Gerente");
 });
 
-test("delete my data: confirm dialog, focus, escape, then gone", async ({ page, request }) => {
+test("delete my data: confirm dialog, focus, escape, then gone", async ({ page }) => {
   await fillAndEstimate(page);
   await page.getByRole("button", { name: "Montar currículo" }).click();
-  await expect(page).toHaveURL(/#\/curriculo\//);
-  const id = page.url().split("/").pop() ?? "";
+  await expect(page.getByRole("heading", { name: "Seu currículo: revise antes de usar" })).toBeFocused();
 
   await page.getByRole("button", { name: "Apagar meus dados" }).click();
   const dialog = page.getByRole("dialog", { name: "Apagar tudo?" });
@@ -75,7 +73,9 @@ test("delete my data: confirm dialog, focus, escape, then gone", async ({ page, 
   await dialog.getByRole("button", { name: "Sim, apagar" }).click();
   await expect(page.getByRole("heading", { name: "Pronto. Apaguei todos os seus dados." })).toBeFocused();
   await expectAccessible(page, "deleted");
-  expect((await request.get(`/api/cv/${id}`)).status()).toBe(404);
+  await expect(page.getByText("arepas")).toHaveCount(0); // nothing left in the page
+  await page.getByRole("button", { name: "Começar de novo" }).click();
+  await expect(page.getByLabel("O que você faz e já fez")).toHaveValue("");
 });
 
 test("keyboard only: skip link, form controls in order, submit with Enter", async ({ page, isMobile }) => {
@@ -128,11 +128,10 @@ test("reflow: no horizontal scroll at 320px (WCAG 1.4.10, same as 400% zoom)", a
 test("review queue lists what needs a person, without people's text", async ({ page }) => {
   await fillAndEstimate(page);
   await page.getByRole("button", { name: "Montar currículo" }).click();
-  await expect(page).toHaveURL(/#\/curriculo\//);
+  await expect(page.getByRole("heading", { name: "Seu currículo: revise antes de usar" })).toBeFocused();
 
   await page.getByRole("link", { name: "Fila de revisão" }).click();
   await expect(page.getByRole("heading", { name: "Fila de revisão" })).toBeFocused();
-  await expect(page.getByRole("link", { name: /Abrir currículo/ }).first()).toBeVisible();
   await expect(page.getByRole("cell", { name: "Currículo" }).first()).toBeVisible();
   await expect(page.getByText("arepas")).toHaveCount(0);
   await expectAccessible(page, "review");

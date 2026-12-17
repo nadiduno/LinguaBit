@@ -29,7 +29,7 @@ Plano completo: `docs/PROMPT-MESTRE.md`. Decisões: `specs/adr/`. Progresso: `do
 ## Como trabalhar
 - Uma branch por fase (`phase-N-nome`), commits pequenos. Fase só avança com "Aprovar Fase N".
 - Textos para a pessoa usuária em pt-BR; código, identificadores e commits em inglês.
-- Python 3.11 via `uv`. Use `pathlib`. Windows + PowerShell 5.1: nada de `&&` nos scripts.
+- Python 3.12 via `uv` (ADR-0008). Use `pathlib`. Windows + PowerShell 5.1: nada de `&&` nos scripts.
 - Antes de dizer "pronto": `uv run python scripts/verify.py` verde (lint, tipos, testes,
   secret scan, PII scan). Mostre o comando e a saída resumida.
 - Testes nunca chamam a API real: use mocks e cassetes gravados.

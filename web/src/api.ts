@@ -1,5 +1,6 @@
-// Typed client for the local FastAPI (src/linguabit/web/api.py).
+// Typed client for the FastAPI app (src/linguabit/web/api.py).
 // Every state-changing request carries X-LinguaBit: 1 (the server's CSRF guard).
+// The server is stateless: the result lives here, with a signed `state` sent back to download.
 
 export type Language = "pt" | "en";
 
@@ -26,11 +27,9 @@ export interface Row {
   evidence: { id: string; text: string }[];
   kind: "reenquadramento" | "reescrita";
   kind_label: string;
-  keep: boolean;
 }
 
 export interface CvView {
-  id: string;
   language: Language;
   personal_lines: string[];
   rows: Row[];
@@ -45,9 +44,25 @@ export interface CvView {
   review_reasons: string[];
 }
 
+export interface CvResponse {
+  view: CvView;
+  state: string;
+}
+
+export interface Option {
+  id: string;
+  title: string;
+  text: string;
+}
+
+export interface Config {
+  demo: boolean;
+  cases: Option[];
+  jobs: Option[];
+}
+
 export interface ReviewData {
   queue: { at: string; task: string; reason: string }[];
-  sessions: { id: string; reasons: string[] }[];
 }
 
 export interface CvInput {
@@ -55,9 +70,19 @@ export interface CvInput {
   text: string;
   job: string;
   language: Language;
+  // Demo (ADR-0008): a synthetic case and job, plus the access code. Never free text.
+  caseId: string;
+  jobId: string;
+  code: string;
 }
 
+export const emptyInput: CvInput = { file: null, text: "", job: "", language: "pt", caseId: "", jobId: "", code: "" };
+
 const GUARD = { "X-LinguaBit": "1" };
+
+function headers(input: CvInput): Record<string, string> {
+  return input.code ? { ...GUARD, "X-Demo-Code": input.code } : GUARD;
+}
 
 export class ApiError extends Error {}
 
@@ -77,44 +102,48 @@ async function parse<T>(response: Response): Promise<T> {
 
 function form(input: CvInput): FormData {
   const data = new FormData();
-  if (input.file) data.append("file", input.file);
-  else data.append("text", input.text);
-  data.append("job", input.job);
+  if (input.caseId) {
+    data.append("case_id", input.caseId);
+    data.append("job_id", input.jobId);
+  } else {
+    if (input.file) data.append("file", input.file);
+    else data.append("text", input.text);
+    data.append("job", input.job);
+  }
   data.append("language", input.language);
   return data;
 }
 
+export async function getConfig(): Promise<Config> {
+  return parse(await fetch("/api/config"));
+}
+
 export async function estimate(input: CvInput): Promise<Estimate> {
-  return parse(await fetch("/api/cv/estimate", { method: "POST", headers: GUARD, body: form(input) }));
+  return parse(await fetch("/api/cv/estimate", { method: "POST", headers: headers(input), body: form(input) }));
 }
 
-export async function runCv(input: CvInput): Promise<CvView> {
-  return parse(await fetch("/api/cv", { method: "POST", headers: GUARD, body: form(input) }));
-}
-
-export async function getCv(id: string): Promise<CvView> {
-  return parse(await fetch(`/api/cv/${encodeURIComponent(id)}`));
-}
-
-export async function setKeep(id: string, index: number, keep: boolean): Promise<CvView> {
-  return parse(
-    await fetch(`/api/cv/${encodeURIComponent(id)}/lines/${index}`, {
-      method: "PATCH",
-      headers: { ...GUARD, "Content-Type": "application/json" },
-      body: JSON.stringify({ keep }),
-    }),
-  );
-}
-
-export async function deleteCv(id: string): Promise<void> {
-  const response = await fetch(`/api/cv/${encodeURIComponent(id)}`, { method: "DELETE", headers: GUARD });
-  if (!response.ok && response.status !== 404) throw new ApiError("Não consegui apagar. Tente de novo.");
+export async function runCv(input: CvInput): Promise<CvResponse> {
+  return parse(await fetch("/api/cv", { method: "POST", headers: headers(input), body: form(input) }));
 }
 
 export async function getReview(): Promise<ReviewData> {
   return parse(await fetch("/api/review"));
 }
 
-export function downloadUrl(id: string, format: "docx" | "txt"): string {
-  return `/api/cv/${encodeURIComponent(id)}/download/${format}`;
+/** Asks the server for the file with only the kept lines, then saves it. */
+export async function download(state: string, keep: number[], format: "docx" | "txt"): Promise<void> {
+  const response = await fetch("/api/cv/document", {
+    method: "POST",
+    headers: { ...GUARD, "Content-Type": "application/json" },
+    body: JSON.stringify({ state, keep, format }),
+  });
+  if (!response.ok) await parse(response);
+  const url = URL.createObjectURL(await response.blob());
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `curriculo.${format}`;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
 }

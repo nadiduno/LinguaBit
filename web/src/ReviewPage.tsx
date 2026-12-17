@@ -50,33 +50,6 @@ export default function ReviewPage() {
       </div>
       <ErrorBox message={error} />
 
-      <section aria-labelledby="pending-title">
-        <h2 id="pending-title" className="text-xl font-bold">
-          Currículos abertos que pedem revisão
-        </h2>
-        {data && data.sessions.length > 0 ? (
-          <ul className="mt-3 space-y-3">
-            {data.sessions.map((s, i) => (
-              <li key={s.id} className="rounded-md border border-slate-400 p-3">
-                <a
-                  href={`#/curriculo/${s.id}`}
-                  className="font-semibold text-blue-800 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-blue-800"
-                >
-                  Abrir currículo {i + 1}
-                </a>
-                <ul className="mt-1 list-disc pl-6 text-slate-800">
-                  {s.reasons.map((r) => (
-                    <li key={r}>{r}</li>
-                  ))}
-                </ul>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="mt-2">{data ? "Nenhum no momento." : "Carregando…"}</p>
-        )}
-      </section>
-
       <section aria-labelledby="queue-title">
         <h2 id="queue-title" className="text-xl font-bold">
           Registro da fila (últimos 50)

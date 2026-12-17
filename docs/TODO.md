@@ -61,9 +61,24 @@
 - [ ] Nível de português fixo em B1 no bot; deixar a pessoa escolher ou estimar.
 
 ## Fase 4: pendências
-- [ ] Checklist manual de acessibilidade (teclado, NVDA, zoom 200%, contraste); roteiro em
+- [ ] **Checklist manual de acessibilidade** (teclado, NVDA, zoom 200%, contraste): fase
+  aprovada sem ele em 2026-12-17; obrigatório antes de qualquer pessoa real usar a web. Roteiro em
   `docs/PROGRESS.md`.
 - [ ] Rodar a web com um modelo real (Gemini, dados sintéticos) e revisar o resultado à mão.
+
+## Fase 5: demonstração na Vercel (ADR-0008)
+- [x] ADR-0008 aceito (2026-12-17).
+- [ ] Conferir nos termos da Vercel se o plano Hobby permite o uso do projeto (pessoal ou não
+  comercial) e se a região São Paulo (`gru1`) pode ser escolhida no Hobby.
+- [x] Python 3.12 (2026-12-17).
+- [x] Servidor sem estado com resultado assinado; modo demonstração só com casos sintéticos.
+- [x] Código de acesso, hosts configuráveis, limite diário, `vercel.json`.
+- [ ] **Deploy na Vercel** (fase aprovada sem ele em 2026-12-17; obrigatório antes de divulgar a
+  demonstração): importar o repositório e definir as variáveis de ambiente (roteiro no README).
+- [ ] Rodar o fluxo na URL publicada e conferir que a interface carrega (pacote da função) e que
+  nenhum texto aparece nos logs da Vercel.
+- [ ] O limite diário é por instância da função: com várias instâncias, o total pode passar dele.
+  A cota do Gemini gratuito continua sendo o teto real.
 
 ## Depois
 - [ ] Rever o ADR-0003 (hospedagem) antes de abrir para mais pessoas.
