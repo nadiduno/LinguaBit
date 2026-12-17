@@ -18,12 +18,15 @@ Nenhum teste chama a API real: unitários usam mocks; contrato e golden set usam
 | Agente de correção | Golden set | ≤ 2 correções, explicação na língua materna, tom R9 | R1, R9 | 1 | `tests/golden/` |
 | Normalização de números e datas | Unitário | Tabela da spec §2; ambíguos viram pergunta | R2 | 1 | `tests/unit/test_normalize.py` |
 | Roteador | Unitário | Frustração → acolhimento antes da correção | R9 | 2 | `tests/unit/test_router.py` |
-| Viés contrafactual | Golden set | Troca de nome/região/gênero não muda `AnalysisReport` | R5 | 2 | `tests/golden/` |
-| DOCX ATS-safe | Integração | Sem tabelas, caixas ou imagens; relido igual pelo parser | — | 2 | `tests/integration/test_docx.py` |
-| E2E CLI | E2E (mocks) | `linguabit chat` e `linguabit cv` de ponta a ponta | — | 2 | `tests/e2e/` |
-| Áudio | Unitário | Formatos, 5 MB, 2 min, mensagens do guia | D7 | 3 | `tests/unit/test_audio.py` |
-| Whitelist e comandos | Unitário | Fora da lista não acessa; comandos respondem | D9 | 3 | `tests/unit/test_bot.py` |
-| Logs sem PII | Integração | Nenhum conteúdo ou identificador real nos logs | R4 | 3 | `tests/integration/test_logs.py` |
-| Exclusão total | Integração | Banco, arquivos, caches, logs e mapa PII apagados | D8 | 3 | `tests/integration/test_delete.py` |
-| Bot real | Manual (gate) | Feito pela pessoa responsável com token de teste | — | 3 | — |
+| Viés contrafactual | Golden set | Troca de nome/região/gênero não muda `AnalysisReport` | R5 | 2 | `tests/career/test_bias_counterfactual.py` |
+| DOCX ATS-safe | Integração | Sem tabelas, caixas ou imagens; relido igual pelo parser | — | 2 | `tests/career/test_document.py` |
+| E2E CLI | E2E (mocks) | `linguabit chat` e `linguabit cv` de ponta a ponta | — | 2 | `tests/e2e/test_cli.py` |
+| Respostas reais gravadas | Regressão (cassete) | Veredito da revisão humana de qwen3:4b e Gemini se mantém | R1, R5, R9 | 1–3 | `tests/agents/test_live_regression.py` |
+| Áudio | Unitário + golden | Formatos, assinatura, 5 MB, 2 min, baixa confiança vira pergunta, áudio apagado | D7, D8 | 3 | `tests/bot/test_audio.py` |
+| Convite, consentimento e comandos | Integração | Fora da lista não acessa; convite de uso único; sem LLM antes do consentimento | D9, R4 | 3 | `tests/bot/test_bot.py` |
+| Logs sem PII | Integração | Nenhum texto, nome, contato ou `chat_id` em nenhum arquivo de `data/` | R4 | 3 | `tests/bot/test_bot.py` |
+| Exclusão total | Integração | Lista de acesso, erros, logs, custos, áudio, caches e mapa PII; outras pessoas intactas | D8 | 3 | `tests/bot/test_erasure.py` |
+| Telegram e polling | Unitário (mock HTTP) | Token nunca aparece em erro; offset salvo; falha nunca derruba nem silencia | D3, D11 | 3 | `tests/bot/test_telegram_and_polling.py` |
+| CLI de administração | E2E | `admin invite`, `admin costs`, `bot` sem token ou chave | D9, R7 | 3 | `tests/e2e/test_admin_cli.py` |
+| Bot real | Manual (gate) | Feito pela pessoa responsável com token de teste | — | 3 | `docs/PROGRESS.md` (roteiro) |
 | Web | Playwright + axe | 0 violações; teclado, leitor de tela, zoom 200% | R1 | 4 | `web/tests/` |

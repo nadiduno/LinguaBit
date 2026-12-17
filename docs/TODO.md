@@ -41,15 +41,22 @@
 ## Fase 2: pendências conhecidas
 - [ ] Rodar o pipeline de currículo com um modelo real (Haiku ou Gemini) sobre os casos `cv-*` e
   revisar à mão; hoje os testes usam respostas simuladas.
-- [ ] `linguabit admin invite` e `admin costs` (spec 1.5) ficam para a Fase 3, com a whitelist do bot.
+- [x] `linguabit admin invite` e `admin costs` (feitos na Fase 3).
 - [ ] `split_header` usa heurística (nome, contatos e linhas curtas no topo); revisar com currículos
   sintéticos de formatos variados.
 
-## Fase 2 (Pipeline e CLI): plano original
-- [ ] Roteador em código (língua materna, intenção, frustração antes da correção).
-- [ ] `recruiter_analyst` e `resume_writer` sobre o Evidence Map; Entrevista Guiada mínima (J1).
-- [ ] DOCX ATS-safe e TXT; CLI `linguabit chat` e `linguabit cv`.
-- [ ] Teste contrafactual de viés.
+## Fase 3: pendências
+- [ ] **Gate manual com bot real** (roteiro em `docs/PROGRESS.md`): criar bot de testes no
+  @BotFather, `TELEGRAM_BOT_TOKEN` e `LINGUABIT_PSEUDONYM_KEY` no `.env`.
+- [ ] Instalar a transcrição: `uv sync --extra audio` (baixa o CTranslate2 e, no primeiro áudio, o
+  modelo `small`, cerca de 500 MB). Medir o tempo num áudio de 1 minuto neste i3; se for lento,
+  usar `WHISPER_MODEL=base`.
+- [ ] Textos de consentimento e ajuda também na língua materna (hoje só pt-BR; R1, SECURITY §2).
+- [ ] Segundo consentimento (carreira) quando o currículo entrar no bot; hoje o bot só orienta.
+- [ ] Limite diário de mensagens por pessoa, para controlar custo (R7).
+- [ ] Notificar quem administra pelo Telegram quando algo entra na fila de revisão (hoje: console e
+  `data/review_queue.jsonl`).
+- [ ] Nível de português fixo em B1 no bot; deixar a pessoa escolher ou estimar.
 
 ## Depois
 - [ ] Rever o ADR-0003 (hospedagem) antes de abrir para mais pessoas.

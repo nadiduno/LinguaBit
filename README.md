@@ -17,7 +17,7 @@ pessoas refugiadas, comunidades ribeirinhas da Amazônia e quilombolas.
 [![LLM: Claude Haiku 5.5](https://img.shields.io/badge/LLM-Claude%20Haiku%205.5-D97757?logo=anthropic&logoColor=white)](specs/adr/0002-llm-providers.md)
 [![Fallback: Ollama · Gemini free](https://img.shields.io/badge/fallback-Ollama%20%C2%B7%20Gemini%20free-555)](specs/adr/0007-gemini-free-tier.md)
 [![LGPD](https://img.shields.io/badge/LGPD-privacy%20by%20design-2E7D32)](specs/SECURITY_AND_LGPD.md)
-[![Status](https://img.shields.io/badge/status-Fase%203%20a%20seguir-F59E0B)](docs/PROGRESS.md)
+[![Status](https://img.shields.io/badge/status-Fase%203%20em%20revis%C3%A3o-F59E0B)](docs/PROGRESS.md)
 
 </div>
 
@@ -204,6 +204,19 @@ uv run linguabit cv --interview
 uv run linguabit cv --input meu_curriculo.docx --job vaga.txt
 ```
 
+Bot do Telegram (use um bot de testes; `TELEGRAM_BOT_TOKEN` e `LINGUABIT_PSEUDONYM_KEY` no `.env`):
+
+```powershell
+uv sync --extra audio              # transcrição local de áudio (faster-whisper)
+uv run linguabit admin invite      # código de uso único; a pessoa manda /start CÓDIGO
+uv run linguabit bot               # long polling; Ctrl+C desliga
+uv run linguabit admin costs       # custos estimados dos últimos 30 dias
+```
+
+O bot guarda só o pseudônimo de cada pessoa (nunca o `chat_id`), a língua materna e os tipos de erro
+mais comuns. O texto das mensagens não é guardado, e o áudio é apagado logo depois da transcrição.
+`/apagar_meus_dados` apaga tudo, e um teste confere cada byte da pasta `data/`.
+
 ## Estrutura do repositório
 ```text
 LinguaBit/
@@ -226,7 +239,7 @@ LinguaBit/
 | 0 · Fundação | Regras, specs, ADRs, golden set, verify | ✅ Aprovada |
 | 1 · Núcleo | LLMClient, segurança, Evidence Map, fidelidade, agentes de idioma | ✅ Aprovada |
 | 2 · Pipeline e CLI | Roteador, pipeline de currículo, Entrevista Guiada, DOCX/TXT, CLI, teste de viés | ✅ Aprovada |
-| 3 · Telegram | Bot com whitelist, áudio transcrito localmente, exclusão total de dados | ⏳ |
+| 3 · Telegram | Bot com whitelist, áudio transcrito localmente, exclusão total de dados | 🚧 Aguardando gate manual |
 | 4 · Web local | FastAPI + React, diff com evidência, acessibilidade WCAG 2.2 AA | ⏳ |
 
 ## Observações: sustentabilidade e dados

@@ -1,5 +1,40 @@
 # Progresso
 
+## Fase 3: Telegram (branch `phase-3-telegram`)
+**Status:** código e testes concluídos (2026-12-17); falta o gate manual com bot real; aguardando
+"Aprovar Fase 3"
+
+### Feito
+- `bot/telegram_api.py`: long polling (`getUpdates`, `timeout=30`), envio em texto puro, download de
+  áudio. Erros nunca carregam o token.
+- `bot/app.py`: convite de uso único → maioridade → consentimento → língua materna → conversa pelo
+  roteador. `/start`, `/ajuda`, `/apagar_meus_dados` (confirmação com `APAGAR`). Grupos ignorados.
+- `bot/audio.py`: OGG/MP3/WAV, assinatura do arquivo, 5 MB, 2 minutos; transcrição local com
+  faster-whisper (extra opcional `audio`); arquivo apagado logo depois; baixa confiança vira pergunta.
+- `bot/store.py`: whitelist só com pseudônimos, convites como hash, logs e custos só com metadados,
+  exclusão total, varredura de áudio de 30 dias e retenção de custos de 12 meses.
+- `bot/polling.py`: offset salvo a cada update; backoff de rede até 60 s; erro num update vira
+  mensagem de falha + fila de revisão, sem derrubar o bot.
+- CLI: `linguabit bot`, `linguabit admin invite`, `linguabit admin costs`.
+- Mensagem de falha corrigida: dizia "Guardei sua mensagem", mas o texto não é guardado (R4).
+  Agora diz "Avisei a equipe".
+
+### Evidência
+`uv run python scripts/verify.py` → `verify: GREEN`, 305 testes.
+- Golden `lang-audio-too-long`: recusado sem baixar nem transcrever.
+- Golden `lang-noisy-audio`: confiança 0,41 → "Entendi só uma parte. Você disse: …?", sem LLM.
+- Exclusão total: depois de `/apagar_meus_dados`, nenhum byte de `data/` contém o pseudônimo ou o
+  `chat_id`; os dados de outra pessoa continuam; um novo contato exige novo convite.
+- Logs sem PII: depois de uma mensagem com nome, e-mail e telefone sintéticos, nenhum desses
+  trechos nem o `chat_id` aparece em nenhum arquivo de `data/`.
+
+### Gate manual (pessoa responsável, com token de teste)
+1. Criar um bot de testes no @BotFather e pôr `TELEGRAM_BOT_TOKEN` e `LINGUABIT_PSEUDONYM_KEY` no `.env`.
+2. `uv run linguabit admin invite` e, no Telegram, `/start CÓDIGO`; responder sim, sim, 1.
+3. Mandar: uma frase com erro, um desabafo, um pedido de exercício, um áudio curto e um de mais de
+   2 minutos, `/foo`, e por fim `/apagar_meus_dados` + `APAGAR`.
+4. Conferir `data/`: nenhum texto das mensagens, e nada da pessoa depois da exclusão.
+
 ## Avaliação ao vivo do Gemini (2026-12-17)
 `eval_language_live.py --provider gemini --record`, `gemini-3.5-flash-lite`, plano gratuito,
 10 casos sintéticos de idioma, custo US$ 0.
