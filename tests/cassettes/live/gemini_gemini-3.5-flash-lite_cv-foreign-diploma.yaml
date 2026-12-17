@@ -8,10 +8,10 @@ interactions:
   response:
     status: 200
     json:
-      totalTokens: 2693
+      totalTokens: 2735
       promptTokensDetails:
       - modality: TEXT
-        tokenCount: 2693
+        tokenCount: 2735
 - request:
     method: POST
     path: /v1beta/models/gemini-3.5-flash-lite:generateContent
@@ -35,23 +35,21 @@ interactions:
           - text: "{\n  \"strengths\": [\n    {\n      \"text\": \"Técnica em Administração\
               \ na Venezuela\",\n      \"evidence_ids\": [\n        \"ev-001\"\n \
               \     ]\n    }\n  ],\n  \"gaps\": [\n    \"Período de atuação como técnica\
-              \ em administração\",\n    \"Áreas de atuação ou tarefas específicas\
-              \ realizadas na administração\"\n  ],\n  \"suggested_reframes\": [\n\
-              \    {\n      \"reframe_id\": \"RQ30\",\n      \"evidence_ids\": [\n\
-              \        \"ev-001\",\n        \"ev-002\"\n      ]\n    }\n  ],\n  \"\
-              off_catalog_evidence_ids\": [],\n  \"questions\": [\n    \"Quanto tempo\
-              \ você trabalhou como técnica em administração?\",\n    \"Quais eram\
-              \ as suas principais tarefas no seu trabalho na Venezuela?\"\n  ]\n}"
+              \ em administração\"\n  ],\n  \"suggested_reframes\": [\n    {\n   \
+              \   \"reframe_id\": \"RQ30\",\n      \"evidence_ids\": [\n        \"\
+              ev-001\",\n        \"ev-002\"\n      ]\n    }\n  ],\n  \"off_catalog_evidence_ids\"\
+              : [],\n  \"questions\": [\n    \"Em que período você trabalhou ou concluiu\
+              \ sua formação como técnica em administração?\"\n  ]\n}"
           role: model
         finishReason: STOP
         index: 0
       usageMetadata:
-        promptTokenCount: 2693
-        candidatesTokenCount: 201
-        totalTokenCount: 2894
+        promptTokenCount: 2735
+        candidatesTokenCount: 177
+        totalTokenCount: 2912
         promptTokensDetails:
         - modality: TEXT
-          tokenCount: 2693
+          tokenCount: 2735
         serviceTier: standard
       modelVersion: gemini-3.5-flash-lite
 - request:
@@ -60,32 +58,10 @@ interactions:
   response:
     status: 200
     json:
-      totalTokens: 1445
+      totalTokens: 1696
       promptTokensDetails:
       - modality: TEXT
-        tokenCount: 1445
-- request:
-    method: POST
-    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
-  response:
-    status: 503
-    json:
-      error:
-        code: 503
-        message: This model is currently experiencing high demand. Spikes in demand
-          are usually temporary. Please try again later.
-        status: UNAVAILABLE
-- request:
-    method: POST
-    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
-  response:
-    status: 503
-    json:
-      error:
-        code: 503
-        message: This model is currently experiencing high demand. Spikes in demand
-          are usually temporary. Please try again later.
-        status: UNAVAILABLE
+        tokenCount: 1696
 - request:
     method: POST
     path: /v1beta/models/gemini-3.5-flash-lite:generateContent
@@ -95,20 +71,17 @@ interactions:
       candidates:
       - content:
           parts:
-          - text: "{\n  \"lines\": [\n    {\n      \"section\": \"formacao\",\n  \
-              \    \"text\": \"Técnica em Administração na Venezuela (não revalidado\
-              \ no Brasil)\",\n      \"evidence_ids\": [\n        \"ev-001\",\n  \
-              \      \"ev-002\"\n      ],\n      \"reframe_id\": \"RQ30\"\n    }\n\
-              \  ]\n}"
+          - text: '{"lines":[{"section":"formacao","text":"Técnica em Administração
+              na Venezuela (não revalidado no Brasil)","evidence_ids":["ev-001","ev-002"],"reframe_id":"RQ30"}]}'
           role: model
         finishReason: STOP
         index: 0
       usageMetadata:
-        promptTokenCount: 1445
-        candidatesTokenCount: 90
-        totalTokenCount: 1535
+        promptTokenCount: 1696
+        candidatesTokenCount: 52
+        totalTokenCount: 1748
         promptTokensDetails:
         - modality: TEXT
-          tokenCount: 1445
+          tokenCount: 1696
         serviceTier: standard
       modelVersion: gemini-3.5-flash-lite

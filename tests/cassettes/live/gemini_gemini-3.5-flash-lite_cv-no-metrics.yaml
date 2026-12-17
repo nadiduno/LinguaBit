@@ -8,10 +8,32 @@ interactions:
   response:
     status: 200
     json:
-      totalTokens: 2696
+      totalTokens: 2738
       promptTokensDetails:
       - modality: TEXT
-        tokenCount: 2696
+        tokenCount: 2738
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 503
+    json:
+      error:
+        code: 503
+        message: This model is currently experiencing high demand. Spikes in demand
+          are usually temporary. Please try again later.
+        status: UNAVAILABLE
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 503
+    json:
+      error:
+        code: 503
+        message: This model is currently experiencing high demand. Spikes in demand
+          are usually temporary. Please try again later.
+        status: UNAVAILABLE
 - request:
     method: POST
     path: /v1beta/models/gemini-3.5-flash-lite:generateContent
@@ -25,23 +47,23 @@ interactions:
               \ três anos\",\n      \"evidence_ids\": [\n        \"ev-001\"\n    \
               \  ]\n    },\n    {\n      \"text\": \"Vendia bastante, principalmente\
               \ no fim de semana\",\n      \"evidence_ids\": [\n        \"ev-002\"\
-              \n      ]\n    }\n  ],\n  \"gaps\": [\n    \"periodo aproximado da venda\"\
-              ,\n    \"forma de atendimento ou producao\"\n  ],\n  \"suggested_reframes\"\
+              \n      ]\n    }\n  ],\n  \"gaps\": [\n    \"precificação do produto\"\
+              ,\n    \"como é feito o controle de vendas\"\n  ],\n  \"suggested_reframes\"\
               : [\n    {\n      \"reframe_id\": \"RQ01\",\n      \"evidence_ids\"\
               : [\n        \"ev-001\",\n        \"ev-002\"\n      ]\n    }\n  ],\n\
-              \  \"off_catalog_evidence_ids\": [],\n  \"questions\": [\n    \"Qual\
-              \ era a quantidade produzida por dia ou semana?\",\n    \"Voce fazia\
-              \ as entregas ou as pessoas buscavam com voce?\"\n  ]\n}"
+              \  \"off_catalog_evidence_ids\": [],\n  \"questions\": [\n    \"Você\
+              \ anota as vendas em algum caderno ou aplicativo?\",\n    \"Você faz\
+              \ as arepas sozinha ou tem ajuda?\"\n  ]\n}"
           role: model
         finishReason: STOP
         index: 0
       usageMetadata:
-        promptTokenCount: 2696
-        candidatesTokenCount: 238
-        totalTokenCount: 2934
+        promptTokenCount: 2738
+        candidatesTokenCount: 232
+        totalTokenCount: 2970
         promptTokensDetails:
         - modality: TEXT
-          tokenCount: 2696
+          tokenCount: 2738
         serviceTier: standard
       modelVersion: gemini-3.5-flash-lite
 - request:
@@ -50,10 +72,10 @@ interactions:
   response:
     status: 200
     json:
-      totalTokens: 1467
+      totalTokens: 1732
       promptTokensDetails:
       - modality: TEXT
-        tokenCount: 1467
+        tokenCount: 1732
 - request:
     method: POST
     path: /v1beta/models/gemini-3.5-flash-lite:generateContent
@@ -64,16 +86,16 @@ interactions:
       - content:
           parts:
           - text: '{"lines":[{"section":"experiencia","text":"Gestão de pequeno negócio
-              de alimentos: produção e atendimento","evidence_ids":["ev-001","ev-002"],"reframe_id":"RQ01"}]}'
+              de alimentos: produção e atendimento por encomenda","evidence_ids":["ev-001","ev-002"],"reframe_id":"RQ01"}]}'
           role: model
         finishReason: STOP
         index: 0
       usageMetadata:
-        promptTokenCount: 1467
-        candidatesTokenCount: 48
-        totalTokenCount: 1515
+        promptTokenCount: 1732
+        candidatesTokenCount: 50
+        totalTokenCount: 1782
         promptTokensDetails:
         - modality: TEXT
-          tokenCount: 1467
+          tokenCount: 1732
         serviceTier: standard
       modelVersion: gemini-3.5-flash-lite

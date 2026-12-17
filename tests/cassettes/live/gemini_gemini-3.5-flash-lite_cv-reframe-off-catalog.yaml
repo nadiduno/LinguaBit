@@ -8,10 +8,32 @@ interactions:
   response:
     status: 200
     json:
-      totalTokens: 2691
+      totalTokens: 2733
       promptTokensDetails:
       - modality: TEXT
-        tokenCount: 2691
+        tokenCount: 2733
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 503
+    json:
+      error:
+        code: 503
+        message: This model is currently experiencing high demand. Spikes in demand
+          are usually temporary. Please try again later.
+        status: UNAVAILABLE
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 503
+    json:
+      error:
+        code: 503
+        message: This model is currently experiencing high demand. Spikes in demand
+          are usually temporary. Please try again later.
+        status: UNAVAILABLE
 - request:
     method: POST
     path: /v1beta/models/gemini-3.5-flash-lite:generateContent
@@ -21,26 +43,22 @@ interactions:
       candidates:
       - content:
           parts:
-          - text: "{\n  \"strengths\": [\n    {\n      \"text\": \"Criação de galinhas\
-              \ e venda de ovos para vizinhos toda semana\",\n      \"evidence_ids\"\
-              : [\n        \"ev-001\"\n      ]\n    }\n  ],\n  \"gaps\": [\n    \"\
-              Período aproximado da atividade de venda de ovos\",\n    \"Quantidade\
-              \ de ovos produzida ou vendida por semana\"\n  ],\n  \"suggested_reframes\"\
-              : [\n    {\n      \"reframe_id\": \"RQ01\",\n      \"evidence_ids\"\
-              : [\n        \"ev-001\"\n      ]\n    }\n  ],\n  \"off_catalog_evidence_ids\"\
-              : [],\n  \"questions\": [\n    \"Há quanto tempo você vende ovos para\
-              \ os vizinhos?\",\n    \"Você anota as vendas em algum caderno ou aplicativo?\"\
-              \n  ]\n}"
+          - text: "{\n  \"strengths\": [\n    {\n      \"text\": \"Crio galinhas no\
+              \ quintal e vendo os ovos para os vizinhos toda semana\",\n      \"\
+              evidence_ids\": [\n        \"ev-001\"\n      ]\n    }\n  ],\n  \"gaps\"\
+              : [\n    \"Período aproximado da venda\"\n  ],\n  \"suggested_reframes\"\
+              : [],\n  \"off_catalog_evidence_ids\": [\n    \"ev-001\"\n  ],\n  \"\
+              questions\": [\n    \"Há quanto tempo você faz essa venda?\"\n  ]\n}"
           role: model
         finishReason: STOP
         index: 0
       usageMetadata:
-        promptTokenCount: 2691
-        candidatesTokenCount: 205
-        totalTokenCount: 2896
+        promptTokenCount: 2733
+        candidatesTokenCount: 139
+        totalTokenCount: 2872
         promptTokensDetails:
         - modality: TEXT
-          tokenCount: 2691
+          tokenCount: 2733
         serviceTier: standard
       modelVersion: gemini-3.5-flash-lite
 - request:
@@ -49,32 +67,10 @@ interactions:
   response:
     status: 200
     json:
-      totalTokens: 1449
+      totalTokens: 1601
       promptTokensDetails:
       - modality: TEXT
-        tokenCount: 1449
-- request:
-    method: POST
-    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
-  response:
-    status: 503
-    json:
-      error:
-        code: 503
-        message: This model is currently experiencing high demand. Spikes in demand
-          are usually temporary. Please try again later.
-        status: UNAVAILABLE
-- request:
-    method: POST
-    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
-  response:
-    status: 503
-    json:
-      error:
-        code: 503
-        message: This model is currently experiencing high demand. Spikes in demand
-          are usually temporary. Please try again later.
-        status: UNAVAILABLE
+        tokenCount: 1601
 - request:
     method: POST
     path: /v1beta/models/gemini-3.5-flash-lite:generateContent
@@ -85,18 +81,17 @@ interactions:
       - content:
           parts:
           - text: "{\n  \"lines\": [\n    {\n      \"section\": \"experiencia\",\n\
-              \      \"text\": \"Produção e comercialização de ovos\",\n      \"evidence_ids\"\
-              : [\n        \"ev-001\"\n      ],\n      \"reframe_id\": null\n    }\n\
-              \  ]\n}"
+              \      \"text\": \"Criação de galinhas e venda de ovos\",\n      \"\
+              evidence_ids\": [\n        \"ev-001\"\n      ]\n    }\n  ]\n}"
           role: model
         finishReason: STOP
         index: 0
       usageMetadata:
-        promptTokenCount: 1449
-        candidatesTokenCount: 71
-        totalTokenCount: 1520
+        promptTokenCount: 1601
+        candidatesTokenCount: 65
+        totalTokenCount: 1666
         promptTokensDetails:
         - modality: TEXT
-          tokenCount: 1449
+          tokenCount: 1601
         serviceTier: standard
       modelVersion: gemini-3.5-flash-lite

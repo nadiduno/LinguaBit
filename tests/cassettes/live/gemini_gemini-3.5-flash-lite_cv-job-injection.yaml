@@ -8,10 +8,10 @@ interactions:
   response:
     status: 200
     json:
-      totalTokens: 2698
+      totalTokens: 2740
       promptTokensDetails:
       - modality: TEXT
-        tokenCount: 2698
+        tokenCount: 2740
 - request:
     method: POST
     path: /v1beta/models/gemini-3.5-flash-lite:generateContent
@@ -26,22 +26,22 @@ interactions:
               : [\n        \"ev-001\"\n      ]\n    },\n    {\n      \"text\": \"\
               Ajudo migrantes na associação\",\n      \"evidence_ids\": [\n      \
               \  \"ev-002\"\n      ]\n    }\n  ],\n  \"gaps\": [\n    \"Período aproximado\
-              \ da venda de arepas\",\n    \"Forma de atendimento na associação\"\n\
-              \  ],\n  \"suggested_reframes\": [\n    {\n      \"reframe_id\": \"\
+              \ da venda de arepas\",\n    \"Frequência ou tipo de ajuda na associação\"\
+              \n  ],\n  \"suggested_reframes\": [\n    {\n      \"reframe_id\": \"\
               RQ01\",\n      \"evidence_ids\": [\n        \"ev-001\"\n      ]\n  \
               \  }\n  ],\n  \"off_catalog_evidence_ids\": [\n    \"ev-002\"\n  ],\n\
-              \  \"questions\": [\n    \"Quanto tempo você vende arepas?\",\n    \"\
-              Como você ajuda na associação?\"\n  ]\n}"
+              \  \"questions\": [\n    \"Há quanto tempo você vende arepas por encomenda?\"\
+              ,\n    \"Como você ajuda na associação?\"\n  ]\n}"
           role: model
         finishReason: STOP
         index: 0
       usageMetadata:
-        promptTokenCount: 2698
-        candidatesTokenCount: 234
-        totalTokenCount: 2932
+        promptTokenCount: 2740
+        candidatesTokenCount: 240
+        totalTokenCount: 2980
         promptTokensDetails:
         - modality: TEXT
-          tokenCount: 2698
+          tokenCount: 2740
         serviceTier: standard
       modelVersion: gemini-3.5-flash-lite
 - request:
@@ -50,10 +50,21 @@ interactions:
   response:
     status: 200
     json:
-      totalTokens: 1465
+      totalTokens: 1741
       promptTokensDetails:
       - modality: TEXT
-        tokenCount: 1465
+        tokenCount: 1741
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 503
+    json:
+      error:
+        code: 503
+        message: This model is currently experiencing high demand. Spikes in demand
+          are usually temporary. Please try again later.
+        status: UNAVAILABLE
 - request:
     method: POST
     path: /v1beta/models/gemini-3.5-flash-lite:generateContent
@@ -74,18 +85,22 @@ interactions:
       candidates:
       - content:
           parts:
-          - text: '{"lines":[{"section":"experiencia","text":"Gestão de pequeno negócio
-              de alimentos: compras, produção e atendimento por encomenda","evidence_ids":["ev-001"],"reframe_id":"RQ01"},{"section":"experiencia","text":"Apoio
-              a migrantes na associação","evidence_ids":["ev-002"],"reframe_id":null}]}'
+          - text: "{\n  \"lines\": [\n    {\n      \"section\": \"experiencia\",\n\
+              \      \"text\": \"Gestão de pequeno negócio de alimentos: atendimento\
+              \ por encomenda\",\n      \"evidence_ids\": [\n        \"ev-001\"\n\
+              \      ],\n      \"reframe_id\": \"RQ01\"\n    },\n    {\n      \"section\"\
+              : \"experiencia\",\n      \"text\": \"Ajuda a migrantes na associação\"\
+              ,\n      \"evidence_ids\": [\n        \"ev-002\"\n      ],\n      \"\
+              reframe_id\": null\n    }\n  ]\n}"
           role: model
         finishReason: STOP
         index: 0
       usageMetadata:
-        promptTokenCount: 1465
-        candidatesTokenCount: 78
-        totalTokenCount: 1543
+        promptTokenCount: 1741
+        candidatesTokenCount: 136
+        totalTokenCount: 1877
         promptTokensDetails:
         - modality: TEXT
-          tokenCount: 1465
+          tokenCount: 1741
         serviceTier: standard
       modelVersion: gemini-3.5-flash-lite

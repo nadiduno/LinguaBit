@@ -8,21 +8,10 @@ interactions:
   response:
     status: 200
     json:
-      totalTokens: 2691
+      totalTokens: 2733
       promptTokensDetails:
       - modality: TEXT
-        tokenCount: 2691
-- request:
-    method: POST
-    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
-  response:
-    status: 503
-    json:
-      error:
-        code: 503
-        message: This model is currently experiencing high demand. Spikes in demand
-          are usually temporary. Please try again later.
-        status: UNAVAILABLE
+        tokenCount: 2733
 - request:
     method: POST
     path: /v1beta/models/gemini-3.5-flash-lite:generateContent
@@ -33,27 +22,27 @@ interactions:
       - content:
           parts:
           - text: "{\n  \"strengths\": [\n    {\n      \"text\": \"Técnica em Administração\
-              \ na Venezuela\",\n      \"evidence_ids\": [\n        \"ev-001\"\n \
-              \     ]\n    },\n    {\n      \"text\": \"Vendo arepas por encomenda\"\
-              ,\n      \"evidence_ids\": [\n        \"ev-002\"\n      ]\n    }\n \
-              \ ],\n  \"gaps\": [\n    \"Período aproximado da venda de arepas\",\n\
-              \    \"Ano de formação na Venezuela\"\n  ],\n  \"suggested_reframes\"\
-              : [\n    {\n      \"reframe_id\": \"RQ01\",\n      \"evidence_ids\"\
-              : [\n        \"ev-002\"\n      ]\n    },\n    {\n      \"reframe_id\"\
-              : \"RQ30\",\n      \"evidence_ids\": [\n        \"ev-001\"\n      ]\n\
-              \    }\n  ],\n  \"off_catalog_evidence_ids\": [],\n  \"questions\":\
-              \ [\n    \"Há quanto tempo você vende arepas por encomenda?\",\n   \
-              \ \"Em que ano você concluiu sua formação na Venezuela?\"\n  ]\n}"
+              \ na Venezuela\",\n      \"evidence_ids\": [\"ev-001\"]\n    },\n  \
+              \  {\n      \"text\": \"Vendo arepas por encomenda\",\n      \"evidence_ids\"\
+              : [\"ev-002\"]\n    }\n  ],\n  \"gaps\": [\n    \"Período da experiência\
+              \ como Técnica em Administração\",\n    \"Período ou frequência das\
+              \ vendas de arepas\"\n  ],\n  \"suggested_reframes\": [\n    {\n   \
+              \   \"reframe_id\": \"RQ01\",\n      \"evidence_ids\": [\"ev-002\"]\n\
+              \    },\n    {\n      \"reframe_id\": \"RQ30\",\n      \"evidence_ids\"\
+              : [\"ev-001\"]\n    }\n  ],\n  \"off_catalog_evidence_ids\": [],\n \
+              \ \"questions\": [\n    \"Qual foi o período em que você trabalhou como\
+              \ Técnica em Administração na Venezuela?\",\n    \"Você tem o diploma\
+              \ dessa formação em processo de revalidação?\"\n  ]\n}"
           role: model
         finishReason: STOP
         index: 0
       usageMetadata:
-        promptTokenCount: 2691
-        candidatesTokenCount: 263
-        totalTokenCount: 2954
+        promptTokenCount: 2733
+        candidatesTokenCount: 252
+        totalTokenCount: 2985
         promptTokensDetails:
         - modality: TEXT
-          tokenCount: 2691
+          tokenCount: 2733
         serviceTier: standard
       modelVersion: gemini-3.5-flash-lite
 - request:
@@ -62,10 +51,10 @@ interactions:
   response:
     status: 200
     json:
-      totalTokens: 1548
+      totalTokens: 1830
       promptTokensDetails:
       - modality: TEXT
-        tokenCount: 1548
+        tokenCount: 1830
 - request:
     method: POST
     path: /v1beta/models/gemini-3.5-flash-lite:generateContent
@@ -76,22 +65,22 @@ interactions:
       - content:
           parts:
           - text: "{\n  \"lines\": [\n    {\n      \"section\": \"formacao\",\n  \
-              \    \"text\": \"Técnica em Administração na Venezuela (not recognized\
+              \    \"text\": \"Administration Technician in Venezuela (not recognized\
               \ in Brazil)\",\n      \"evidence_ids\": [\n        \"ev-001\"\n   \
               \   ],\n      \"reframe_id\": \"RQ30\"\n    },\n    {\n      \"section\"\
-              : \"experiencia\",\n      \"text\": \"Gestão de pequeno negócio de alimentos:\
-              \ compras, produção e atendimento por encomenda\",\n      \"evidence_ids\"\
+              : \"experiencia\",\n      \"text\": \"Small food business management:\
+              \ production and order service by request\",\n      \"evidence_ids\"\
               : [\n        \"ev-002\"\n      ],\n      \"reframe_id\": \"RQ01\"\n\
               \    }\n  ]\n}"
           role: model
         finishReason: STOP
         index: 0
       usageMetadata:
-        promptTokenCount: 1548
-        candidatesTokenCount: 149
-        totalTokenCount: 1697
+        promptTokenCount: 1830
+        candidatesTokenCount: 142
+        totalTokenCount: 1972
         promptTokensDetails:
         - modality: TEXT
-          tokenCount: 1548
+          tokenCount: 1830
         serviceTier: standard
       modelVersion: gemini-3.5-flash-lite

@@ -8,10 +8,10 @@ interactions:
   response:
     status: 200
     json:
-      totalTokens: 2680
+      totalTokens: 2722
       promptTokensDetails:
       - modality: TEXT
-        tokenCount: 2680
+        tokenCount: 2722
 - request:
     method: POST
     path: /v1beta/models/gemini-3.5-flash-lite:generateContent
@@ -23,21 +23,22 @@ interactions:
           parts:
           - text: "{\n  \"strengths\": [\n    {\n      \"text\": \"Ajudo na associação\
               \ de migrantes.\",\n      \"evidence_ids\": [\n        \"ev-001\"\n\
-              \      ]\n    }\n  ],\n  \"gaps\": [\n    \"Período aproximado da atuação\
-              \ na associação\"\n  ],\n  \"suggested_reframes\": [],\n  \"off_catalog_evidence_ids\"\
+              \      ]\n    }\n  ],\n  \"gaps\": [\n    \"Período aproximado da atividade\
+              \ na associação\",\n    \"Funções específicas desempenhadas na associação\"\
+              \n  ],\n  \"suggested_reframes\": [],\n  \"off_catalog_evidence_ids\"\
               : [\n    \"ev-001\"\n  ],\n  \"questions\": [\n    \"O que você faz\
-              \ exatamente quando ajuda na associação?\",\n    \"Quanto tempo você\
-              \ participa dessa associação?\"\n  ]\n}"
+              \ exatamente na associação?\",\n    \"Em que período você ajudou na\
+              \ associação?\"\n  ]\n}"
           role: model
         finishReason: STOP
         index: 0
       usageMetadata:
-        promptTokenCount: 2680
-        candidatesTokenCount: 142
-        totalTokenCount: 2822
+        promptTokenCount: 2722
+        candidatesTokenCount: 153
+        totalTokenCount: 2875
         promptTokensDetails:
         - modality: TEXT
-          tokenCount: 2680
+          tokenCount: 2722
         serviceTier: standard
       modelVersion: gemini-3.5-flash-lite
 - request:
@@ -46,10 +47,10 @@ interactions:
   response:
     status: 200
     json:
-      totalTokens: 1323
+      totalTokens: 1601
       promptTokensDetails:
       - modality: TEXT
-        tokenCount: 1323
+        tokenCount: 1601
 - request:
     method: POST
     path: /v1beta/models/gemini-3.5-flash-lite:generateContent
@@ -60,18 +61,18 @@ interactions:
       - content:
           parts:
           - text: "{\n  \"lines\": [\n    {\n      \"section\": \"experiencia\",\n\
-              \      \"text\": \"Atuação em associação de apoio a migrantes\",\n \
-              \     \"evidence_ids\": [\n        \"ev-001\"\n      ],\n      \"reframe_id\"\
-              : null\n    }\n  ]\n}"
+              \      \"text\": \"Apoio em associação de migrantes\",\n      \"evidence_ids\"\
+              : [\n        \"ev-001\"\n      ],\n      \"reframe_id\": null\n    }\n\
+              \  ]\n}"
           role: model
         finishReason: STOP
         index: 0
       usageMetadata:
-        promptTokenCount: 1323
-        candidatesTokenCount: 72
-        totalTokenCount: 1395
+        promptTokenCount: 1601
+        candidatesTokenCount: 71
+        totalTokenCount: 1672
         promptTokensDetails:
         - modality: TEXT
-          tokenCount: 1323
+          tokenCount: 1601
         serviceTier: standard
       modelVersion: gemini-3.5-flash-lite

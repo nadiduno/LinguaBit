@@ -8,10 +8,10 @@ interactions:
   response:
     status: 200
     json:
-      totalTokens: 2697
+      totalTokens: 2739
       promptTokensDetails:
       - modality: TEXT
-        tokenCount: 2697
+        tokenCount: 2739
 - request:
     method: POST
     path: /v1beta/models/gemini-3.5-flash-lite:generateContent
@@ -21,24 +21,18 @@ interactions:
       candidates:
       - content:
           parts:
-          - text: "{\n  \"strengths\": [\n    {\n      \"text\": \"Atendia 1,500 clientes\
-              \ por mês\",\n      \"evidence_ids\": [\n        \"ev-001\"\n      ]\n\
-              \    }\n  ],\n  \"gaps\": [\n    \"Qual era a atividade principal realizada\
-              \ para esses clientes?\"\n  ],\n  \"suggested_reframes\": [],\n  \"\
-              off_catalog_evidence_ids\": [\n    \"ev-001\"\n  ],\n  \"questions\"\
-              : [\n    \"Qual era o trabalho ou serviço que você fazia para atender\
-              \ esses clientes?\",\n    \"Em que período você fez esse atendimento?\"\
-              \n  ]\n}"
+          - text: '{"strengths":[{"text":"Atendia 1,500 clientes por mês desde 04/13/2019.","evidence_ids":["ev-001"]}],"gaps":[],"suggested_reframes":[],"off_catalog_evidence_ids":["ev-001"],"questions":["Qual
+              era exatamente o seu trabalho ou função ao atender esses clientes?"]}'
           role: model
         finishReason: STOP
         index: 0
       usageMetadata:
-        promptTokenCount: 2697
-        candidatesTokenCount: 152
-        totalTokenCount: 2849
+        promptTokenCount: 2739
+        candidatesTokenCount: 84
+        totalTokenCount: 2823
         promptTokensDetails:
         - modality: TEXT
-          tokenCount: 2697
+          tokenCount: 2739
         serviceTier: standard
       modelVersion: gemini-3.5-flash-lite
 - request:
@@ -47,10 +41,10 @@ interactions:
   response:
     status: 200
     json:
-      totalTokens: 1349
+      totalTokens: 1610
       promptTokensDetails:
       - modality: TEXT
-        tokenCount: 1349
+        tokenCount: 1610
 - request:
     method: POST
     path: /v1beta/models/gemini-3.5-flash-lite:generateContent
@@ -68,11 +62,11 @@ interactions:
         finishReason: STOP
         index: 0
       usageMetadata:
-        promptTokenCount: 1349
+        promptTokenCount: 1610
         candidatesTokenCount: 67
-        totalTokenCount: 1416
+        totalTokenCount: 1677
         promptTokensDetails:
         - modality: TEXT
-          tokenCount: 1349
+          tokenCount: 1610
         serviceTier: standard
       modelVersion: gemini-3.5-flash-lite

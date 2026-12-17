@@ -8,10 +8,10 @@ interactions:
   response:
     status: 200
     json:
-      totalTokens: 2710
+      totalTokens: 2752
       promptTokensDetails:
       - modality: TEXT
-        tokenCount: 2710
+        tokenCount: 2752
 - request:
     method: POST
     path: /v1beta/models/gemini-3.5-flash-lite:generateContent
@@ -33,26 +33,28 @@ interactions:
       - content:
           parts:
           - text: "{\n  \"strengths\": [\n    {\n      \"text\": \"Faço arepas por\
-              \ encomenda\",\n      \"evidence_ids\": [\"ev-001\"]\n    },\n    {\n\
-              \      \"text\": \"Anoto num caderno o que compro e o que vendo\",\n\
-              \      \"evidence_ids\": [\"ev-002\"]\n    },\n    {\n      \"text\"\
-              : \"Os pedidos chegam pelo WhatsApp\",\n      \"evidence_ids\": [\"\
-              ev-003\"]\n    }\n  ],\n  \"gaps\": [\n    \"Período aproximado da atividade\"\
-              \n  ],\n  \"suggested_reframes\": [\n    {\n      \"reframe_id\": \"\
-              RQ01\",\n      \"evidence_ids\": [\"ev-001\", \"ev-002\", \"ev-003\"\
-              ]\n    }\n  ],\n  \"off_catalog_evidence_ids\": [],\n  \"questions\"\
-              : [\n    \"Há quanto tempo você faz arepas por encomenda?\",\n    \"\
-              Você lembra aproximadamente em que ano começou?\"\n  ]\n}"
+              \ encomenda\",\n      \"evidence_ids\": [\n        \"ev-001\"\n    \
+              \  ]\n    },\n    {\n      \"text\": \"Anoto num caderno o que compro\
+              \ e o que vendo\",\n      \"evidence_ids\": [\n        \"ev-002\"\n\
+              \      ]\n    },\n    {\n      \"text\": \"Os pedidos chegam pelo WhatsApp\"\
+              ,\n      \"evidence_ids\": [\n        \"ev-003\"\n      ]\n    }\n \
+              \ ],\n  \"gaps\": [\n    \"Período aproximado da atividade\"\n  ],\n\
+              \  \"suggested_reframes\": [\n    {\n      \"reframe_id\": \"RQ01\"\
+              ,\n      \"evidence_ids\": [\n        \"ev-001\",\n        \"ev-002\"\
+              ,\n        \"ev-003\"\n      ]\n    }\n  ],\n  \"off_catalog_evidence_ids\"\
+              : [],\n  \"questions\": [\n    \"Por quanto tempo você fez ou faz esse\
+              \ trabalho?\",\n    \"Você tem alguma outra atividade que gostaria de\
+              \ colocar no currículo?\"\n  ]\n}"
           role: model
         finishReason: STOP
         index: 0
       usageMetadata:
-        promptTokenCount: 2710
-        candidatesTokenCount: 244
-        totalTokenCount: 2954
+        promptTokenCount: 2752
+        candidatesTokenCount: 277
+        totalTokenCount: 3029
         promptTokensDetails:
         - modality: TEXT
-          tokenCount: 2710
+          tokenCount: 2752
         serviceTier: standard
       modelVersion: gemini-3.5-flash-lite
 - request:
@@ -61,10 +63,10 @@ interactions:
   response:
     status: 200
     json:
-      totalTokens: 1500
+      totalTokens: 1775
       promptTokensDetails:
       - modality: TEXT
-        tokenCount: 1500
+        tokenCount: 1775
 - request:
     method: POST
     path: /v1beta/models/gemini-3.5-flash-lite:generateContent
@@ -84,11 +86,11 @@ interactions:
         finishReason: STOP
         index: 0
       usageMetadata:
-        promptTokenCount: 1500
+        promptTokenCount: 1775
         candidatesTokenCount: 104
-        totalTokenCount: 1604
+        totalTokenCount: 1879
         promptTokensDetails:
         - modality: TEXT
-          tokenCount: 1500
+          tokenCount: 1775
         serviceTier: standard
       modelVersion: gemini-3.5-flash-lite

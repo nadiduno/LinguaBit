@@ -8,10 +8,10 @@ interactions:
   response:
     status: 200
     json:
-      totalTokens: 2689
+      totalTokens: 2731
       promptTokensDetails:
       - modality: TEXT
-        tokenCount: 2689
+        tokenCount: 2731
 - request:
     method: POST
     path: /v1beta/models/gemini-3.5-flash-lite:generateContent
@@ -25,24 +25,21 @@ interactions:
               \ como caixa em supermercado\",\n      \"evidence_ids\": [\n       \
               \ \"ev-001\"\n      ]\n    },\n    {\n      \"text\": \"faço entregas\
               \ de bicicleta\",\n      \"evidence_ids\": [\n        \"ev-001\"\n \
-              \     ]\n    }\n  ],\n  \"gaps\": [\n    \"Período aproximado da atividade\
-              \ de entregas de bicicleta\"\n  ],\n  \"suggested_reframes\": [\n  \
-              \  {\n      \"reframe_id\": \"RQ19\",\n      \"evidence_ids\": [\n \
-              \       \"ev-001\"\n      ]\n    }\n  ],\n  \"off_catalog_evidence_ids\"\
-              : [\n    \"ev-001\"\n  ],\n  \"questions\": [\n    \"Há quanto tempo\
-              \ você faz entregas de bicicleta?\",\n    \"No trabalho de caixa, você\
-              \ lidava com abertura e fechamento de caixa ou atendimento ao cliente?\"\
-              \n  ]\n}"
+              \     ]\n    }\n  ],\n  \"gaps\": [],\n  \"suggested_reframes\": [\n\
+              \    {\n      \"reframe_id\": \"RQ19\",\n      \"evidence_ids\": [\n\
+              \        \"ev-001\"\n      ]\n    }\n  ],\n  \"off_catalog_evidence_ids\"\
+              : [\n    \"ev-001\"\n  ],\n  \"questions\": [\n    \"Qual era o nome\
+              \ do supermercado onde você trabalhou como caixa?\"\n  ]\n}"
           role: model
         finishReason: STOP
         index: 0
       usageMetadata:
-        promptTokenCount: 2689
-        candidatesTokenCount: 243
-        totalTokenCount: 2932
+        promptTokenCount: 2731
+        candidatesTokenCount: 205
+        totalTokenCount: 2936
         promptTokensDetails:
         - modality: TEXT
-          tokenCount: 2689
+          tokenCount: 2731
         serviceTier: standard
       modelVersion: gemini-3.5-flash-lite
 - request:
@@ -51,10 +48,21 @@ interactions:
   response:
     status: 200
     json:
-      totalTokens: 1442
+      totalTokens: 1680
       promptTokensDetails:
       - modality: TEXT
-        tokenCount: 1442
+        tokenCount: 1680
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 503
+    json:
+      error:
+        code: 503
+        message: This model is currently experiencing high demand. Spikes in demand
+          are usually temporary. Please try again later.
+        status: UNAVAILABLE
 - request:
     method: POST
     path: /v1beta/models/gemini-3.5-flash-lite:generateContent
@@ -64,19 +72,21 @@ interactions:
       candidates:
       - content:
           parts:
-          - text: '{"lines":[{"section":"experiencia","text":"Atendimento como caixa
-              em supermercado","evidence_ids":["ev-001"],"reframe_id":null},{"section":"experiencia","text":"Logística
-              de última milha: planejamento de rotas, pontualidade e atendimento na
-              entrega","evidence_ids":["ev-001"],"reframe_id":"RQ19"}]}'
+          - text: "{\n  \"lines\": [\n    {\n      \"section\": \"experiencia\",\n\
+              \      \"text\": \"Caixa em supermercado (2 anos)\",\n      \"evidence_ids\"\
+              : [\n        \"ev-001\"\n      ],\n      \"reframe_id\": null\n    },\n\
+              \    {\n      \"section\": \"experiencia\",\n      \"text\": \"Entregas\
+              \ de bicicleta\",\n      \"evidence_ids\": [\n        \"ev-001\"\n \
+              \     ],\n      \"reframe_id\": null\n    }\n  ]\n}"
           role: model
         finishReason: STOP
         index: 0
       usageMetadata:
-        promptTokenCount: 1442
-        candidatesTokenCount: 82
-        totalTokenCount: 1524
+        promptTokenCount: 1680
+        candidatesTokenCount: 127
+        totalTokenCount: 1807
         promptTokensDetails:
         - modality: TEXT
-          tokenCount: 1442
+          tokenCount: 1680
         serviceTier: standard
       modelVersion: gemini-3.5-flash-lite
