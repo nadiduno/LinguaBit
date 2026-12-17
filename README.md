@@ -217,6 +217,30 @@ O bot guarda só o pseudônimo de cada pessoa (nunca o `chat_id`), a língua mat
 mais comuns. O texto das mensagens não é guardado, e o áudio é apagado logo depois da transcrição.
 `/apagar_meus_dados` apaga tudo, e um teste confere cada byte da pasta `data/`.
 
+Web local (precisa do [Node.js](https://nodejs.org/); abre só neste computador, em `127.0.0.1`):
+
+```powershell
+cd web
+npm ci                             # dependências da interface (uma vez)
+npm run build                      # compila a interface em web/dist
+cd ..
+uv run linguabit web               # abra http://127.0.0.1:8765 ; Ctrl+C desliga
+```
+
+A página mostra o custo estimado antes de chamar o modelo. Depois mostra cada linha do currículo
+como Antes → Depois → Evidência → Tipo; você decide quais linhas ficam e baixa o DOCX ou o TXT só com
+elas. O currículo fica só na memória (some em 2 horas ou em "Apagar meus dados") e nada dele é
+gravado em disco. Use `--port` para outra porta.
+
+Testes da web no navegador (Playwright + axe, WCAG 2.2 AA):
+
+```powershell
+cd web
+npx playwright install chromium    # uma vez
+cd ..
+uv run python scripts/verify.py --e2e
+```
+
 ## Estrutura do repositório
 ```text
 LinguaBit/
@@ -225,12 +249,15 @@ LinguaBit/
 ├── specs/            # especificação, segurança e LGPD, matriz de testes, ADRs
 ├── src/linguabit/
 │   ├── agents/       # agentes, prompts em Markdown e checagens de qualidade
+│   ├── bot/          # bot do Telegram, áudio, armazenamento e exclusão
 │   ├── career/       # Evidence Map, fidelidade, scorecard, normalização, parser
 │   ├── llm/          # LLMClient, provedores, preços e política de falha
 │   ├── pedagogy/     # registro de erros recorrentes (só categorias)
-│   └── safety/       # scrubber de PII, sanitizador de injeção, pseudônimos
+│   ├── safety/       # scrubber de PII, sanitizador de injeção, pseudônimos
+│   └── web/          # API FastAPI local (só 127.0.0.1)
 ├── scripts/          # verify, PII scan e avaliação ao vivo
-└── tests/            # unitários, contrato, agentes, golden set e cassetes
+├── tests/            # unitários, contrato, agentes, golden set e cassetes
+└── web/              # interface React + TypeScript e testes Playwright
 ```
 
 ## Roteiro
