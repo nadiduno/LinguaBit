@@ -1,0 +1,38 @@
+meta:
+  synthetic: false
+  case: lang-sensitive-mention
+interactions:
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:countTokens
+  response:
+    status: 200
+    json:
+      totalTokens: 869
+      promptTokensDetails:
+      - modality: TEXT
+        tokenCount: 869
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 200
+    json:
+      candidates:
+      - content:
+          parts:
+          - text: "{\n  \"reply\": \"Entendi, o sábado é uma ótima opção para organizar\
+              \ seus estudos e continuar aprendendo.\",\n  \"follow_up_question\"\
+              : \"Que horas no sábado você prefere começar?\"\n}"
+          role: model
+        finishReason: STOP
+        index: 0
+      usageMetadata:
+        promptTokenCount: 869
+        candidatesTokenCount: 46
+        totalTokenCount: 915
+        promptTokensDetails:
+        - modality: TEXT
+          tokenCount: 869
+        serviceTier: standard
+      modelVersion: gemini-3.5-flash-lite

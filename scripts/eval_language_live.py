@@ -38,6 +38,7 @@ from linguabit.agents.language import (  # noqa: E402
     exercises,
     welcome,
 )
+from linguabit.cli import load_env  # noqa: E402
 from linguabit.data_files import GoldenCase, load_golden_cases  # noqa: E402
 from linguabit.llm.anthropic_client import AnthropicClient  # noqa: E402
 from linguabit.llm.client import LLMClient  # noqa: E402
@@ -69,14 +70,20 @@ class RecordingTransport(httpx2.BaseTransport):
         return response
 
 
+_DROPPED_KEYS = {"created_at", "thoughtSignature", "responseId"}
+
+
 def strip_timing(data: Any) -> Any:
-    """Drop timestamps and durations: useless for replay and long digit runs look like phones."""
+    """Drop fields useless for replay: timestamps and durations (long digit runs look like
+    phones) and Gemini's opaque thought signatures and ids (high entropy, look like secrets)."""
     if isinstance(data, dict):
         return {
             k: strip_timing(v)
             for k, v in data.items()
-            if k != "created_at" and not k.endswith("_duration")
+            if k not in _DROPPED_KEYS and not k.endswith("_duration")
         }
+    if isinstance(data, list):
+        return [strip_timing(v) for v in data]
     return data
 
 
@@ -117,6 +124,8 @@ def main() -> int:
     parser.add_argument("--record", action="store_true")
     parser.add_argument("--yes", action="store_true", help="skip the cost confirmation")
     args = parser.parse_args()
+    # Keys live in .env (D11); the process environment still wins.
+    os.environ.update({k: v for k, v in load_env(Path(".env")).items() if k not in os.environ})
 
     recorder = RecordingTransport(inner=httpx2.HTTPTransport())
     client: LLMClient

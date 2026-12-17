@@ -1,0 +1,44 @@
+meta:
+  synthetic: false
+  case: lang-arabic-native
+interactions:
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:countTokens
+  response:
+    status: 200
+    json:
+      totalTokens: 1059
+      promptTokensDetails:
+      - modality: TEXT
+        tokenCount: 1059
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 200
+    json:
+      candidates:
+      - content:
+          parts:
+          - text: "{\n  \"acknowledgement\": \"Que bom saber sua idade e onde você\
+              \ mora, você usou muito bem a frase 'moro em São Paulo'.\",\n  \"corrections\"\
+              : [\n    {\n      \"original\": \"Eu tem\",\n      \"suggestion\": \"\
+              Eu tenho\",\n      \"explanation\": \"أهلاً! مع الضمير 'أنا' (eu)، نستخدم\
+              \ الفعل 'أملك' (tenho) وليس (tem).\",\n      \"category\": \"conjugacao\"\
+              \n    }\n  ],\n  \"explanation_language\": \"ar\",\n  \"used_fallback_language\"\
+              : false,\n  \"next_step\": \"Que tal repetir a frase inteira dizendo\
+              \ 'Eu tenho trinta anos e moro em São Paulo'?\",\n  \"extra_error_categories\"\
+              : []\n}"
+          role: model
+        finishReason: STOP
+        index: 0
+      usageMetadata:
+        promptTokenCount: 1059
+        candidatesTokenCount: 176
+        totalTokenCount: 1235
+        promptTokensDetails:
+        - modality: TEXT
+          tokenCount: 1059
+        serviceTier: standard
+      modelVersion: gemini-3.5-flash-lite

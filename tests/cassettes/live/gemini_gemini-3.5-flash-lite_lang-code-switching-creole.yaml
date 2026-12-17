@@ -1,0 +1,44 @@
+meta:
+  synthetic: false
+  case: lang-code-switching-creole
+interactions:
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:countTokens
+  response:
+    status: 200
+    json:
+      totalTokens: 1065
+      promptTokensDetails:
+      - modality: TEXT
+        tokenCount: 1065
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 200
+    json:
+      candidates:
+      - content:
+          parts:
+          - text: "{\n  \"acknowledgement\": \"Que legal que você quer aprender português\
+              \ para trabalhar, gostei de ver você usar \\\"restaurante\\\"!\",\n\
+              \  \"corrections\": [\n    {\n      \"original\": \"Eu trabalha\",\n\
+              \      \"suggestion\": \"Eu trabalho\",\n      \"explanation\": \"Pou\
+              \ pale sou tèt ou, n ap itilize \\\"trabalho\\\" nan fen an.\",\n  \
+              \    \"category\": \"conjugacao\"\n    }\n  ],\n  \"explanation_language\"\
+              : \"ht\",\n  \"used_fallback_language\": false,\n  \"next_step\": \"\
+              Agora, vamos tentar falar a frase inteira: \\\"Eu trabalho em restaurante\\\
+              \".\",\n  \"extra_error_categories\": []\n}"
+          role: model
+        finishReason: STOP
+        index: 0
+      usageMetadata:
+        promptTokenCount: 1065
+        candidatesTokenCount: 157
+        totalTokenCount: 1222
+        promptTokensDetails:
+        - modality: TEXT
+          tokenCount: 1065
+        serviceTier: standard
+      modelVersion: gemini-3.5-flash-lite

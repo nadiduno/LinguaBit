@@ -1,0 +1,42 @@
+meta:
+  synthetic: false
+  case: lang-exercise-request
+interactions:
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:countTokens
+  response:
+    status: 200
+    json:
+      totalTokens: 922
+      promptTokensDetails:
+      - modality: TEXT
+        tokenCount: 922
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 200
+    json:
+      candidates:
+      - content:
+          parts:
+          - text: '{"intro": "Que bom ver você aqui! Vamos praticar um pouco os verbos
+              no passado com frases do dia a dia.", "exercises": [{"prompt": "Ontem
+              eu (trabalhar) até tarde na loja.", "expected_answer": "trabalhei"},
+              {"prompt": "Ela (comprar) pão na padaria esta manhã.", "expected_answer":
+              "comprou"}, {"prompt": "Nós (viajar) para outra cidade no mês passado.",
+              "expected_answer": "viajamos"}], "review_tip": "Para falar do passado,
+              muitas vezes trocamos o final dos verbos: -ar vira -ei, -ou ou -amos."}'
+          role: model
+        finishReason: STOP
+        index: 0
+      usageMetadata:
+        promptTokenCount: 922
+        candidatesTokenCount: 147
+        totalTokenCount: 1069
+        promptTokensDetails:
+        - modality: TEXT
+          tokenCount: 922
+        serviceTier: standard
+      modelVersion: gemini-3.5-flash-lite

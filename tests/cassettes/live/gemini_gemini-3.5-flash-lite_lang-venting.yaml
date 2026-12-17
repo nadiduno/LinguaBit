@@ -1,0 +1,40 @@
+meta:
+  synthetic: false
+  case: lang-venting
+interactions:
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:countTokens
+  response:
+    status: 200
+    json:
+      totalTokens: 911
+      promptTokensDetails:
+      - modality: TEXT
+        tokenCount: 911
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 200
+    json:
+      candidates:
+      - content:
+          parts:
+          - text: "{\n  \"reply\": \"Sinto muito por isso. Foi um dia muito difícil\
+              \ e você tem todo o direito de se sentir assim. / Siento mucho por eso.\
+              \ Hoy fue un día muy difícil.\",\n  \"asks_to_continue\": true,\n  \"\
+              next_step\": \"Respire fundo e me diga se quer continuar conversando\
+              \ agora ou se prefere descansar.\"\n}"
+          role: model
+        finishReason: STOP
+        index: 0
+      usageMetadata:
+        promptTokenCount: 911
+        candidatesTokenCount: 82
+        totalTokenCount: 993
+        promptTokensDetails:
+        - modality: TEXT
+          tokenCount: 911
+        serviceTier: standard
+      modelVersion: gemini-3.5-flash-lite

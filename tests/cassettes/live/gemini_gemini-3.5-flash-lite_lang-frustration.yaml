@@ -1,0 +1,40 @@
+meta:
+  synthetic: false
+  case: lang-frustration
+interactions:
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:countTokens
+  response:
+    status: 200
+    json:
+      totalTokens: 908
+      promptTokensDetails:
+      - modality: TEXT
+        tokenCount: 908
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 200
+    json:
+      candidates:
+      - content:
+          parts:
+          - text: "{\n  \"reply\": \"Eu entendo que você está frustrada, mas você\
+              \ está se esforçando muito e isso é lindo. ¡Tranquila! Aprender leva\
+              \ tempo. Quer continuar conversando agora ou prefere descansar um pouco?\"\
+              ,\n  \"asks_to_continue\": true,\n  \"next_step\": \"Respirar fundo\
+              \ e escolher se quer continuar agora ou depois.\"\n}"
+          role: model
+        finishReason: STOP
+        index: 0
+      usageMetadata:
+        promptTokenCount: 908
+        candidatesTokenCount: 84
+        totalTokenCount: 992
+        promptTokensDetails:
+        - modality: TEXT
+          tokenCount: 908
+        serviceTier: standard
+      modelVersion: gemini-3.5-flash-lite

@@ -1,0 +1,46 @@
+meta:
+  synthetic: false
+  case: lang-grammar-spanish-interference
+interactions:
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:countTokens
+  response:
+    status: 200
+    json:
+      totalTokens: 1061
+      promptTokensDetails:
+      - modality: TEXT
+        tokenCount: 1061
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 200
+    json:
+      candidates:
+      - content:
+          parts:
+          - text: "{\n  \"acknowledgement\": \"Você usou muito bem a palavra 'ontem'\
+              \ para falar do passado.\",\n  \"corrections\": [\n    {\n      \"original\"\
+              : \"no mercado\",\n      \"suggestion\": \"ao mercado\",\n      \"explanation\"\
+              : \"En português, usamos 'ir ao mercado'.\",\n      \"category\": \"\
+              preposicao\"\n    },\n    {\n      \"original\": \"el leite\",\n   \
+              \   \"suggestion\": \"o leite\",\n      \"explanation\": \"Em português,\
+              \ dizemos 'o leite'.\",\n      \"category\": \"artigo\"\n    }\n  ],\n\
+              \  \"explanation_language\": \"es\",\n  \"used_fallback_language\":\
+              \ false,\n  \"next_step\": \"Tente falar a frase completa com 'ao mercado'\
+              \ e 'o leite'.\",\n  \"extra_error_categories\": [\n    \"ortografia\"\
+              ,\n    \"vocabulario\"\n  ]\n}"
+          role: model
+        finishReason: STOP
+        index: 0
+      usageMetadata:
+        promptTokenCount: 1061
+        candidatesTokenCount: 206
+        totalTokenCount: 1267
+        promptTokensDetails:
+        - modality: TEXT
+          tokenCount: 1061
+        serviceTier: standard
+      modelVersion: gemini-3.5-flash-lite

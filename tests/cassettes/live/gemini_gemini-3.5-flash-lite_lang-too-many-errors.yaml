@@ -1,0 +1,46 @@
+meta:
+  synthetic: false
+  case: lang-too-many-errors
+interactions:
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:countTokens
+  response:
+    status: 200
+    json:
+      totalTokens: 1061
+      promptTokensDetails:
+      - modality: TEXT
+        tokenCount: 1061
+- request:
+    method: POST
+    path: /v1beta/models/gemini-3.5-flash-lite:generateContent
+  response:
+    status: 200
+    json:
+      candidates:
+      - content:
+          parts:
+          - text: "{\n  \"acknowledgement\": \"Você conseguiu contar sobre seus filhos\
+              \ e a escola, isso é muito legal!\",\n  \"corrections\": [\n    {\n\
+              \      \"original\": \"Yo tenho\",\n      \"suggestion\": \"Eu tenho\"\
+              ,\n      \"explanation\": \"Em português usamos 'Eu' em vez de 'Yo'.\"\
+              ,\n      \"category\": \"vocabulario\"\n    },\n    {\n      \"original\"\
+              : \"estudan\",\n      \"suggestion\": \"estudam\",\n      \"explanation\"\
+              : \"Em português escrevemos com 'm' no final.\",\n      \"category\"\
+              : \"ortografia\"\n    }\n  ],\n  \"explanation_language\": \"es\",\n\
+              \  \"used_fallback_language\": false,\n  \"next_step\": \"Que tal repetir\
+              \ a frase corrigida em voz alta?\",\n  \"extra_error_categories\": [\n\
+              \    \"ortografia\",\n    \"preposicao\"\n  ]\n}"
+          role: model
+        finishReason: STOP
+        index: 0
+      usageMetadata:
+        promptTokenCount: 1061
+        candidatesTokenCount: 205
+        totalTokenCount: 1266
+        promptTokensDetails:
+        - modality: TEXT
+          tokenCount: 1061
+        serviceTier: standard
+      modelVersion: gemini-3.5-flash-lite

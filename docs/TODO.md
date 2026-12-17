@@ -12,15 +12,18 @@
 - [ ] Rodar de novo com o `qwen3:4b` depois das correções para medir quantas respostas passam agora.
 - [x] Gemini (ADR-0006) aprovado em 2026-12-16.
 - [x] Gemini no plano gratuito, por enquanto só para teste (ADR-0007, 2026-12-17).
-- [ ] Gemini: criar a chave (plano gratuito), definir `GEMINI_API_KEY` no `.env` e rodar
-  `eval_language_live.py --provider gemini --record` (custo US$ 0, casos sintéticos).
+- [x] Gemini ao vivo (2026-12-17): 8/10 aprovados na revisão humana, 2 barrados pela verificação
+  de língua (ver `docs/PROGRESS.md`).
+- [ ] Reforçar no prompt de correção que a explicação inteira vai na língua materna (as 2 falhas
+  do Gemini) e repetir a avaliação.
 - [ ] Buscar financiamento (ONGs, empresas, universidades) para escalar e passar a um plano pago que
   não use os textos para treino. Rever o ADR-0007 quando houver apoio ou antes de usuárias reais.
 - [ ] Antes de usuárias reais: aviso de privacidade e consentimento mencionando o Gemini gratuito
   (se ele continuar na cadeia).
 - [ ] Decidir o papel do Ollama neste computador: (a) último recurso com revisão humana de toda
   resposta (recomendado) ou (b) fora da cadeia.
-- [ ] Confirmar ao vivo no Gemini: `responseJsonSchema` com `$defs`/`$ref`, `thinkingLevel` no flash-lite.
+- [x] Confirmado ao vivo no Gemini: `responseJsonSchema` com `$defs`/`$ref` e `thinkingLevel` no
+  flash-lite funcionam (10/10 respostas em JSON válido).
 
 ## Fase 1: execução real adiada (fase aprovada sem ela em 2026-12-16)
 - [ ] `uv run python scripts/eval_language_live.py --provider anthropic --record` (custo máximo ≈ US$ 0,02).

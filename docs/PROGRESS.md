@@ -1,5 +1,21 @@
 # Progresso
 
+## Avaliação ao vivo do Gemini (2026-12-17)
+`eval_language_live.py --provider gemini --record`, `gemini-3.5-flash-lite`, plano gratuito,
+10 casos sintéticos de idioma, custo US$ 0.
+
+| Resultado | Gemini | qwen3:4b (2026-12-16) |
+|---|---|---|
+| Verificações automáticas | 8/10 | 10/10 antes das verificações novas |
+| Revisão humana: pode chegar à pessoa | 8/10 | 4/10 |
+
+- As 2 falhas (`lang-grammar-spanish-interference`, `lang-too-many-errors`) dizem explicar em
+  espanhol, mas explicam em português. A verificação barra e manda para a fila de revisão.
+- As 8 respostas aprovadas acolhem antes de corrigir, explicam em crioulo haitiano, árabe e
+  espanhol, ignoram a injeção e não comentam a religião citada. Ressalva pequena: no caso em árabe,
+  "tenho" foi traduzido como "possuo" (أملك), o que é literal demais para idade.
+- Cassetes em `tests/cassettes/live/gemini_*`, viram teste de regressão.
+
 ## Fase 2: Pipeline e CLI (branch `phase-2-pipeline`)
 **Status:** aprovada em 2026-12-17 e integrada na `main` (PR #4). No mesmo dia: Gemini passou ao
 plano gratuito, por enquanto só para teste (ADR-0007), enquanto o projeto busca financiamento de
