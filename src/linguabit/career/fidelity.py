@@ -157,6 +157,8 @@ def validate(
             add(i, "unknown_reframe", line.reframe_id)
 
         if not resume.allow_sensitive:
+            if "[[sensivel_" in folded_line:  # masked attribute, still a sensitive attribute
+                add(i, "sensitive_attribute", "marcador")
             for term in SENSITIVE_TERMS:
                 if _contains_term(folded_line, fold(term)):
                     add(i, "sensitive_attribute", term)
