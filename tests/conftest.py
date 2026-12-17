@@ -9,6 +9,7 @@ from typing import Any
 
 import anthropic
 import httpx2
+import pytest
 import yaml
 
 from linguabit.llm.anthropic_client import AnthropicClient
@@ -69,3 +70,11 @@ def ollama_from(cassette: Cassette) -> OllamaClient:
         base_url="http://ollama.test", transport=httpx2.MockTransport(cassette.handler)
     )
     return OllamaClient(http=http)
+
+
+@pytest.fixture
+def h(tmp_path: Path) -> Any:
+    """Bot harness (tests/bot/bot_harness.py), imported lazily: only tests/bot is on the path."""
+    from bot_harness import make_harness
+
+    return make_harness(tmp_path)

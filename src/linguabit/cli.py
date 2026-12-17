@@ -1,4 +1,4 @@
-"""Command line (spec 1.5): ``linguabit chat`` and ``linguabit cv``.
+"""Command line (spec 1.5): ``linguabit chat``, ``cv``, ``bot`` and ``admin invite|costs``.
 
 Every LLM call shows its cost estimate first (R7). Failures are never silent: the person sees the
 inclusive-language message and the case goes to the review queue.
@@ -22,6 +22,11 @@ from linguabit.agents.language import (
     exercises,
     welcome,
 )
+from linguabit.bot.app import Bot
+from linguabit.bot.audio import FasterWhisperTranscriber
+from linguabit.bot.polling import run_polling
+from linguabit.bot.store import CostLedger, DataLayout, InviteStore, MemberStore, sweep_audio
+from linguabit.bot.telegram_api import TelegramAPI
 from linguabit.career.catalog import ReframeCatalog
 from linguabit.career.document import write_docx, write_txt
 from linguabit.career.interview import run_interview
@@ -171,6 +176,78 @@ def cv(args: argparse.Namespace, llm: ResilientLLM, ask: Ask, tell: Tell) -> int
     return 0
 
 
+# --- bot and admin -------------------------------------------------------------------------
+def data_layout(env: Mapping[str, str]) -> DataLayout:
+    return DataLayout(Path(env.get("LINGUABIT_DATA_DIR") or "data"))
+
+
+def pseudonym_key(env: Mapping[str, str], tell: Tell) -> bytes | None:
+    key = env.get("LINGUABIT_PSEUDONYM_KEY", "").encode("utf-8")
+    if len(key) < 16:
+        tell(
+            "Defina LINGUABIT_PSEUDONYM_KEY no .env (pelo menos 16 caracteres aleatórios). "
+            'Para gerar uma: uv run python -c "import secrets; print(secrets.token_hex(32))"'
+        )
+        return None
+    return key
+
+
+def admin(args: argparse.Namespace, env: Mapping[str, str], tell: Tell) -> int:
+    layout = data_layout(env)
+    if args.action == "invite":
+        code = InviteStore(layout).create()
+        tell(f"Convite: {code}")
+        tell("Mande este código à pessoa por um canal seu (o sistema não envia nada, R3).")
+        tell(f"Ela abre o bot no Telegram e escreve:  /start {code}")
+        tell("Vale por 7 dias e só uma vez. Nada liga o convite à pessoa depois de usado.")
+        return 0
+    ledger = CostLedger(layout, printer=tell)
+    s = ledger.summary(days=args.days)
+    tell(f"Últimos {s['days']} dias: {s['calls']} chamadas, {s['people']} pessoas.")
+    tell(f"Custo máximo estimado: US$ {s['usd_max']:.4f}")
+    for provider, usd in sorted(s["by_provider"].items()):
+        tell(f"  {provider}: US$ {usd:.4f}")
+    tell(f"Pessoas na lista de acesso: {len(MemberStore(layout))}")
+    tell(f"Convites ainda válidos: {InviteStore(layout).pending()}")
+    return 0
+
+
+def run_bot(env: Mapping[str, str], tell: Tell, llm: ResilientLLM | None = None) -> int:
+    token = env.get("TELEGRAM_BOT_TOKEN", "")
+    key = pseudonym_key(env, tell)
+    if not token:
+        tell("Defina TELEGRAM_BOT_TOKEN no .env (use um bot de testes, D11).")
+        return 2
+    if key is None:
+        return 2
+    layout = data_layout(env)
+    ledger = CostLedger(layout, printer=tell)
+    if llm is None:
+        chain = build_llm(LLMConfig.from_env(env), ledger, FileReviewQueue(layout.review_queue))
+        for warning in chain.warnings:
+            tell(f"Aviso: {warning}")
+        llm = chain.llm
+    removed = sweep_audio(layout) + ledger.prune()
+    if removed:
+        tell(f"Limpeza de retenção: {removed} itens antigos apagados.")
+    api = TelegramAPI(token)
+    bot = Bot(
+        layout=layout,
+        llm=llm,
+        pseudonym_key=key,
+        send=api.send_message,
+        download=api.download,
+        transcriber=FasterWhisperTranscriber(model_size=env.get("WHISPER_MODEL") or "small"),
+        ledger=ledger,
+    )
+    tell("LinguaBit no Telegram: ligado. Ctrl+C para desligar.")
+    try:
+        run_polling(api, bot, layout, log=tell)
+    except KeyboardInterrupt:
+        tell("Desligado.")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="linguabit", description="LinguaBit: idioma e carreira")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -183,6 +260,12 @@ def build_parser() -> argparse.ArgumentParser:
     p_cv.add_argument("--job", help="arquivo de texto com a vaga")
     p_cv.add_argument("--lang", choices=("pt", "en"), default="pt")
     p_cv.add_argument("--out", default=str(Path("data") / "out"))
+    sub.add_parser("bot", help="ligar o bot do Telegram (long polling)")
+    p_admin = sub.add_parser("admin", help="convites e custos")
+    admin_sub = p_admin.add_subparsers(dest="action", required=True)
+    admin_sub.add_parser("invite", help="criar um convite de uso único")
+    p_costs = admin_sub.add_parser("costs", help="custos estimados")
+    p_costs.add_argument("--days", type=int, default=30)
     return parser
 
 
@@ -193,7 +276,12 @@ def main(
     tell: Tell = print,
 ) -> int:
     args = build_parser().parse_args(argv)
-    llm = llm or default_llm(load_env(Path(".env")), tell)
+    env = load_env(Path(".env"))
+    if args.command == "admin":
+        return admin(args, env, tell)
+    if args.command == "bot":
+        return run_bot(env, tell, llm)
+    llm = llm or default_llm(env, tell)
     if args.command == "chat":
         return chat(llm, args.lang, ask, tell)
     return cv(args, llm, ask, tell)
