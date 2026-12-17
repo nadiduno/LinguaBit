@@ -20,10 +20,16 @@ from linguabit.llm.types import (
 class AnthropicClient:
     name = "anthropic"
 
-    def __init__(self, sdk: anthropic.Anthropic | None = None, default_model: str = HAIKU) -> None:
+    def __init__(
+        self,
+        sdk: anthropic.Anthropic | None = None,
+        default_model: str = HAIKU,
+        api_key: str | None = None,
+    ) -> None:
         # max_retries=0: the provider-neutral failure policy (ResilientLLM) owns retries,
-        # so attempts are not multiplied by the SDK's own retries.
-        self._sdk = sdk or anthropic.Anthropic(max_retries=0)
+        # so attempts are not multiplied by the SDK's own retries. api_key comes from .env
+        # (load_env does not touch os.environ); None lets the SDK read ANTHROPIC_API_KEY itself.
+        self._sdk = sdk or anthropic.Anthropic(api_key=api_key, max_retries=0)
         self.default_model = default_model
 
     @staticmethod

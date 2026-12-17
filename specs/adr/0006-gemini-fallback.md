@@ -25,6 +25,11 @@ Termos do Gemini API consultados em 2026-12-16:
   no cabeçalho `x-goog-api-key`, nunca na URL (a URL aparece em logs).
 - Ordem com `LLM_PROVIDER=auto`: Haiku → Sonnet → **Ollama → Gemini** → fila de revisão.
   Com `LLM_PROVIDER=ollama`: Ollama → Gemini → fila de revisão.
+- Adendo 2026-12-17 (teste com o bot real): `LLM_PROVIDER=gemini` usa só o Gemini, sem Anthropic e
+  sem Ollama. Motivo: sem crédito na Anthropic e com o Ollama só no CPU (qwen3:8b estourou 300 s por
+  tentativa, cerca de 15 min por mensagem). Com `auto` e `ANTHROPIC_API_KEY` vazia, a cadeia começa
+  pelo Ollama. `gemini-3.5-flash` levou 64 s para uma resposta curta no plano gratuito; o padrão
+  continua `gemini-3.5-flash-lite` (2 s).
 - **Só o plano pago.** O Gemini fica desligado até `GEMINI_PAID_TIER=true`, definido por quem administra
   depois de ativar o faturamento. Com chave mas sem essa confirmação, o sistema avisa e não usa o Gemini.
 - Passa pelos mesmos controles dos outros provedores: estimativa de custo antes de cada chamada (R7),

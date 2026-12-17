@@ -1,5 +1,16 @@
 # Progresso
 
+## Teste com o bot real do Telegram (2026-12-17, branch `fix-bot-gemini-provider`)
+- Cadastro por convite, idade, consentimento e língua materna funcionaram; o áudio foi transcrito.
+- Falha 1: com `auto` e `ANTHROPIC_API_KEY` vazia, `count_tokens` lançava `TypeError` e nenhuma
+  mensagem era respondida. Agora `auto` sem chave começa pelo Ollama, e a chave do `.env` chega ao SDK.
+- Falha 2: Ollama só no CPU estourava 300 s × 3 tentativas. Nova opção `LLM_PROVIDER=gemini`
+  (só Gemini, adendo no ADR-0006).
+- Falha 3: o Gemini flash-lite misturava espanhol e português na explicação. Prompt de correção com
+  exemplos de frase inteira por língua (5/5 em espanhol na sonda) e checagem de idioma que ignora
+  trechos citados.
+- Evidência: `uv run python scripts/verify.py` → `verify: GREEN`.
+
 ## Fase 5: demonstração na Vercel (branch `phase-5-vercel`, ADR-0008)
 **Status:** aprovada em 2026-12-17 ("aprovar fase 5"), PR #9. O deploy na Vercel e a
 conferência na URL publicada ainda não foram feitos e continuam pendentes em `docs/TODO.md`; a

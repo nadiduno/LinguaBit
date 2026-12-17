@@ -72,3 +72,46 @@ def test_ollama_primary_falls_back_to_gemini() -> None:
     }
     providers, _ = build(env)
     assert providers == ["ollama", "gemini"]
+
+
+def test_auto_without_anthropic_key_starts_at_ollama() -> None:
+    from linguabit.llm.factory import NO_ANTHROPIC_KEY_WARNING
+
+    env = {"LLM_PROVIDER": "auto", "GEMINI_API_KEY": "x"}  # pragma: allowlist secret
+    chain = build_llm(
+        LLMConfig.from_env(env),
+        RecordingNotifier(),
+        MemoryReviewQueue(),
+        ollama_client=Stub("ollama"),
+        gemini_client=Stub("gemini"),
+    )
+    assert chain.providers == ["ollama", "gemini"]
+    assert NO_ANTHROPIC_KEY_WARNING in chain.warnings
+
+
+def test_anthropic_key_from_env_reaches_the_sdk() -> None:
+    env = {"ANTHROPIC_API_KEY": "sk-test"}  # pragma: allowlist secret
+    chain = build_llm(
+        LLMConfig.from_env(env),
+        RecordingNotifier(),
+        MemoryReviewQueue(),
+        ollama_client=Stub("ollama"),
+    )
+    assert chain.providers == ["anthropic", "ollama"]
+    assert chain.llm.primary._sdk.api_key == "sk-test"  # type: ignore[attr-defined]  # pragma: allowlist secret
+
+
+def test_gemini_provider_uses_only_gemini() -> None:
+    env = {"LLM_PROVIDER": "gemini", "GEMINI_API_KEY": "x"}  # pragma: allowlist secret
+    providers, warnings = build(env)
+    assert providers == ["gemini"]
+    assert warnings == [GEMINI_FREE_WARNING]
+
+
+def test_gemini_provider_without_key_is_a_config_error() -> None:
+    import pytest
+
+    from linguabit.llm.factory import ConfigError
+
+    with pytest.raises(ConfigError):
+        build({"LLM_PROVIDER": "gemini"})

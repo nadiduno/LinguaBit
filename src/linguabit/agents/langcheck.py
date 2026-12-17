@@ -35,6 +35,17 @@ _MARKERS: dict[str, frozenset[str]] = {
 # Markers shared between languages count for neither.
 _SHARED = {w for a in _MARKERS for b in _MARKERS if a < b for w in _MARKERS[a] & _MARKERS[b]}
 _ARABIC = re.compile(r"[؀-ۿ]")
+# Quoted spans cite the studied language ('ao' en vez de 'no'); apostrophes inside words
+# (l'école) are not quotes, hence the word-boundary lookarounds.
+_QUOTED = re.compile(
+    '"[^"\\n]*"|\u201c[^\u201d\\n]*\u201d|\u2018[^\u2019\\n]*\u2019|\u00ab[^\u00bb\\n]*\u00bb'
+    r"|(?<!\w)'[^'\n]*'(?!\w)"
+)
+
+
+def strip_quoted(text: str) -> str:
+    """Drop quoted citations so they do not count as the explanation's language."""
+    return _QUOTED.sub(" ", text)
 
 
 def guess_language(text: str) -> str | None:

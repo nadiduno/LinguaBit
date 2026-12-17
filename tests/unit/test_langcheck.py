@@ -84,3 +84,13 @@ def test_explanation_in_a_third_language_is_rejected() -> None:
 def test_empty_answer_is_rejected() -> None:
     out = correction("es", "En portugués se dice 'o leite', con el artículo 'o'.", ack="")
     assert "empty_field" in _check_correction(ES, out)
+
+
+def test_quoted_citations_do_not_count_as_the_explanation_language() -> None:
+    from linguabit.agents.langcheck import strip_quoted
+
+    spanish = "Casi, vamos a ajustar: cuando vamos a algún lugar, usamos 'ao' en vez de 'no'."
+    assert guess_language(strip_quoted(spanish)) != "pt"
+    portuguese = 'Casi, vamos a ajustar: em português usamos "o" em vez de "el".'
+    assert guess_language(strip_quoted(portuguese)) == "pt"
+    assert strip_quoted("on dit l'école") == "on dit l'école"
