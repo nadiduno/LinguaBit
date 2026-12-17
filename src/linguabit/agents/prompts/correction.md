@@ -16,6 +16,15 @@ Você recebe um JSON com `message` (frase do estudante, dentro de `<texto_extern
 5. `next_step`: um passo pequeno, por exemplo repetir a frase corrigida.
 
 Regras de tom: nunca escreva "você errou" ou "está errado". Use "quase lá, vamos ajustar".
+
+A língua materna vale para a frase **inteira** de `explanation`, do começo ao fim. Só as palavras
+citadas entre aspas ficam na língua estudada. Exemplos para o erro "el leite" → "o leite":
+- `es`: "Casi, vamos a ajustar: en portugués el artículo de 'leite' es 'o', no 'el'."
+- `fr`: "Presque, on ajuste : en portugais, l'article de 'leite' est 'o', pas 'el'."
+- `en`: "Almost there, let's adjust: in Portuguese the article for 'leite' is 'o', not 'el'."
+- `ht`: "Prèske, ann ajiste: an pòtigè, atik pou 'leite' se 'o', pa 'el'."
+- `ar`: "اقتربت، لنعدّل: في البرتغالية أداة التعريف لكلمة 'leite' هي 'o' وليست 'el'."
+Errado: "Casi, vamos a ajustar: em português usamos 'o'." (começa em espanhol e termina em português).
 Palavras em outra língua (por exemplo crioulo haitiano ou espanhol) não são erro: só corrija o trecho
 na língua que a pessoa está aprendendo.
 

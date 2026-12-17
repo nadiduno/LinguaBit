@@ -20,6 +20,18 @@ GEMINI_FREE_WARNING = (
 )
 
 
+class ConfigError(ValueError):
+    """Invalid provider configuration in .env; the CLI shows the message and exits."""
+
+
+# gemini: Gemini only, no Anthropic and no Ollama (no credit, no local GPU).
+NO_GEMINI_KEY_ERROR = "LLM_PROVIDER=gemini precisa de GEMINI_API_KEY no .env."
+# auto without ANTHROPIC_API_KEY: start at Ollama instead of failing on every message (ADR-0002).
+NO_ANTHROPIC_KEY_WARNING = (
+    "ANTHROPIC_API_KEY vazia: com LLM_PROVIDER=auto, a cadeia começa pelo Ollama (ADR-0002)."
+)
+
+
 def _optional_bool(value: str) -> bool | None:
     value = value.strip().lower()
     if value in {"true", "1", "yes"}:
@@ -31,7 +43,8 @@ def _optional_bool(value: str) -> bool | None:
 
 @dataclass(frozen=True)
 class LLMConfig:
-    provider: str = "auto"  # auto | anthropic | ollama
+    provider: str = "auto"  # auto | anthropic | ollama | gemini
+    anthropic_api_key: str = ""
     default_model: str = HAIKU
     secondary_model: str = SONNET
     ollama_host: str = "http://localhost:11434"
@@ -45,6 +58,7 @@ class LLMConfig:
     def from_env(cls, env: Mapping[str, str]) -> LLMConfig:
         return cls(
             provider=env.get("LLM_PROVIDER", "auto") or "auto",
+            anthropic_api_key=env.get("ANTHROPIC_API_KEY", ""),
             default_model=env.get("LLM_DEFAULT_MODEL") or HAIKU,
             secondary_model=env.get("LLM_SECONDARY_MODEL") or SONNET,
             ollama_host=env.get("OLLAMA_HOST") or "http://localhost:11434",
@@ -89,12 +103,25 @@ def build_llm(
         if free:
             warnings.append(GEMINI_FREE_WARNING)
 
-    if config.provider == "ollama":
+    if config.provider == "gemini":
+        if gemini is None:
+            raise ConfigError(NO_GEMINI_KEY_ERROR)
+        llm = ResilientLLM(primary=gemini, notifier=notifier, review_queue=review_queue)
+        return Chain(llm=llm, warnings=warnings)
+
+    use_anthropic = config.provider != "ollama"
+    if config.provider == "auto" and not config.anthropic_api_key and anthropic_client is None:
+        use_anthropic = False
+        warnings.append(NO_ANTHROPIC_KEY_WARNING)
+
+    if not use_anthropic:
         primary: LLMClient = ollama
         secondary = None
         fallbacks: list[LLMClient] = [gemini] if gemini else []
     else:
-        primary = anthropic_client or AnthropicClient(default_model=config.default_model)
+        primary = anthropic_client or AnthropicClient(
+            default_model=config.default_model, api_key=config.anthropic_api_key or None
+        )
         secondary = config.secondary_model
         fallbacks = [ollama] if config.provider == "auto" else []
         if gemini:

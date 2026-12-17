@@ -7,7 +7,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from linguabit.agents.base import AgentContext, AgentSpec, run_agent
-from linguabit.agents.langcheck import guess_language
+from linguabit.agents.langcheck import guess_language, strip_quoted
 from linguabit.pedagogy.error_log import ErrorLog
 
 LanguageCode = Literal["pt", "es", "ar", "ht", "fr", "en"]
@@ -93,7 +93,7 @@ def _check_correction(payload: CorrectionInput, output: CorrectionOutput) -> lis
     if declared == "pt" and native != "pt" and not output.used_fallback_language:
         issues.append("fallback_not_flagged")
     explanations = " ".join(c.explanation for c in output.corrections)
-    actual = guess_language(explanations)
+    actual = guess_language(strip_quoted(explanations))
     if actual is not None and actual != declared:
         issues.append("explanation_language_mismatch")
     return issues

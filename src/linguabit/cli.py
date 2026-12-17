@@ -31,7 +31,7 @@ from linguabit.career.catalog import ReframeCatalog
 from linguabit.career.document import write_docx, write_txt
 from linguabit.career.interview import run_interview
 from linguabit.career.pipeline import CvResult, CvSource, run_cv_pipeline, source_from_file
-from linguabit.llm.factory import LLMConfig, build_llm
+from linguabit.llm.factory import ConfigError, LLMConfig, build_llm
 from linguabit.llm.resilient import FileReviewQueue, PrintNotifier, ResilientLLM
 from linguabit.pedagogy.error_log import ErrorLog
 from linguabit.router import route
@@ -304,6 +304,16 @@ def main(
 ) -> int:
     args = build_parser().parse_args(argv)
     env = load_env(Path(".env"))
+    try:
+        return _dispatch(args, env, llm, ask, tell)
+    except ConfigError as exc:  # invalid provider configuration (e.g. missing key)
+        tell(str(exc))
+        return 2
+
+
+def _dispatch(
+    args: argparse.Namespace, env: Mapping[str, str], llm: ResilientLLM | None, ask: Ask, tell: Tell
+) -> int:
     if args.command == "admin":
         return admin(args, env, tell)
     if args.command == "bot":
