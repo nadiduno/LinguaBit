@@ -15,6 +15,8 @@ Complementa o ADR-0003. Regras R3, R4, R5 e R6 do `AGENTS.md`.
 | Log de eventos | Derivado | Operação | `data/logs/bot.jsonl` (só metadados) | Até exclusão da pessoa | Não |
 | Currículo e relato | Pessoa | Currículo | `data/` | Até exclusão | Sim, após scrub |
 | Mapa PII | Local | Restaurar dados no currículo final | `data/` (separado) | Até exclusão | **Nunca** |
+| Currículo na web (local e demonstração) | Pessoa / caso sintético | Currículo | **Não é guardado no servidor** (Fases 4 e 5): resultado assinado (HMAC) só na página; arquivo enviado só em pasta temporária durante a extração | Até apagar ou fechar a página; assinatura vale 2 h | Sim, após scrub |
+| Demonstração na Vercel | Casos sintéticos do golden set | Demonstração (ADR-0008) | Nada guardado; log só com tarefa, motivo e estimativa de custo | — | Só Gemini gratuito, texto sintético |
 | Erros recorrentes | Derivado | Apoio pedagógico | `data/` | Como mensagens | Agregado, sem PII |
 | Custos por pessoa | Derivado | Gestão de custo (R7) | `data/` | 12 meses | Não |
 

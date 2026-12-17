@@ -38,8 +38,9 @@ O limite de 4,5 MB deixa de importar.
   e gera o DOCX ou o TXT. Um resultado alterado no navegador é recusado: só linhas aprovadas pelo
   validador de fidelidade entram no arquivo (R2).
 - "Apagar meus dados" limpa o estado do navegador. Não há nada a apagar no servidor.
-- A fila de revisão em arquivo não existe na Vercel: na demonstração, a página de revisão mostra só
-  o que veio no próprio resultado.
+- A fila de revisão em arquivo não existe na Vercel: na demonstração, a página da fila some e o
+  aviso de revisão aparece no próprio resultado. Os itens da fila vão para o log, só com tarefa e
+  motivo.
 
 **Provedor e custo (R7).** Só o Gemini no plano gratuito (custo US$ 0). Nenhuma chave da Anthropic
 na Vercel. A cota gratuita do Gemini é o teto. O acesso pede um código de demonstração (variável

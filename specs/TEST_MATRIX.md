@@ -30,3 +30,4 @@ Nenhum teste chama a API real: unitários usam mocks; contrato e golden set usam
 | CLI de administração | E2E | `admin invite`, `admin costs`, `bot` sem token ou chave | D9, R7 | 3 | `tests/e2e/test_admin_cli.py` |
 | Bot real | Manual (gate) | Feito pela pessoa responsável com token de teste | — | 3 | `docs/PROGRESS.md` (roteiro) |
 | Web | Playwright + axe | 0 violações; teclado, leitor de tela, zoom 200% | R1 | 4 | `web/tests/` |
+| Web demo | pytest + Playwright | só casos sintéticos; código de acesso; resultado assinado recusa edição; limite diário | R2, R4, R7 | 5 | `tests/web/test_demo.py`, `web/tests/demo.spec.ts` |

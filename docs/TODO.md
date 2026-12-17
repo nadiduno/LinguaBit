@@ -70,9 +70,14 @@
 - [x] ADR-0008 aceito (2026-12-17).
 - [ ] Conferir nos termos da Vercel se o plano Hobby permite o uso do projeto (pessoal ou não
   comercial) e se a região São Paulo (`gru1`) pode ser escolhida no Hobby.
-- [ ] Passar o projeto para Python 3.12 (a Vercel não aceita 3.11).
-- [ ] Servidor sem estado com resultado assinado; modo demonstração só com casos sintéticos.
-- [ ] Código de acesso, hosts configuráveis, configuração da Vercel, E2E contra a URL publicada.
+- [x] Python 3.12 (2026-12-17).
+- [x] Servidor sem estado com resultado assinado; modo demonstração só com casos sintéticos.
+- [x] Código de acesso, hosts configuráveis, limite diário, `vercel.json`.
+- [ ] Importar o repositório na Vercel e definir as variáveis de ambiente (roteiro no README).
+- [ ] Rodar o fluxo na URL publicada e conferir que a interface carrega (pacote da função) e que
+  nenhum texto aparece nos logs da Vercel.
+- [ ] O limite diário é por instância da função: com várias instâncias, o total pode passar dele.
+  A cota do Gemini gratuito continua sendo o teto real.
 
 ## Depois
 - [ ] Rever o ADR-0003 (hospedagem) antes de abrir para mais pessoas.

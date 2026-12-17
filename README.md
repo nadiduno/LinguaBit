@@ -133,6 +133,7 @@ viés).
 | [0005](specs/adr/0005-divergences.md) | Divergências exigem ADR e pergunta |
 | [0006](specs/adr/0006-gemini-fallback.md) | Gemini como último recurso, depois do Ollama |
 | [0007](specs/adr/0007-gemini-free-tier.md) | Gemini no plano gratuito: sem custo, recebe só texto sem dados pessoais e o risco fica documentado |
+| [0008](specs/adr/0008-vercel-demo.md) | Demonstração na Vercel só com dados sintéticos, servidor sem estado; bot continua local |
 
 ## Segurança e privacidade
 O projeto segue nove regras invioláveis ([AGENTS.md](AGENTS.md)). As mais importantes viram código e
@@ -229,10 +230,24 @@ uv run linguabit web               # abra http://127.0.0.1:8765 ; Ctrl+C desliga
 
 A página mostra o custo estimado antes de chamar o modelo. Depois mostra cada linha do currículo
 como Antes → Depois → Evidência → Tipo; você decide quais linhas ficam e baixa o DOCX ou o TXT só com
-elas. O currículo fica só na memória (some em 2 horas ou em "Apagar meus dados") e nada dele é
-gravado em disco. Use `--port` para outra porta.
+elas. O servidor não guarda nada: o resultado fica só na página, assinado, e some em "Apagar meus
+dados" ou ao fechar. Use `--port` para outra porta.
 
-Testes da web no navegador (Playwright + axe, WCAG 2.2 AA):
+Demonstração pública na Vercel ([ADR-0008](specs/adr/0008-vercel-demo.md)): só histórias
+fictícias do golden set, sem campo de texto livre nem envio de arquivo, com código de acesso e só o
+Gemini gratuito. Para publicar:
+
+1. Na Vercel, importe o repositório (a configuração está em `vercel.json`; a entrada é `src/app.py`).
+2. Em *Settings → Environment Variables*, defina:
+   - `GEMINI_API_KEY`;
+   - `LINGUABIT_DEMO_CODE`: o código que você passa às pessoas (8 caracteres ou mais);
+   - `LINGUABIT_SIGNING_KEY`: 32 caracteres aleatórios ou mais. Para gerar:
+     `uv run python -c "import secrets; print(secrets.token_hex(32))"`;
+   - `LINGUABIT_ALLOWED_HOSTS`: o domínio da demonstração, por exemplo `linguabit.vercel.app`;
+   - `LINGUABIT_DEMO_DAILY_LIMIT` (opcional, padrão 30 currículos por dia).
+3. Sem uma dessas variáveis, a demonstração não liga, de propósito.
+
+Testes da web no navegador (Playwright + axe, WCAG 2.2 AA), local e demonstração:
 
 ```powershell
 cd web
@@ -268,6 +283,7 @@ LinguaBit/
 | 2 · Pipeline e CLI | Roteador, pipeline de currículo, Entrevista Guiada, DOCX/TXT, CLI, teste de viés | ✅ Aprovada |
 | 3 · Telegram | Bot com whitelist, áudio transcrito localmente, exclusão total de dados | ✅ Aprovada (falta o teste com bot real) |
 | 4 · Web local | FastAPI + React, diff com evidência, acessibilidade WCAG 2.2 AA | ✅ Aprovada (falta o checklist manual de acessibilidade) |
+| 5 · Demonstração na Vercel | Só histórias fictícias, servidor sem estado, código de acesso, Gemini gratuito | ⏳ |
 
 ## Observações: sustentabilidade e dados
 O LinguaBit está em **fase de testes**. Por enquanto, o Gemini no plano gratuito é usado só para
