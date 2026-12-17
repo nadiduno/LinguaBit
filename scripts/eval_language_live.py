@@ -6,7 +6,7 @@ Optionally records the HTTP exchanges as cassettes in tests/cassettes/live/.
 Usage:
   uv run python scripts/eval_language_live.py --provider anthropic [--record] [--yes]
   uv run python scripts/eval_language_live.py --provider ollama
-  uv run python scripts/eval_language_live.py --provider gemini   (GEMINI_PAID_TIER=true)
+  uv run python scripts/eval_language_live.py --provider gemini   (GEMINI_API_KEY; free tier)
 """
 
 from __future__ import annotations
@@ -41,6 +41,7 @@ from linguabit.agents.language import (  # noqa: E402
 from linguabit.data_files import GoldenCase, load_golden_cases  # noqa: E402
 from linguabit.llm.anthropic_client import AnthropicClient  # noqa: E402
 from linguabit.llm.client import LLMClient  # noqa: E402
+from linguabit.llm.factory import GEMINI_FREE_WARNING  # noqa: E402
 from linguabit.llm.gemini_client import GEMINI_BASE_URL, GeminiClient  # noqa: E402
 from linguabit.llm.ollama_client import DEFAULT_OLLAMA_MODEL, OllamaClient  # noqa: E402
 from linguabit.llm.resilient import MemoryReviewQueue, PrintNotifier, ResilientLLM  # noqa: E402
@@ -125,13 +126,13 @@ def main() -> int:
         )
         client = AnthropicClient(sdk=sdk)
     elif args.provider == "gemini":
-        # Paid tier only (ADR-0006): the free tier lets Google train on and read the text.
-        if os.environ.get("GEMINI_PAID_TIER", "").lower() != "true":
-            print("Defina GEMINI_PAID_TIER=true (plano pago) antes de usar o Gemini (ADR-0006).")
-            return 1
+        free = os.environ.get("GEMINI_TIER", "free").strip().lower() != "paid"
+        if free:
+            print(GEMINI_FREE_WARNING)  # golden cases are synthetic, but say it anyway (ADR-0007)
         client = GeminiClient(
             api_key=os.environ.get("GEMINI_API_KEY", ""),
             http=httpx2.Client(base_url=GEMINI_BASE_URL, transport=recorder, timeout=120.0),
+            free_tier=free,
         )
     else:
         client = OllamaClient(
@@ -151,7 +152,8 @@ def main() -> int:
 
     upper = (
         len(cases) * cost_usd(client.default_model, 1_500, 4_096)
-        if args.provider != "ollama"
+        if args.provider == "anthropic"
+        or (isinstance(client, GeminiClient) and not client.free_tier)
         else 0.0
     )
     print(f"{len(cases)} casos de idioma com {args.provider}/{client.default_model}.")

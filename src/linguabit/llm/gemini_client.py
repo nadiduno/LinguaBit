@@ -1,8 +1,9 @@
-"""Gemini API provider: last fallback, after Ollama (ADR-0006).
+"""Gemini API provider: last fallback, after Ollama (ADR-0006, ADR-0007).
 
-Paid tier only. On the free tier Google uses prompts and responses to improve its products and
-humans may review them, which conflicts with R4; ``build_llm`` refuses to enable this client
-unless the paid tier is confirmed. REST via httpx2 (generateContent / countTokens, v1beta).
+Free tier by default (decision of 2026-12-17, ADR-0007): no cost, but Google may use prompts and
+responses to improve its products and human reviewers may read them. Text reaches this client
+already scrubbed of PII and sensitive attributes; ``build_llm`` warns the admin on every start.
+REST via httpx2 (generateContent / countTokens, v1beta).
 """
 
 from __future__ import annotations
@@ -39,6 +40,7 @@ class GeminiClient:
         http: httpx2.Client | None = None,
         timeout_s: float = 120.0,
         set_thinking_level: bool = True,
+        free_tier: bool = False,
     ) -> None:
         if not api_key:
             raise GeminiConfigError("missing GEMINI_API_KEY")
@@ -46,6 +48,10 @@ class GeminiClient:
         self._headers = {"x-goog-api-key": api_key}
         self.default_model = default_model
         self._set_thinking_level = set_thinking_level
+        self.free_tier = free_tier
+
+    def _cost(self, model: str, input_tokens: int, output_tokens: int) -> float:
+        return 0.0 if self.free_tier else cost_usd(model, input_tokens, output_tokens)
 
     def _body(self, request: LLMRequest) -> dict[str, Any]:
         config: dict[str, Any] = {"maxOutputTokens": request.max_tokens}
@@ -92,7 +98,7 @@ class GeminiClient:
             model=model_id,
             input_tokens=tokens,
             max_output_tokens=request.max_tokens,
-            usd_max=cost_usd(model_id, tokens, request.max_tokens),
+            usd_max=self._cost(model_id, tokens, request.max_tokens),
         )
 
     def complete(self, request: LLMRequest, model: str | None = None) -> LLMResponse:
@@ -121,6 +127,6 @@ class GeminiClient:
             text=text,
             input_tokens=input_tokens,
             output_tokens=output_tokens,
-            usd=cost_usd(model_id, input_tokens, output_tokens),
+            usd=self._cost(model_id, input_tokens, output_tokens),
             stop_reason=finish,
         )
