@@ -33,7 +33,9 @@ LinguaBit vai fazer e o que a pessoa pode fazer.
 | Situação | Mensagem |
 |---|---|
 | LLM indisponível, tentando de novo | Estou demorando um pouquinho para responder. Já estou tentando de novo. |
-| Falha após tentativas | Não consegui responder agora. Guardei sua mensagem e uma pessoa da equipe vai olhar. Você pode tentar de novo mais tarde. |
+| Falha após tentativas | Não consegui responder agora. Avisei a equipe do LinguaBit para olhar o que aconteceu. Você pode tentar de novo daqui a pouco. (O texto da mensagem não é guardado, R4: não prometa que foi.) |
+| Transcrição indisponível | Não consegui ouvir áudios agora. Pode escrever a mensagem? Já avisei a equipe. |
+| Convite inválido ou usado | Não encontrei esse convite. Ele pode já ter sido usado. Peça um novo convite para a pessoa que te apresentou o LinguaBit. |
 | Áudio grande demais | Seu áudio passou de 2 minutos (ou 5 MB). Pode mandar em partes menores? |
 | Formato de áudio não aceito | Não consegui abrir esse áudio. Pode gravar de novo pelo botão de microfone do Telegram? |
 | Áudio com muito ruído | Entendi só uma parte. Você disse: "…"? Se não, pode repetir ou escrever? |

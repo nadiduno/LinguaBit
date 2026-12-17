@@ -142,4 +142,4 @@ def test_chat_routes_frustration_to_welcome_before_correction() -> None:
 def test_chat_failure_is_never_silent() -> None:
     bad = {"correction": {"unexpected": True}}
     _, told, _ = run_cli(["chat"], bad, ["Eu tem trinta anos"])
-    assert "Guardei sua mensagem" in told
+    assert "Avisei a equipe" in told

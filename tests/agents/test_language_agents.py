@@ -98,7 +98,7 @@ def test_invented_placeholder_fails_loudly() -> None:
     ctx = make_ctx(Cassette.load("anthropic_invented_placeholder"))
     with pytest.raises(AgentFailure) as err:
         welcome(WelcomeInput(message="oi", native_language="es"), ctx)
-    assert "Guardei sua mensagem" in err.value.user_message
+    assert "Avisei a equipe" in err.value.user_message
 
 
 def test_tone_violation_is_rejected() -> None:
