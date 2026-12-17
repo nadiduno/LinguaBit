@@ -1,5 +1,41 @@
 # Progresso
 
+## Fase 4: Web local (branch `phase-4-web`)
+**Status:** implementada; falta o checklist manual de acessibilidade (abaixo). Aguardando
+"Aprovar Fase 4".
+
+### Feito
+- `web/api.py` (FastAPI, só 127.0.0.1): estimativa de custo antes de rodar (R7), pipeline de
+  currículo, decisão linha a linha, download DOCX/TXT só com as linhas mantidas, `DELETE` para
+  "Apagar meus dados", fila de revisão só com tarefa e motivo (sem texto da pessoa).
+- Segurança local: `TrustedHostMiddleware` (contra DNS rebinding), cabeçalho `X-LinguaBit: 1`
+  obrigatório em toda requisição que muda estado (CSRF, sem CORS), CSP `default-src 'self'`,
+  `no-store` na API, sem docs/OpenAPI expostos.
+- Dados (R4): arquivo enviado só em pasta temporária durante a extração; resultado só em memória,
+  expira em 2 h (no máximo 20 sessões); nada do currículo vai para o disco.
+- `web/` (React + TypeScript + Vite): Antes → Depois → Evidência → Tipo, linhas bloqueadas com o
+  motivo em linguagem simples, perguntas sobre números e datas ambíguos, scorecard da vaga, página
+  da fila de revisão, link "pular para o conteúdo", foco movido a cada etapa, mobile-first.
+- `pipeline.estimate_cv` e `document.docx_bytes`; CLI `linguabit web [--port 8765]`.
+- `scripts/verify.py`: `tsc` sempre que `web/node_modules` existir; `--e2e` acrescenta build e
+  Playwright + axe.
+
+### Evidência
+`uv run python scripts/verify.py --e2e` → `verify: GREEN` (2026-12-17).
+- pytest: 314 testes (9 novos da API web).
+- Playwright: 10/10 (5 cenários × desktop e celular Pixel 7), com axe (WCAG 2.0/2.1/2.2 A e AA)
+  em cada etapa: 0 violações.
+- Cenários: fluxo completo (custo → resultado → decisão → download), "Apagar meus dados" (diálogo,
+  foco, Esc, dado some), só teclado, reflow sem rolagem horizontal em 320 px (equivale a 400% de
+  zoom), fila de revisão sem texto das pessoas.
+
+### Checklist manual (pendente, precisa de uma pessoa)
+Rodar `cd web ; npm run build` e `uv run linguabit web`, abrir http://127.0.0.1:8765.
+- [ ] Teclado: todo o fluxo sem mouse, foco sempre visível, ordem lógica.
+- [ ] Leitor de tela (NVDA no Windows): rótulos, títulos, avisos de erro e de custo lidos.
+- [ ] Zoom de 200% no navegador: nada cortado nem sobreposto.
+- [ ] Contraste: conferir em modo de alto contraste do Windows.
+
 ## Fase 3: Telegram (branch `phase-3-telegram`)
 **Status:** aprovada em 2026-12-17 ("aprovar fase 3"). O gate manual com bot real ainda não foi
 feito e continua pendente em `docs/TODO.md`; ele precisa acontecer antes de qualquer pessoa real
