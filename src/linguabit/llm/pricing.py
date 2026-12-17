@@ -6,7 +6,8 @@ from dataclasses import dataclass
 
 HAIKU = "claude-haiku-5-5"
 SONNET = "claude-sonnet-5-5"
-# Gemini paid tier, checked 2026-12-16 (ADR-0006). Output includes thinking tokens.
+# Gemini paid-tier price, checked 2026-12-16 (ADR-0006). Output includes thinking tokens.
+# The free tier (default, ADR-0007) costs nothing; GeminiClient reports US$ 0 then.
 GEMINI_FLASH_LITE = "gemini-3.5-flash-lite"
 
 HAIKU_LONG_PROMPT_THRESHOLD = 100_000

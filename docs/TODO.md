@@ -11,9 +11,13 @@
   neste computador.
 - [ ] Rodar de novo com o `qwen3:4b` depois das correções para medir quantas respostas passam agora.
 - [x] Gemini (ADR-0006) aprovado em 2026-12-16.
-- [ ] Gemini: criar a chave num projeto Google Cloud **com faturamento ativo** e definir
-  `GEMINI_API_KEY` e `GEMINI_PAID_TIER=true` no `.env`; depois rodar
-  `eval_language_live.py --provider gemini --record` (cerca de US$ 0,10).
+- [x] Gemini no plano gratuito, por enquanto só para teste (ADR-0007, 2026-12-17).
+- [ ] Gemini: criar a chave (plano gratuito), definir `GEMINI_API_KEY` no `.env` e rodar
+  `eval_language_live.py --provider gemini --record` (custo US$ 0, casos sintéticos).
+- [ ] Buscar financiamento (ONGs, empresas, universidades) para escalar e passar a um plano pago que
+  não use os textos para treino. Rever o ADR-0007 quando houver apoio ou antes de usuárias reais.
+- [ ] Antes de usuárias reais: aviso de privacidade e consentimento mencionando o Gemini gratuito
+  (se ele continuar na cadeia).
 - [ ] Decidir o papel do Ollama neste computador: (a) último recurso com revisão humana de toda
   resposta (recomendado) ou (b) fora da cadeia.
 - [ ] Confirmar ao vivo no Gemini: `responseJsonSchema` com `$defs`/`$ref`, `thinkingLevel` no flash-lite.

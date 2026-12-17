@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 
 from linguabit.llm.client import LLMClient
-from linguabit.llm.factory import LLMConfig, build_llm
+from linguabit.llm.factory import GEMINI_FREE_WARNING, LLMConfig, build_llm
 from linguabit.llm.resilient import MemoryReviewQueue, RecordingNotifier
 from linguabit.llm.types import CostEstimate, LLMRequest, LLMResponse
 
@@ -36,16 +36,27 @@ def test_auto_without_gemini_key() -> None:
     assert warnings == []
 
 
-def test_auto_with_paid_gemini_comes_after_ollama() -> None:
-    env = {"GEMINI_API_KEY": "x", "GEMINI_PAID_TIER": "true"}  # pragma: allowlist secret
-    providers, _ = build(env)
-    assert providers == ["anthropic", "ollama", "gemini"]
-
-
-def test_gemini_free_tier_is_refused_with_warning() -> None:
+def test_gemini_free_tier_is_default_after_ollama_with_warning() -> None:
     providers, warnings = build({"GEMINI_API_KEY": "x"})  # pragma: allowlist secret
-    assert "gemini" not in providers
-    assert warnings and "GEMINI_PAID_TIER" in warnings[0]
+    assert providers == ["anthropic", "ollama", "gemini"]
+    assert warnings == [GEMINI_FREE_WARNING]
+    assert LLMConfig.from_env({}).gemini_tier == "free"
+
+
+def test_gemini_paid_tier_has_no_warning() -> None:
+    env = {"GEMINI_API_KEY": "x", "GEMINI_TIER": "paid"}  # pragma: allowlist secret
+    providers, warnings = build(env)
+    assert providers == ["anthropic", "ollama", "gemini"]
+    assert warnings == []
+
+
+def test_free_gemini_client_reports_zero_cost() -> None:
+    from linguabit.llm.gemini_client import GeminiClient
+
+    client = GeminiClient(api_key="x", free_tier=True)  # pragma: allowlist secret
+    assert client._cost("gemini-3.5-flash-lite", 10_000, 4_096) == 0.0
+    paid = GeminiClient(api_key="x")  # pragma: allowlist secret
+    assert paid._cost("gemini-3.5-flash-lite", 10_000, 4_096) > 0
 
 
 def test_ollama_think_flag_parsing() -> None:
@@ -58,7 +69,6 @@ def test_ollama_primary_falls_back_to_gemini() -> None:
     env = {
         "LLM_PROVIDER": "ollama",
         "GEMINI_API_KEY": "x",  # pragma: allowlist secret
-        "GEMINI_PAID_TIER": "TRUE",
     }
     providers, _ = build(env)
     assert providers == ["ollama", "gemini"]

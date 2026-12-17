@@ -1,4 +1,4 @@
-"""Builds the provider chain from configuration (.env), enforcing ADR-0002 and ADR-0006."""
+"""Builds the provider chain from configuration (.env), following ADR-0002 and ADR-0007."""
 
 from __future__ import annotations
 
@@ -11,6 +11,13 @@ from linguabit.llm.gemini_client import GeminiClient
 from linguabit.llm.ollama_client import DEFAULT_OLLAMA_MODEL, OllamaClient
 from linguabit.llm.pricing import GEMINI_FLASH_LITE, HAIKU, SONNET
 from linguabit.llm.resilient import CostNotifier, ResilientLLM, ReviewQueue
+
+# Shown to the admin every time the chain is built with the free tier (R4, ADR-0007).
+GEMINI_FREE_WARNING = (
+    "Gemini no plano gratuito: os textos enviados (já sem nomes, documentos, contatos e atributos "
+    "sensíveis) podem ser usados pelo Google para treinar modelos e lidos por pessoas revisoras. "
+    "Informe isso no aviso de privacidade e no consentimento (ADR-0007)."
+)
 
 
 def _optional_bool(value: str) -> bool | None:
@@ -32,7 +39,7 @@ class LLMConfig:
     ollama_think: bool | None = None
     gemini_api_key: str = ""
     gemini_model: str = GEMINI_FLASH_LITE
-    gemini_paid_tier: bool = False
+    gemini_tier: str = "free"  # free | paid (ADR-0007)
 
     @classmethod
     def from_env(cls, env: Mapping[str, str]) -> LLMConfig:
@@ -45,7 +52,7 @@ class LLMConfig:
             ollama_think=_optional_bool(env.get("OLLAMA_THINK", "")),
             gemini_api_key=env.get("GEMINI_API_KEY", ""),
             gemini_model=env.get("GEMINI_MODEL") or GEMINI_FLASH_LITE,
-            gemini_paid_tier=env.get("GEMINI_PAID_TIER", "").strip().lower() == "true",
+            gemini_tier="paid" if env.get("GEMINI_TIER", "").strip().lower() == "paid" else "free",
         )
 
 
@@ -75,15 +82,12 @@ def build_llm(
 
     gemini: LLMClient | None = None
     if config.gemini_api_key:
-        if config.gemini_paid_tier:
-            gemini = gemini_client or GeminiClient(
-                api_key=config.gemini_api_key, default_model=config.gemini_model
-            )
-        else:
-            warnings.append(
-                "Gemini desativado: confirme GEMINI_PAID_TIER=true. No plano gratuito o Google "
-                "usa os textos para treinar modelos e pessoas podem lê-los (R4, ADR-0006)."
-            )
+        free = config.gemini_tier == "free"
+        gemini = gemini_client or GeminiClient(
+            api_key=config.gemini_api_key, default_model=config.gemini_model, free_tier=free
+        )
+        if free:
+            warnings.append(GEMINI_FREE_WARNING)
 
     if config.provider == "ollama":
         primary: LLMClient = ollama

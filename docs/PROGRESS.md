@@ -1,7 +1,9 @@
 # Progresso
 
 ## Fase 2: Pipeline e CLI (branch `phase-2-pipeline`)
-**Status:** código e testes concluídos (2026-12-17); aguardando "Aprovar Fase 2"
+**Status:** aprovada em 2026-12-17 e integrada na `main` (PR #4). No mesmo dia: Gemini passou ao
+plano gratuito, por enquanto só para teste (ADR-0007), enquanto o projeto busca financiamento de
+ONGs, empresas e universidades para escalar e proteger melhor os dados.
 
 ### Feito
 - `router.py`: roteador em código. Intenções `practice`, `question`, `vent`, `exercise`, `cv`,

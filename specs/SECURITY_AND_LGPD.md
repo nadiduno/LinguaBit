@@ -20,6 +20,10 @@ Complementa o ADR-0003. Regras R3, R4, R5 e R6 do `AGENTS.md`.
 - Texto simples, em pt-BR e na língua materna quando houver, explicando: o que é guardado, que o texto
   passa pela Anthropic (EUA) depois de retirar dados pessoais, que o áudio não sai do computador, e como
   apagar tudo.
+- **Gemini no plano gratuito (ADR-0007):** quando os outros provedores falham, o texto (já sem dados
+  pessoais e sem atributos sensíveis) pode ir ao Google, que pode usá-lo para treinar modelos e
+  deixá-lo ser lido por pessoas revisoras. O aviso e o consentimento precisam dizer isso antes de
+  qualquer usuária real.
 - Sem consentimento, o bot só responde `/ajuda` e `/start`.
 - Confirmação simples de maioridade no `/start` (público só de adultos, ADR-0005).
 

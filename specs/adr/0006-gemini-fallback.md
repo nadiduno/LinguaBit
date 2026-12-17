@@ -1,6 +1,7 @@
 # ADR-0006: Gemini API como última alternativa, depois do Ollama
 
-- **Status:** aceita ("aprovar fase 1 sem anthropic e com gemini", 2026-12-16)
+- **Status:** aceita ("aprovar fase 1 sem anthropic e com gemini", 2026-12-16); a regra "só plano
+  pago" foi substituída pelo ADR-0007 (plano gratuito, 2026-12-17)
 - **Data:** 2026-12-16
 - **Altera:** ADR-0002 (lista de provedores)
 
