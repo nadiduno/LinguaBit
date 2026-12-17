@@ -1,6 +1,7 @@
 # Pendências
 
 ## Para a pessoa responsável decidir
+- [ ] Escolher a licença do repositório (o README diz "ainda não definida").
 - [ ] Revisar os 32 pares do catálogo de reenquadramentos com alguém da área de carreira.
 - [ ] Credenciais da Anthropic para a execução real da Fase 1 (`ant auth login` ou `ANTHROPIC_API_KEY`).
 - [x] Instalar o Ollama e baixar `qwen3:8b` (2026-12-16).
