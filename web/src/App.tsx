@@ -1,14 +1,14 @@
 import { useEffect, useState } from "react";
+import { getConfig, type Config } from "./api";
 import CvPage from "./CvPage";
 import ReviewPage from "./ReviewPage";
+import { ErrorBox } from "./ui";
 
-type Route = { page: "cv"; id?: string } | { page: "review" };
+type Route = { page: "cv" } | { page: "review" };
 
 function readRoute(): Route {
   const hash = window.location.hash.replace(/^#\/?/, "");
-  if (hash === "revisao") return { page: "review" };
-  const match = /^curriculo\/([\w-]+)$/.exec(hash);
-  return match ? { page: "cv", id: match[1] } : { page: "cv" };
+  return hash === "revisao" ? { page: "review" } : { page: "cv" };
 }
 
 const linkBase =
@@ -16,6 +16,16 @@ const linkBase =
 
 export default function App() {
   const [route, setRoute] = useState<Route>(readRoute);
+  const [config, setConfig] = useState<Config | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    getConfig()
+      .then(setConfig)
+      .catch(() => setError("Não consegui falar com o LinguaBit. Ele está ligado?"));
+  }, []);
+
+  const page = config?.demo ? "cv" : route.page; // the demo has no review queue (ADR-0008)
 
   useEffect(() => {
     const onHash = () => setRoute(readRoute());
@@ -25,8 +35,8 @@ export default function App() {
 
   useEffect(() => {
     document.title =
-      route.page === "review" ? "Fila de revisão · LinguaBit" : "Currículo · LinguaBit";
-  }, [route.page]);
+      page === "review" ? "Fila de revisão · LinguaBit" : "Currículo · LinguaBit";
+  }, [page]);
 
   return (
     <>
@@ -44,7 +54,10 @@ export default function App() {
       <header className="border-b border-slate-300 bg-slate-50">
         <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-2 px-4 py-3">
           <p className="text-lg font-bold">
-            LinguaBit <span className="font-normal text-slate-700">· currículo fiel</span>
+            LinguaBit{" "}
+            <span className="font-normal text-slate-700">
+              · currículo fiel{config?.demo ? " · demonstração" : ""}
+            </span>
           </p>
           <nav aria-label="Principal">
             <ul className="flex flex-wrap gap-1">
@@ -52,34 +65,40 @@ export default function App() {
                 <a
                   href="#/"
                   className={linkBase}
-                  aria-current={route.page === "cv" ? "page" : undefined}
+                  aria-current={page === "cv" ? "page" : undefined}
                 >
                   Montar currículo
                 </a>
               </li>
-              <li>
-                <a
-                  href="#/revisao"
-                  className={linkBase}
-                  aria-current={route.page === "review" ? "page" : undefined}
-                >
-                  Fila de revisão
-                </a>
-              </li>
+              {config && !config.demo ? (
+                <li>
+                  <a
+                    href="#/revisao"
+                    className={linkBase}
+                    aria-current={page === "review" ? "page" : undefined}
+                  >
+                    Fila de revisão
+                  </a>
+                </li>
+              ) : null}
             </ul>
           </nav>
         </div>
       </header>
       <main id="conteudo" tabIndex={-1} className="mx-auto max-w-4xl px-4 py-6 focus:outline-none">
-        {route.page === "review" ? (
+        <ErrorBox message={error} />
+        {config === null ? (
+          error ? null : <p role="status">Carregando…</p>
+        ) : page === "review" ? (
           <ReviewPage />
         ) : (
-          <CvPage key={route.id ?? "new"} openId={route.id} />
+          <CvPage config={config} />
         )}
       </main>
       <footer className="mx-auto max-w-4xl px-4 py-6 text-sm text-slate-700">
-        Roda só neste computador. Nada é enviado sem você confirmar. O currículo fica na memória
-        até você baixar ou apagar.
+        {config?.demo
+          ? "Demonstração com histórias fictícias. O servidor não guarda nada: o resultado fica só nesta página."
+          : "Roda só neste computador. Nada é enviado sem você confirmar. O currículo fica só nesta página até você apagar ou fechar."}
       </footer>
     </>
   );
