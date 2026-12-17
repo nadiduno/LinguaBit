@@ -56,3 +56,6 @@ logs/escalations/*
 Thumbs.db
 .vscode/
 .idea/
+
+# Vercel CLI: project link and pulled env files (secrets)
+.vercel/
