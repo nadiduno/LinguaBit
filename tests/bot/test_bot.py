@@ -32,7 +32,7 @@ def test_onboarding_then_invite_is_single_use(h: Harness) -> None:
     assert code.encode() not in h.layout.invites.read_bytes()  # stored as a hash only
     assert h.say(ANA, f"/start {code}") == [messages.ASK_ADULT]
     assert h.say(ANA, "talvez") == [messages.ASK_YES_NO]
-    assert h.say(ANA, "sim") == [messages.CONSENT]
+    assert h.say(ANA, "sim") == [h.bot.consent_text()]
     assert h.say(ANA, "sim") == [messages.ASK_LANGUAGE]
     assert h.say(ANA, "9") == [messages.LANGUAGE_RETRY]
     assert h.say(ANA, "1") == [messages.ASK_TARGET]
@@ -195,3 +195,17 @@ def test_offline_notice_once_for_old_messages(h: Harness) -> None:
     second = h.say(ANA, "Eu tem trinta anos", date=old)
     assert first[0] == messages.WAS_OFFLINE
     assert messages.WAS_OFFLINE not in second
+
+
+def test_consent_names_the_configured_providers_and_voice() -> None:
+    gemini_only = messages.consent(["gemini"], gemini_free=True, voice=True)
+    assert "Anthropic" not in gemini_only
+    assert "vai para o Google Gemini" in gemini_only
+    assert "pode usar o texto para melhorar os modelos" in gemini_only
+    assert "/voz" in gemini_only
+
+    auto = messages.consent(["anthropic", "ollama", "gemini"], gemini_free=False, voice=False)
+    assert "vai para a Anthropic" in auto
+    assert "um modelo que roda neste computador e, depois, o Google Gemini" in auto
+    assert "melhorar os modelos" not in auto  # paid tier: no training use
+    assert "/voz" not in auto

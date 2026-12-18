@@ -113,6 +113,15 @@ class Bot:
         self.errors = ErrorLog(self.layout.error_log)
         self.events = EventLog(self.layout)
 
+    def consent_text(self) -> str:
+        """The privacy notice for the chain and voice actually configured (R4)."""
+        clients = [self.llm.primary, *self.llm.fallbacks]
+        return messages.consent(
+            [c.name for c in clients],
+            gemini_free=any(c.name == "gemini" and getattr(c, "free_tier", False) for c in clients),
+            voice=self.speaker is not None,
+        )
+
     # --- entry point ----------------------------------------------------------------------
     def handle_update(self, update: dict[str, Any]) -> None:
         message = update.get("message")
@@ -233,7 +242,7 @@ class Bot:
                 member.adult_confirmed = True
                 member.stage = "consent"
                 self.members.put(pseudo, member)
-                reply(messages.CONSENT)
+                reply(self.consent_text())
             elif answer in NO:
                 erase_person(self.layout, pseudo, self.members, self.errors)
                 reply(messages.NOT_ADULT)

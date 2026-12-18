@@ -125,7 +125,7 @@ class Harness:
     def onboard(self, chat_id: int, language: str = "1", target: str = "1") -> None:
         code = InviteStore(self.layout).create()
         assert self.say(chat_id, f"/start {code}") == [messages.ASK_ADULT]
-        assert self.say(chat_id, "sim") == [messages.CONSENT]
+        assert self.say(chat_id, "sim") == [self.bot.consent_text()]
         assert self.say(chat_id, "Sim.") == [messages.ASK_LANGUAGE]
         assert self.say(chat_id, language) == [messages.ASK_TARGET]
         expected = messages.READY_EN if target == "2" else messages.READY

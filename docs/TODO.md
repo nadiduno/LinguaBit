@@ -58,9 +58,10 @@
 - [ ] Testar no bot real a resposta em áudio (mandar áudio em inglês; `/voz` para desligar).
 - [ ] Com financiamento: trocar o Gemini TTS pelo ElevenLabs (ADR-0010), cadastrar o preço por
   caractere (R7) e oferecer a frase corrigida em áudio lento para pronúncia.
-- [ ] **Consentimento desatualizado (R4):** o texto diz "vai para a Anthropic; se falhar, Gemini",
-  mas com `LLM_PROVIDER=gemini` tudo vai direto para o Gemini gratuito; também não cita a voz
-  (Gemini TTS recebe a parte falada, sem dados pessoais). Decidir o texto (fixo ou
+- [x] Consentimento montado a partir da configuração real (2026-12-18): cita os provedores na ordem,
+  o aviso do Gemini gratuito e a voz só quando valem.
+- [ ] Versão do consentimento: quem aceitou o texto antigo (que citava a Anthropic) não aceitou o
+  novo. Guardar a versão aceita e pedir de novo quando ela mudar, antes de outras pessoas usarem. Decidir o texto (fixo ou
   conforme o provedor configurado) antes de qualquer pessoa além da responsável usar o bot.
 - [ ] Casos de inglês para TI no golden set e na avaliação ao vivo (hoje só português).
 - [ ] Áudio: 3 de 3 recusados por baixa confiança no primeiro teste (o Whisper estava fixo em

@@ -8,10 +8,11 @@ Complementa o ADR-0003. Regras R3, R4, R5 e R6 do `AGENTS.md`.
 | `chat_id` do Telegram | Telegram | Acesso (whitelist) | **Não é guardado**: só o pseudônimo (HMAC) em `data/members.json` | Até exclusão | Não |
 | Nome de exibição | Telegram | — | **Não é lido nem guardado** | — | Não |
 | Convite | Quem administra | Entrada na whitelist | Hash em `data/invites.json`, apagado ao ser usado | 7 dias | Não |
-| Língua materna e data do consentimento | Pessoa | Ensino | `data/members.json` | Até exclusão | Só a língua |
+| Língua materna, língua de estudo, preferência de voz e data do consentimento | Pessoa | Ensino | `data/members.json` | Até exclusão | Só as línguas |
 | Mensagens de estudo | Pessoa | Ensino | **Não são guardadas** (Fase 3); só passam pela memória | — | Sim, após scrub |
 | Áudio bruto | Pessoa | Transcrição | `data/tmp/audio/<pseudônimo>/` | Apagado logo após a transcrição (varredura de 30 dias no início do bot) | **Nunca** |
 | Transcrição | Local | Ensino | Não é guardada | — | Sim, após scrub |
+| Resposta falada (texto) | Derivado | Resposta em áudio (ADR-0010) | Não é guardada | — | Gemini TTS, sem dados pessoais |
 | Log de eventos | Derivado | Operação | `data/logs/bot.jsonl` (só metadados) | Até exclusão da pessoa | Não |
 | Currículo e relato | Pessoa | Currículo | `data/` | Até exclusão | Sim, após scrub |
 | Mapa PII | Local | Restaurar dados no currículo final | `data/` (separado) | Até exclusão | **Nunca** |
@@ -22,9 +23,12 @@ Complementa o ADR-0003. Regras R3, R4, R5 e R6 do `AGENTS.md`.
 
 ## 2. Consentimento
 - Dois consentimentos separados e específicos: (1) estudo de idioma; (2) currículo e carreira.
-- Texto simples, em pt-BR e na língua materna quando houver, explicando: o que é guardado, que o texto
-  passa pela Anthropic (EUA) depois de retirar dados pessoais, que o áudio não sai do computador, e como
-  apagar tudo.
+- Texto simples, em pt-BR e na língua materna quando houver, explicando: o que é guardado, por quais
+  provedores o texto passa (na ordem configurada) depois de retirar dados pessoais, que o áudio não sai
+  do computador, se a resposta em áudio está ligada e como apagar tudo.
+- O texto do estudo é montado a partir da configuração real (`messages.consent`): cita só os
+  provedores da cadeia, o aviso do Gemini gratuito só quando ele vale, e a voz (ADR-0010) só quando
+  está ligada. Mudou a cadeia ou a voz? O texto muda junto.
 - **Gemini no plano gratuito (ADR-0007):** quando os outros provedores falham, o texto (já sem dados
   pessoais e sem atributos sensíveis) pode ir ao Google, que pode usá-lo para treinar modelos e
   deixá-lo ser lido por pessoas revisoras. O aviso e o consentimento precisam dizer isso antes de

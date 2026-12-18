@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 # --- access and consent -------------------------------------------------------------------
 NOT_INVITED = "Oi! O LinguaBit ainda está em fase de testes e funciona só com convite."
 INVALID_INVITE = (
@@ -16,15 +18,54 @@ NOT_ADULT = (
     "Obrigada por contar. Por enquanto o LinguaBit é só para pessoas adultas. "
     "Não guardei nenhum dado seu."
 )
-CONSENT = """Como o LinguaBit cuida dos seus dados:
+_PII_REMOVED = "depois que eu tiro nomes, documentos, telefones, e-mails e endereços"
+_PROVIDER_NAMES = {
+    "anthropic": "a Anthropic (empresa nos EUA)",
+    "gemini": "o Google Gemini (empresa nos EUA)",
+    "ollama": "um modelo que roda neste computador",
+}
+_GEMINI_FREE = (
+    "No Google Gemini gratuito, o Google pode usar o texto para melhorar os modelos dele e "
+    "pessoas da equipe do Google podem ler. O LinguaBit ainda está em teste e busca apoio para "
+    "não precisar disso."
+)
 
-• Guardo: sua língua materna, se você aceitou estas regras e os tipos de erro que mais aparecem (por exemplo, "conjugação"). Não guardo o texto das suas mensagens.
-• Para responder, sua mensagem vai para a Anthropic (empresa nos EUA) depois que eu tiro nomes, documentos, telefones, e-mails e endereços.
-• Se a Anthropic falhar, a mensagem (também sem esses dados) pode ir para o Google Gemini, no plano gratuito. Nesse caso, o Google pode usar o texto para melhorar os modelos dele e pessoas da equipe do Google podem ler. O LinguaBit ainda está em teste e busca apoio para não precisar disso.
-• Áudio: é transcrito neste computador e apagado logo depois. O áudio não sai daqui.
-• Você pode apagar tudo quando quiser com /apagar_meus_dados.
 
-Você aceita? Responda sim ou não."""
+def consent(providers: Sequence[str], gemini_free: bool, voice: bool) -> str:
+    """Privacy notice built from the configured chain, so it never names the wrong provider
+    (R4; ADR-0007, ADR-0010). ``providers`` in the order they are tried."""
+    names = [_PROVIDER_NAMES.get(p, p) for p in providers]
+    lines = [
+        "Como o LinguaBit cuida dos seus dados:",
+        "",
+        "• Guardo: sua língua materna, o que você estuda, se você aceitou estas regras e os tipos "
+        'de erro que mais aparecem (por exemplo, "conjugação"). Não guardo o texto das suas '
+        "mensagens.",
+    ]
+    if names:
+        lines.append(f"• Para responder, sua mensagem vai para {names[0]} {_PII_REMOVED}.")
+    if len(names) > 1:
+        rest = " e, depois, ".join(names[1:])
+        lines.append(f"• Se isso falhar, a mensagem (também sem esses dados) pode ir para {rest}.")
+    if "gemini" in providers and gemini_free:
+        lines.append(f"• {_GEMINI_FREE}")
+    lines.append(
+        "• Áudio: é transcrito neste computador e apagado logo depois. O áudio não sai daqui."
+    )
+    if voice:
+        lines.append(
+            "• Quando você manda áudio, eu também respondo em áudio: o texto da minha resposta, "
+            "sem nomes e outros dados pessoais, vai para o Google Gemini gratuito, que o "
+            "transforma em voz. Para desligar, digite /voz."
+        )
+    lines += [
+        "• Você pode apagar tudo quando quiser com /apagar_meus_dados.",
+        "",
+        "Você aceita? Responda sim ou não.",
+    ]
+    return "\n".join(lines)
+
+
 CONSENT_DECLINED = (
     "Tudo bem, respeito sua escolha. Não guardei nenhum dado seu. "
     "Se mudar de ideia, peça um novo convite."
