@@ -29,7 +29,10 @@ _BIRTH = re.compile(
     r"|(?<=nascimento: )\d{1,2}/\d{1,2}/\d{2,4}"
 )
 _NAME_INTRO = re.compile(
-    r"(?:(?<=[Mm]eu nome é )|(?<=[Mm]e chamo )|(?<=[Mm]i nombre es )|(?<=[Mm]e llamo ))"
+    r"(?:(?<=[Mm]eu nome é )|(?<=[Mm]e chamo )|(?<=[Mm]i nombre es )|(?<=[Mm]e llamo )"
+    # English, French and Haitian Creole: learners of English introduce themselves in English.
+    r"|(?<=[Mm]y name is )|(?<=[Mm]y name's )|(?<=[Jj]e m'appelle )|(?<=[Mm]on nom est )"
+    r"|(?<=[Mm]wen rele ))"
     r"[A-ZÀ-Ý][a-zà-ÿ]+(?: (?:de |da |dos |del )?[A-ZÀ-Ý][a-zà-ÿ]+){0,3}"
 )
 
