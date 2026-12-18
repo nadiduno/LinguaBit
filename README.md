@@ -219,7 +219,9 @@ uv run linguabit cv --input meu_curriculo.docx --job vaga.txt
 Bot do Telegram (use um bot de testes; `TELEGRAM_BOT_TOKEN` e `LINGUABIT_PSEUDONYM_KEY` no `.env`).
 O acesso é só por convite. No cadastro, a pessoa escolhe o que estuda: português ou inglês para TI
 (`/idioma` troca depois); a correção, a conversa, os exercícios e a transcrição do áudio seguem essa
-escolha, e a explicação vem na língua materna. Sem crédito na Anthropic e sem GPU, use
+escolha, e a explicação vem na língua materna. Depois de corrigir até 2 pontos, a Suze continua a
+conversa na língua estudada, com uma resposta e uma pergunta. Enquanto ouve o áudio ou pensa, o
+Telegram mostra "digitando…". Sem crédito na Anthropic e sem GPU, use
 `LLM_PROVIDER=gemini`: com o Ollama só no processador, cada mensagem pode esperar vários minutos.
 
 ```powershell

@@ -63,6 +63,10 @@ Comandos:
 /apagar_meus_dados: apaga tudo o que guardei sobre você"""
 
 
+def next_step_label(target_language: str) -> str:
+    return "Next step:" if target_language == "en" else "Próximo passo:"
+
+
 def ready(target_language: str) -> str:
     return READY_EN if target_language == "en" else READY
 
@@ -79,6 +83,13 @@ ERASE_WORD = "APAGAR"
 # --- system -------------------------------------------------------------------------------
 UNKNOWN_COMMAND = "Não conheço esse comando. Digite /ajuda para ver o que posso fazer."
 RETRYING = "Estou demorando um pouquinho para responder. Já estou tentando de novo."
+RETRYING_EN = "I'm taking a little longer to answer. I'm already trying again."
+
+
+def retrying(target_language: str) -> str:
+    return RETRYING_EN if target_language == "en" else RETRYING
+
+
 WAS_OFFLINE = (
     "Desculpe a demora: o LinguaBit estava desligado. Já estou respondendo suas mensagens."
 )
@@ -89,7 +100,6 @@ CV_NOT_HERE = (
 UNSUPPORTED_MESSAGE = "Por enquanto eu entendo só texto e áudio. Pode escrever ou gravar?"
 
 # --- audio --------------------------------------------------------------------------------
-AUDIO_LISTENING = "Recebi seu áudio. Estou ouvindo com atenção, já te respondo."
 AUDIO_TOO_BIG = "Seu áudio passou de 2 minutos (ou 5 MB). Pode mandar em partes menores?"
 AUDIO_BAD_FORMAT = (
     "Não consegui abrir esse áudio. Pode gravar de novo pelo botão de microfone do Telegram?"
@@ -97,5 +107,8 @@ AUDIO_BAD_FORMAT = (
 AUDIO_UNAVAILABLE = "Não consegui ouvir áudios agora. Pode escrever a mensagem? Já avisei a equipe."
 
 
-def audio_unclear(transcript: str) -> str:
+def audio_unclear(transcript: str, language: str = "pt") -> str:
+    # Part of the conversation, so it follows the study language (English learners talk in English).
+    if language == "en":
+        return f'I understood only part of it. Did you say: "{transcript}"? If not, you can repeat or type it.'
     return f'Entendi só uma parte. Você disse: "{transcript}"? Se não, pode repetir ou escrever?'

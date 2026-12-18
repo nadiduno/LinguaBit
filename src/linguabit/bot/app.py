@@ -18,6 +18,7 @@ from typing import Any, Literal
 from linguabit.agents.base import AgentContext, AgentFailure
 from linguabit.agents.language import (
     ConversationInput,
+    ConversationOutput,
     CorrectionInput,
     WelcomeInput,
     converse,
@@ -43,6 +44,7 @@ from linguabit.safety.pseudonym import pseudonym
 
 Send = Callable[[int, str], None]
 Download = Callable[[str], bytes]
+Typing = Callable[[int], None]
 
 YES = {"sim", "s", "si", "sí", "yes", "y", "oui", "wi", "نعم", "1"}
 NO = {"não", "nao", "n", "no", "non", "non.", "لا", "2"}
@@ -91,6 +93,7 @@ class Bot:
     download: Download
     transcriber: Transcriber
     ledger: CostLedger | None = None
+    typing: Typing | None = None  # "typing..." while transcribing or calling the LLM
     started_at: float = field(default_factory=time.time)
     level: Literal["A1", "A2", "B1", "B2"] = "B1"
     members: MemberStore = field(init=False)
@@ -121,6 +124,10 @@ class Bot:
         def reply(text: str) -> None:
             self.send(chat_id, text)
 
+        def busy() -> None:
+            if self.typing is not None:
+                self.typing(chat_id)
+
         member = self.members.get(pseudo)
         if member is not None and member.stage == "ready":
             self._notice_offline(message, pseudo, reply)
@@ -136,11 +143,12 @@ class Bot:
             self._onboarding(text, pseudo, member, reply)
             return
         if isinstance(text, str) and text.strip():
+            busy()
             self._study(text.strip(), pseudo, member, reply, kind="text")
             return
         info = AudioInfo.from_message(message)
         if info is not None:
-            self._audio(info, pseudo, member, reply)
+            self._audio(info, pseudo, member, reply, busy)
             return
         reply(messages.UNSUPPORTED_MESSAGE)
 
@@ -264,7 +272,12 @@ class Bot:
 
     # --- audio ----------------------------------------------------------------------------
     def _audio(
-        self, info: AudioInfo, pseudo: str, member: Member, reply: Callable[[str], None]
+        self,
+        info: AudioInfo,
+        pseudo: str,
+        member: Member,
+        reply: Callable[[str], None],
+        busy: Callable[[], None],
     ) -> None:
         try:
             result = process_audio(
@@ -273,7 +286,7 @@ class Bot:
                 self.layout,
                 pseudo,
                 self.transcriber,
-                on_transcribing=lambda: reply(messages.AUDIO_LISTENING),
+                on_transcribing=busy,
                 language=member.target_language,
             )
         except Exception as exc:  # transcriber missing or crashed: tell the person, queue it
@@ -287,6 +300,7 @@ class Bot:
             return
         if result.text is None:
             return
+        busy()  # transcription took a while; keep "typing..." on while the LLM answers
         self._study(result.text, pseudo, member, reply, kind="audio")
 
     # --- study ----------------------------------------------------------------------------
@@ -310,7 +324,7 @@ class Bot:
             nonlocal warned
             if not warned:
                 warned = True
-                reply(messages.RETRYING)
+                reply(messages.retrying(member.target_language))
 
         started = time.monotonic()
         ctx = AgentContext(llm=self.llm)
@@ -350,17 +364,9 @@ class Bot:
             items = [f"{i}. {item.prompt}" for i, item in enumerate(ex.exercises, 1)]
             return [ex.intro + "\n\n" + "\n".join(items) + f"\n\nDica: {ex.review_tip}"]
         if agent == "conversation":
-            c = converse(
-                ConversationInput(
-                    message=text,
-                    native_language=native,
-                    topic="trabalho",
-                    level=self.level,
-                    target_language=target,
-                ),
-                ctx,
-            )
+            c = self._converse(text, native, target, ctx)
             return [c.reply, c.follow_up_question]
+        # Practice: correct up to 2 points, then keep the conversation going in the study language.
         out = correct(
             CorrectionInput(message=text, native_language=native, target_language=target),
             ctx,
@@ -371,5 +377,23 @@ class Bot:
         lines += [
             f"• {fix.original} → {fix.suggestion}: {fix.explanation}" for fix in out.corrections
         ]
-        lines.append(f"Próximo passo: {out.next_step}")
-        return ["\n".join(lines)]
+        try:
+            c = self._converse(text, native, target, ctx)
+        except AgentFailure:  # the correction already helps; fall back to its next step
+            lines.append(f"{messages.next_step_label(target)} {out.next_step}")
+            return ["\n".join(lines)]
+        return ["\n".join(lines), f"{c.reply}\n\n{c.follow_up_question}"]
+
+    def _converse(
+        self, text: str, native: Any, target: Any, ctx: AgentContext
+    ) -> ConversationOutput:
+        return converse(
+            ConversationInput(
+                message=text,
+                native_language=native,
+                topic="trabalho",
+                level=self.level,
+                target_language=target,
+            ),
+            ctx,
+        )

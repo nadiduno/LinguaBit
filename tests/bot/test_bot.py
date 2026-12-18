@@ -10,6 +10,7 @@ from bot_harness import Harness, make_harness
 
 from linguabit.agents.base import FAILURE_MESSAGE
 from linguabit.bot import messages
+from linguabit.bot.audio import Transcript
 from linguabit.bot.store import InviteStore, MemberStore
 from linguabit.llm.types import LLMRequest, LLMUnavailableError
 
@@ -71,7 +72,9 @@ def test_frustration_goes_to_welcome_then_practice_to_correction(h: Harness) -> 
     assert replies[0] == "Calma, você está indo bem."
     replies = h.say(ANA, "Ontem eu fui no mercado e comprei el leite")
     assert "el leite → o leite" in replies[0]
-    assert [r.task for r in h.client.requests] == ["welcome", "correction"]
+    # The conversation keeps going after the correction, instead of ending at "next step".
+    assert replies[1] == "Que bom que você foi ao mercado.\n\nO que mais você comprou?"
+    assert [r.task for r in h.client.requests] == ["welcome", "correction", "conversation"]
     assert h.bot.errors.top(h.pseudo(ANA)) == [("artigo", 1)]
 
 
@@ -84,10 +87,41 @@ def test_english_learner_gets_english_correction_and_audio(h: Harness) -> None:
     member = h.bot.members.get(h.pseudo(ANA))
     assert member is not None and member.target_language == "en"
     h.say(ANA, "I have 30 years and I work with computers")
-    assert h.client.requests[-1].task == "correction"
-    assert '"target_language": "en"' in _payload(h.client.requests[-1])
+    assert [r.task for r in h.client.requests] == ["correction", "conversation"]
+    for request in h.client.requests:
+        assert '"target_language": "en"' in _payload(request)
     h.voice(ANA)
     assert h.transcriber.languages == ["en"]
+
+
+def test_english_unclear_audio_is_echoed_in_english(h: Harness) -> None:
+    h.onboard(ANA, target="2")
+    h.transcriber.result = Transcript("I work with data", 0.3, 5)
+    assert h.voice(ANA) == [messages.audio_unclear("I work with data", "en")]
+    assert messages.audio_unclear("x", "en").startswith("I understood only part")
+
+
+def test_correction_still_arrives_when_the_conversation_fails() -> None:
+    import tempfile
+
+    from bot_harness import CORRECTION, WELCOME
+
+    from fakes import Answer
+
+    def down(request: LLMRequest) -> dict[str, str]:
+        raise LLMUnavailableError("conversation provider down")
+
+    answers: dict[str, Answer] = {
+        "welcome": WELCOME,
+        "correction": CORRECTION,
+        "conversation": down,
+    }
+    h = make_harness(Path(tempfile.mkdtemp()), answers)
+    h.onboard(ANA)
+    replies = h.say(ANA, "Ontem eu comprei el leite")
+    assert replies[:-1] == [messages.RETRYING]  # told once while the conversation is retried
+    assert "el leite → o leite" in replies[-1]
+    assert "Próximo passo: Repita la frase completa" in replies[-1]
 
 
 def test_idioma_switches_the_study_language(h: Harness) -> None:

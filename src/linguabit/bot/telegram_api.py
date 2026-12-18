@@ -48,6 +48,13 @@ class TelegramAPI:
         result = self._call("getUpdates", payload)
         return list(result) if isinstance(result, list) else []
 
+    def send_typing(self, chat_id: int) -> None:
+        """Shows "typing..." for a few seconds; best effort, never blocks a reply."""
+        try:
+            self._call("sendChatAction", {"chat_id": chat_id, "action": "typing"})
+        except TelegramError:
+            pass
+
     def send_message(self, chat_id: int, text: str) -> None:
         # Plain text, no parse_mode: model output is never interpreted as markup.
         self._call("sendMessage", {"chat_id": chat_id, "text": text[:MAX_TEXT]})
