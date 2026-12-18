@@ -21,6 +21,13 @@
   `pt`, o que explica os áudios em inglês com baixa confiança). Sonda com Gemini, 5 frases em
   inglês de quem fala espanhol: 5/5 explicadas em espanhol; 1 correção incompleta ("I am developer
   for five years").
+- Segundo teste (22:18–22:25): o bot ainda rodava o código antigo e o perfil seguia em português;
+  o Whisper, forçado em `pt`, traduziu o inglês falado para o português. Ajustes pedidos: a
+  mensagem "Recebi seu áudio…" saiu (agora "digitando…" pelo `sendChatAction`); na prática, a
+  correção é seguida de uma resposta de conversa e uma pergunta na língua estudada; quem estuda
+  inglês recebe em inglês o eco de áudio incerto e o aviso de nova tentativa. Simulação com Gemini
+  (cadastro → inglês → 3 mensagens): conversa fluida em inglês, correção "work → worked"
+  explicada em espanhol.
 - `TELEGRAM_ADMIN_CHAT_ID` e `TELEGRAM_ALLOWED_CHAT_IDS` estavam num `.env` antigo; o código e o
   `.env.example` não usam nenhuma das duas (acesso só por convite).
 

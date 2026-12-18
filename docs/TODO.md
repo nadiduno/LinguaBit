@@ -55,6 +55,9 @@
   andamento no topo de `docs/PROGRESS.md`). Faltam: desabafo, exercício, áudio de mais de 2 min,
   `/foo`, `/apagar_meus_dados` + `APAGAR` e conferir `data/`. Obrigatório antes de pessoas reais.
 - [ ] Testar no bot real: `/idioma` → 2 (inglês), texto e áudio em inglês.
+- [ ] **Consentimento desatualizado (R4):** o texto diz "vai para a Anthropic; se falhar, Gemini",
+  mas com `LLM_PROVIDER=gemini` tudo vai direto para o Gemini gratuito. Decidir o texto (fixo ou
+  conforme o provedor configurado) antes de qualquer pessoa além da responsável usar o bot.
 - [ ] Casos de inglês para TI no golden set e na avaliação ao vivo (hoje só português).
 - [ ] Áudio: 3 de 3 recusados por baixa confiança no primeiro teste (o Whisper estava fixo em
   português; parte dos áudios era em inglês). Repetir falando português

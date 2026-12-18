@@ -175,7 +175,7 @@ def process_audio(
         return AudioResult(reply=messages.AUDIO_TOO_BIG, reason="too_big")
     text = transcript.text.strip()
     if not text:
-        return AudioResult(reply=messages.audio_unclear("…"), reason="empty")
+        return AudioResult(reply=messages.audio_unclear("…", language), reason="empty")
     if transcript.confidence < LOW_CONFIDENCE:
-        return AudioResult(reply=messages.audio_unclear(text), reason="low_confidence")
+        return AudioResult(reply=messages.audio_unclear(text, language), reason="low_confidence")
     return AudioResult(text=text)

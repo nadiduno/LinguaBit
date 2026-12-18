@@ -237,6 +237,7 @@ def run_bot(env: Mapping[str, str], tell: Tell, llm: ResilientLLM | None = None)
         pseudonym_key=key,
         send=api.send_message,
         download=api.download,
+        typing=api.send_typing,
         transcriber=FasterWhisperTranscriber(model_size=env.get("WHISPER_MODEL") or "small"),
         ledger=ledger,
     )

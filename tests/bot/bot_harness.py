@@ -38,6 +38,11 @@ CORRECTION = {
     "extra_error_categories": [],
 }
 
+CONVERSATION = {
+    "reply": "Que bom que você foi ao mercado.",
+    "follow_up_question": "O que mais você comprou?",
+}
+
 
 @dataclass
 class FakeTranscriber:
@@ -65,6 +70,7 @@ class Harness:
     transcriber: FakeTranscriber
     sent: list[tuple[int, str]] = field(default_factory=list)
     printed: list[str] = field(default_factory=list)
+    typing: list[int] = field(default_factory=list)
     audio_bytes: bytes = OGG
     downloads: list[str] = field(default_factory=list)
     _ids: Any = field(default_factory=lambda: itertools.count(1))
@@ -108,7 +114,9 @@ class Harness:
 
 
 def make_harness(tmp_path: Path, answers: dict[str, Answer] | None = None) -> Harness:
-    llm, client = scripted_llm(answers or {"welcome": WELCOME, "correction": CORRECTION})
+    llm, client = scripted_llm(
+        answers or {"welcome": WELCOME, "correction": CORRECTION, "conversation": CONVERSATION}
+    )
     transcriber = FakeTranscriber()
     layout = DataLayout(tmp_path / "data")
     printed: list[str] = []
@@ -131,6 +139,7 @@ def make_harness(tmp_path: Path, answers: dict[str, Answer] | None = None) -> Ha
         download=download,
         transcriber=transcriber,
         ledger=ledger,
+        typing=lambda chat_id: harness_ref["h"].typing.append(chat_id),
     )
     h = Harness(layout.root, bot, client, transcriber, printed=printed)
     harness_ref["h"] = h

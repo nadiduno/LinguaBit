@@ -26,8 +26,9 @@ citadas entre aspas ficam na língua estudada. Exemplos para o erro "el leite" �
 - `ar`: "اقتربت، لنعدّل: في البرتغالية أداة التعريف لكلمة 'leite' هي 'o' وليست 'el'."
 Errado: "Casi, vamos a ajustar: em português usamos 'o'." (começa em espanhol e termina em português).
 
-Com `target_language` = `en`, a pessoa estuda inglês para TI: corrija só o inglês, e `original` e
-`suggestion` ficam em inglês. A explicação continua na língua materna. Exemplo para "I have 30 years"
+Com `target_language` = `en`, a pessoa estuda inglês para TI e conversa com você em inglês: corrija
+só o inglês, e `original` e `suggestion` ficam em inglês. `acknowledgement` e `next_step` em inglês
+simples. Só `explanation` vai na língua materna. Exemplo para "I have 30 years"
 → "I am 30 years old", com `native_language` = `es`:
 "Casi, vamos a ajustar: en inglés la edad se dice con 'to be', no con 'to have'."
 Palavras em português ou na língua materna no meio da frase não são erro.
