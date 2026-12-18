@@ -115,6 +115,7 @@ class ConversationInput(_Model):
     native_language: LanguageCode
     topic: str
     level: Literal["A1", "A2", "B1", "B2"]
+    target_language: Literal["pt", "en"] = "pt"
 
 
 class ConversationOutput(_Model):
@@ -144,6 +145,7 @@ class NeurolearningInput(_Model):
     request: str | None = Field(
         default=None, description="Pedido da pessoa, se houver (por exemplo, o tema)"
     )
+    target_language: Literal["pt", "en"] = "pt"
 
 
 class Exercise(_Model):
@@ -198,6 +200,7 @@ def exercises(
     native_language: LanguageCode,
     level: str,
     request: str | None = None,
+    target_language: str = "pt",
 ) -> NeurolearningOutput:
     recurring = [ErrorCount(category=c, count=n) for c, n in error_log.top(learner, 3)]
     payload = NeurolearningInput.model_validate(
@@ -206,6 +209,7 @@ def exercises(
             "native_language": native_language,
             "level": level,
             "request": request,
+            "target_language": target_language,
         }
     )
     return run_agent(NEUROLEARNING, payload, ctx)

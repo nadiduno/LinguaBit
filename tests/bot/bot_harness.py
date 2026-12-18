@@ -46,9 +46,11 @@ class FakeTranscriber:
     )
     error: Exception | None = None
     calls: list[Path] = field(default_factory=list)
+    languages: list[str] = field(default_factory=list)
 
-    def transcribe(self, path: Path) -> Transcript:
+    def transcribe(self, path: Path, language: str = "pt") -> Transcript:
         self.calls.append(path)
+        self.languages.append(language)
         assert path.is_file()  # the raw file exists only during transcription
         if self.error is not None:
             raise self.error
@@ -89,12 +91,14 @@ class Harness:
         data = {"file_id": "f1", "duration": 8, "mime_type": "audio/ogg", "file_size": 64, **voice}
         return self.say(chat_id, voice=data)
 
-    def onboard(self, chat_id: int, language: str = "1") -> None:
+    def onboard(self, chat_id: int, language: str = "1", target: str = "1") -> None:
         code = InviteStore(self.layout).create()
         assert self.say(chat_id, f"/start {code}") == [messages.ASK_ADULT]
         assert self.say(chat_id, "sim") == [messages.CONSENT]
         assert self.say(chat_id, "Sim.") == [messages.ASK_LANGUAGE]
-        assert self.say(chat_id, language) == [messages.READY]
+        assert self.say(chat_id, language) == [messages.ASK_TARGET]
+        expected = messages.READY_EN if target == "2" else messages.READY
+        assert self.say(chat_id, target) == [expected]
 
     def pseudo(self, chat_id: int) -> str:
         return pseudonym(str(chat_id), KEY)

@@ -24,7 +24,7 @@ from typing import Any, Literal
 
 from linguabit.pedagogy.error_log import ErrorLog
 
-Stage = Literal["adult", "consent", "language", "ready", "erase_confirm"]
+Stage = Literal["adult", "consent", "language", "target", "ready", "erase_confirm"]
 # No 0/O or 1/I, so codes are easy to type.
 INVITE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # pragma: allowlist secret
 INVITE_TTL = timedelta(days=7)
@@ -102,6 +102,7 @@ class DataLayout:
 class Member:
     stage: Stage = "adult"
     native_language: str = "pt"
+    target_language: str = "pt"  # what the person studies: pt or en (English for IT)
     adult_confirmed: bool = False
     consent_study_at: str | None = None
     previous_stage: Stage | None = None
