@@ -59,3 +59,6 @@ Thumbs.db
 
 # Vercel CLI: project link and pulled env files (secrets)
 .vercel/
+
+# Screenshots from live bot tests: real conversations with personal data (R4), never committed
+docs/testetelegram/
