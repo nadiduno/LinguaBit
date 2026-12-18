@@ -27,6 +27,7 @@ from linguabit.bot.audio import FasterWhisperTranscriber
 from linguabit.bot.polling import run_polling
 from linguabit.bot.store import CostLedger, DataLayout, InviteStore, MemberStore, sweep_audio
 from linguabit.bot.telegram_api import TelegramAPI
+from linguabit.bot.voice import GEMINI_TTS_MODEL, GEMINI_TTS_VOICE, GeminiSpeaker
 from linguabit.career.catalog import ReframeCatalog
 from linguabit.career.document import write_docx, write_txt
 from linguabit.career.interview import run_interview
@@ -212,6 +213,24 @@ def admin(args: argparse.Namespace, env: Mapping[str, str], tell: Tell) -> int:
     return 0
 
 
+def voice_speaker(env: Mapping[str, str], tell: Tell) -> GeminiSpeaker | None:
+    """Gemini TTS for voice replies (ADR-0010): free tier only, off with VOICE_REPLIES=off."""
+    if env.get("VOICE_REPLIES", "").strip().lower() == "off":
+        return None
+    key = env.get("GEMINI_API_KEY", "")
+    if not key:
+        tell("Respostas em áudio desligadas: falta GEMINI_API_KEY (ADR-0010).")
+        return None
+    if env.get("GEMINI_TIER", "").strip().lower() == "paid":
+        tell("Respostas em áudio desligadas: o preço do Gemini TTS pago ainda não está cadastrado.")
+        return None
+    return GeminiSpeaker(
+        api_key=key,
+        model=env.get("GEMINI_TTS_MODEL") or GEMINI_TTS_MODEL,
+        voice=env.get("GEMINI_TTS_VOICE") or GEMINI_TTS_VOICE,
+    )
+
+
 def run_bot(env: Mapping[str, str], tell: Tell, llm: ResilientLLM | None = None) -> int:
     token = env.get("TELEGRAM_BOT_TOKEN", "")
     key = pseudonym_key(env, tell)
@@ -231,6 +250,7 @@ def run_bot(env: Mapping[str, str], tell: Tell, llm: ResilientLLM | None = None)
     if removed:
         tell(f"Limpeza de retenção: {removed} itens antigos apagados.")
     api = TelegramAPI(token)
+    speaker = voice_speaker(env, tell)
     bot = Bot(
         layout=layout,
         llm=llm,
@@ -238,6 +258,8 @@ def run_bot(env: Mapping[str, str], tell: Tell, llm: ResilientLLM | None = None)
         send=api.send_message,
         download=api.download,
         typing=api.send_typing,
+        speaker=speaker,
+        send_voice=api.send_voice,
         transcriber=FasterWhisperTranscriber(model_size=env.get("WHISPER_MODEL") or "small"),
         ledger=ledger,
     )

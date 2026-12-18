@@ -55,6 +55,19 @@ class TelegramAPI:
         except TelegramError:
             pass
 
+    def send_voice(self, chat_id: int, ogg_opus: bytes) -> None:
+        """Voice message (OGG/Opus). Multipart upload; errors never carry the token."""
+        try:
+            response = self._http.post(
+                f"/bot{self._token}/sendVoice",
+                data={"chat_id": str(chat_id)},
+                files={"voice": ("suze.ogg", ogg_opus, "audio/ogg")},
+            )
+        except httpx2.HTTPError as exc:
+            raise TelegramError(f"sendVoice: {type(exc).__name__}") from None
+        if response.status_code != 200:
+            raise TelegramError(f"sendVoice: HTTP {response.status_code}")
+
     def send_message(self, chat_id: int, text: str) -> None:
         # Plain text, no parse_mode: model output is never interpreted as markup.
         self._call("sendMessage", {"chat_id": chat_id, "text": text[:MAX_TEXT]})

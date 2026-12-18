@@ -108,3 +108,15 @@ def test_polling_backs_off_saves_offset_and_survives_bad_updates(h: Harness) -> 
     assert (2, FAILURE_MESSAGE) in source.sent
     assert h.queue.items == [("bot", "update:RuntimeError")]
     assert not any("oi" in line for line in logs)
+
+
+def test_send_voice_uploads_ogg_as_multipart() -> None:
+    seen: list[httpx2.Request] = []
+
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        seen.append(request)
+        return httpx2.Response(200, json={"ok": True, "result": {}})
+
+    api_with(handler).send_voice(42, b"OggS-data")
+    assert seen[0].url.path.endswith("/sendVoice")
+    assert b"OggS-data" in seen[0].content and b'name="chat_id"' in seen[0].content

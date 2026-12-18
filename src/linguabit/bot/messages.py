@@ -60,7 +60,14 @@ HELP = """O que eu faço:
 Comandos:
 /ajuda: esta mensagem
 /idioma: escolher o que estudar (português ou inglês)
+/voz: ligar ou desligar minhas respostas em áudio quando você manda áudio
 /apagar_meus_dados: apaga tudo o que guardei sobre você"""
+
+
+VOICE_ON = (
+    "Combinado: quando você mandar áudio, eu também respondo em áudio. Para desligar, digite /voz."
+)
+VOICE_OFF = "Combinado: vou responder só por escrito. Para voltar ao áudio, digite /voz."
 
 
 def next_step_label(target_language: str) -> str:
