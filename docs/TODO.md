@@ -54,7 +54,10 @@
 - [ ] **Gate manual com bot real**: começou em 2026-12-17 (@Linguabitbot, `LLM_PROVIDER=gemini`;
   andamento no topo de `docs/PROGRESS.md`). Faltam: desabafo, exercício, áudio de mais de 2 min,
   `/foo`, `/apagar_meus_dados` + `APAGAR` e conferir `data/`. Obrigatório antes de pessoas reais.
-- [ ] Áudio: 3 de 3 recusados por baixa confiança no primeiro teste. Repetir falando português
+- [ ] Testar no bot real: `/idioma` → 2 (inglês), texto e áudio em inglês.
+- [ ] Casos de inglês para TI no golden set e na avaliação ao vivo (hoje só português).
+- [ ] Áudio: 3 de 3 recusados por baixa confiança no primeiro teste (o Whisper estava fixo em
+  português; parte dos áudios era em inglês). Repetir falando português
   devagar, anotar o que o bot devolveu e decidir se o limite 0,6 ou o modelo (`small`) mudam.
 - [ ] `scripts/verify.py` quebra no Windows quando a saída de uma etapa tem caracteres que o
   console não decodifica (`None + str`); ler a saída como UTF-8.

@@ -91,19 +91,19 @@ class Transcript:
 
 
 class Transcriber(Protocol):
-    def transcribe(self, path: Path) -> Transcript: ...
+    def transcribe(self, path: Path, language: str = "pt") -> Transcript: ...
 
 
 @dataclass
 class FasterWhisperTranscriber:
     """Local transcription with faster-whisper (ADR-0001). Install: ``uv sync --extra audio``.
 
-    ``language="pt"``: learners speak Portuguese with an accent; letting Whisper detect the
-    language would often write the Portuguese answer in Spanish spelling.
+    The language is forced to what the person studies (``pt`` or ``en``): learners speak with an
+    accent, and letting Whisper detect the language would often write a Portuguese answer in
+    Spanish spelling.
     """
 
     model_size: str = "small"
-    language: str | None = "pt"
 
     @cached_property
     def _model(self) -> Any:
@@ -111,8 +111,9 @@ class FasterWhisperTranscriber:
 
         return WhisperModel(self.model_size, device="cpu", compute_type="int8")
 
-    def transcribe(self, path: Path) -> Transcript:
-        segments, info = self._model.transcribe(str(path), language=self.language, vad_filter=True)
+    def transcribe(self, path: Path, language: str = "pt") -> Transcript:
+        # The study language, not the native one: the person speaks what they are learning.
+        segments, info = self._model.transcribe(str(path), language=language, vad_filter=True)
         texts: list[str] = []
         weighted = 0.0
         total = 0.0
@@ -142,6 +143,7 @@ def process_audio(
     pseudo: str,
     transcriber: Transcriber,
     on_transcribing: Callable[[], None] | None = None,
+    language: str = "pt",
 ) -> AudioResult:
     declared = info.declared_format()
     if declared is None:
@@ -163,7 +165,7 @@ def process_audio(
         on_transcribing()  # about 0.5 s per second of audio with "small" on a CPU-only i3
     try:
         path.write_bytes(data)
-        transcript = transcriber.transcribe(path)
+        transcript = transcriber.transcribe(path, language)
     finally:
         path.unlink(missing_ok=True)  # D8: raw audio deleted right after transcription
         if folder.exists() and not any(folder.iterdir()):

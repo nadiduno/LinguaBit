@@ -34,9 +34,12 @@ def test_onboarding_then_invite_is_single_use(h: Harness) -> None:
     assert h.say(ANA, "sim") == [messages.CONSENT]
     assert h.say(ANA, "sim") == [messages.ASK_LANGUAGE]
     assert h.say(ANA, "9") == [messages.LANGUAGE_RETRY]
+    assert h.say(ANA, "1") == [messages.ASK_TARGET]
+    assert h.say(ANA, "3") == [messages.TARGET_RETRY]
     assert h.say(ANA, "1") == [messages.READY]
     member = h.bot.members.get(h.pseudo(ANA))
     assert member is not None and member.native_language == "es" and member.consent_study_at
+    assert member.target_language == "pt"
     assert h.say(BRUNO, f"/start {code}") == [messages.INVALID_INVITE]
     assert str(ANA).encode() not in h.all_bytes()  # chat_id never written to disk
 
@@ -70,6 +73,42 @@ def test_frustration_goes_to_welcome_then_practice_to_correction(h: Harness) -> 
     assert "el leite → o leite" in replies[0]
     assert [r.task for r in h.client.requests] == ["welcome", "correction"]
     assert h.bot.errors.top(h.pseudo(ANA)) == [("artigo", 1)]
+
+
+def _payload(request: LLMRequest) -> str:
+    return " ".join(m.content for m in request.messages)
+
+
+def test_english_learner_gets_english_correction_and_audio(h: Harness) -> None:
+    h.onboard(ANA, target="2")
+    member = h.bot.members.get(h.pseudo(ANA))
+    assert member is not None and member.target_language == "en"
+    h.say(ANA, "I have 30 years and I work with computers")
+    assert h.client.requests[-1].task == "correction"
+    assert '"target_language": "en"' in _payload(h.client.requests[-1])
+    h.voice(ANA)
+    assert h.transcriber.languages == ["en"]
+
+
+def test_idioma_switches_the_study_language(h: Harness) -> None:
+    h.onboard(ANA)
+    assert h.say(ANA, "/idioma") == [messages.ASK_TARGET]
+    assert h.say(ANA, "inglês") == [messages.READY_EN]
+    assert h.say(ANA, "/start") == [messages.READY_EN]
+    assert h.say(ANA, "/idioma") == [messages.ASK_TARGET]
+    assert h.say(ANA, "1") == [messages.READY]
+    member = h.bot.members.get(h.pseudo(ANA))
+    assert member is not None and member.target_language == "pt"
+
+
+def test_portuguese_is_the_default_for_members_stored_before_the_choice(h: Harness) -> None:
+    h.onboard(ANA)
+    raw = json.loads(h.layout.members.read_text(encoding="utf-8"))
+    for value in raw.values():
+        value.pop("target_language")
+    h.layout.members.write_text(json.dumps(raw), encoding="utf-8")
+    member = MemberStore(h.layout).get(h.pseudo(ANA))
+    assert member is not None and member.target_language == "pt"
 
 
 def test_logs_and_costs_hold_metadata_only(h: Harness) -> None:

@@ -15,6 +15,12 @@
   4 a 16 min de espera); 3 áudios recusados por baixa confiança (`low_confidence`, limite 0,6,
   modelo `small` com `language="pt"`); faltam desabafo, exercício, áudio de mais de 2 min, `/foo`
   e `/apagar_meus_dados`. Passo 4 (conferir `data/`) pendente.
+- Língua de estudo (branch `bot-study-language`): o bot só ensinava português, e a pessoa que
+  testou queria inglês. Agora o cadastro pergunta português ou inglês para TI, `/idioma` troca, e
+  `target_language` chega à correção, à conversa, aos exercícios e ao Whisper (que estava fixo em
+  `pt`, o que explica os áudios em inglês com baixa confiança). Sonda com Gemini, 5 frases em
+  inglês de quem fala espanhol: 5/5 explicadas em espanhol; 1 correção incompleta ("I am developer
+  for five years").
 - `TELEGRAM_ADMIN_CHAT_ID` e `TELEGRAM_ALLOWED_CHAT_IDS` estavam num `.env` antigo; o código e o
   `.env.example` não usam nenhuma das duas (acesso só por convite).
 

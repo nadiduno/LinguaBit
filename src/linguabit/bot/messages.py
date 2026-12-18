@@ -38,19 +38,34 @@ ASK_LANGUAGE = """Qual é a sua língua materna? Responda com o número:
 5. Português
 6. English"""
 LANGUAGE_RETRY = "Não entendi. Responda com um número de 1 a 6, por favor."
+ASK_TARGET = """O que você quer estudar? Responda com o número:
+1. Português
+2. Inglês para TI (English for IT)"""
+TARGET_RETRY = "Não entendi. Responda 1 (português) ou 2 (inglês), por favor."
 READY = (
     "Pronto! Pode me escrever ou mandar um áudio em português. "
     "Eu acolho, ajusto com carinho e explico na sua língua. "
     "Digite /ajuda para ver o que posso fazer."
 )
+READY_EN = (
+    "Pronto! Pode me escrever ou mandar um áudio em inglês. "
+    "Eu acolho, ajusto com carinho e explico na sua língua. "
+    "Para voltar ao português, digite /idioma. Digite /ajuda para ver o que posso fazer."
+)
 HELP = """O que eu faço:
-• Converso com você em português e ajusto até 2 coisas por mensagem, explicando na sua língua.
+• Converso com você em português ou em inglês e ajusto até 2 coisas por mensagem, explicando na sua língua.
 • Se você pedir, preparo exercícios curtos.
 • Você pode mandar áudio de até 2 minutos.
 
 Comandos:
 /ajuda: esta mensagem
+/idioma: escolher o que estudar (português ou inglês)
 /apagar_meus_dados: apaga tudo o que guardei sobre você"""
+
+
+def ready(target_language: str) -> str:
+    return READY_EN if target_language == "en" else READY
+
 
 # --- deletion -----------------------------------------------------------------------------
 ERASE_CONFIRM = (

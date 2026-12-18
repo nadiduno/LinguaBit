@@ -1,7 +1,8 @@
 """Bot logic: one Telegram update in, replies out (spec 1.6, D3, D8, D9).
 
 Flow for a new person: ``/start CODE`` (single-use invite from the admin) -> adult check ->
-consent (study) -> native language -> ready. Without consent the bot answers only /start and
+consent (study) -> native language -> study language (Portuguese or English for IT) -> ready.
+``/idioma`` changes the study language later. Without consent the bot answers only /start and
 /ajuda. Every failure is answered with a message from the inclusive-language guide; none is
 silent. Logs carry the pseudonym and metadata only.
 """
@@ -61,6 +62,15 @@ LANGUAGE_CHOICES = {
     "francais": "fr",
     "português": "pt",
     "portugues": "pt",
+    "english": "en",
+}
+TARGET_CHOICES = {
+    "1": "pt",
+    "2": "en",
+    "português": "pt",
+    "portugues": "pt",
+    "inglês": "en",
+    "ingles": "en",
     "english": "en",
 }
 OFFLINE_GRACE_S = 120
@@ -142,6 +152,10 @@ class Bot:
         command = command.split("@", 1)[0].lower()
         if command == "/ajuda":
             reply(messages.HELP)
+        elif command == "/idioma" and member is not None and member.stage == "ready":
+            member.stage = "target"
+            self.members.put(pseudo, member)
+            reply(messages.ASK_TARGET)
         elif command == "/start":
             self._start(arg.strip(), pseudo, member, reply)
         elif command == "/apagar_meus_dados" and member is not None:
@@ -161,7 +175,7 @@ class Bot:
         self, code: str, pseudo: str, member: Member | None, reply: Callable[[str], None]
     ) -> None:
         if member is not None and member.stage == "ready":
-            reply(messages.READY)
+            reply(messages.ready(member.target_language))
             return
         if member is None:
             if not code:
@@ -222,9 +236,19 @@ class Bot:
                 reply(messages.LANGUAGE_RETRY)
                 return
             member.native_language = lang
+            member.stage = "target"
+            self.members.put(pseudo, member)
+            reply(messages.ASK_TARGET)
+        elif member.stage == "target":
+            target = TARGET_CHOICES.get(answer)
+            if target is None:
+                reply(messages.TARGET_RETRY)
+                return
+            member.target_language = target
             member.stage = "ready"
             self.members.put(pseudo, member)
-            reply(messages.READY)
+            self.events.write(pseudo, "target_language", lang=target)
+            reply(messages.ready(target))
 
     def _notice_offline(
         self, message: dict[str, Any], pseudo: str, reply: Callable[[str], None]
@@ -250,6 +274,7 @@ class Bot:
                 pseudo,
                 self.transcriber,
                 on_transcribing=lambda: reply(messages.AUDIO_LISTENING),
+                language=member.target_language,
             )
         except Exception as exc:  # transcriber missing or crashed: tell the person, queue it
             self.llm.review_queue.enqueue("audio", f"transcriber:{type(exc).__name__}")
@@ -269,6 +294,7 @@ class Bot:
         self, text: str, pseudo: str, member: Member, reply: Callable[[str], None], kind: str
     ) -> None:
         native: Any = member.native_language
+        target: Any = member.target_language
         r = route(text, native)
         if r.agent == "delete_data":
             self._command("/apagar_meus_dados", pseudo, member, reply)
@@ -291,7 +317,7 @@ class Bot:
         previous_hook = self.llm.on_retry
         self.llm.on_retry = on_retry
         try:
-            for line in self._run_agent(r.agent, text, native, pseudo, ctx):
+            for line in self._run_agent(r.agent, text, native, target, pseudo, ctx):
                 reply(line)
             reason = "ok"
         except AgentFailure as exc:
@@ -314,25 +340,32 @@ class Bot:
             self.events.write(pseudo, "security", count=len(ctx.security_events))
 
     def _run_agent(
-        self, agent: str, text: str, native: Any, pseudo: str, ctx: AgentContext
+        self, agent: str, text: str, native: Any, target: Any, pseudo: str, ctx: AgentContext
     ) -> list[str]:
         if agent == "welcome":
             w = welcome(WelcomeInput(message=text, native_language=native), ctx)
             return [w.reply, f"Próximo passo: {w.next_step}"]
         if agent == "neurolearning":
-            ex = exercises(ctx, self.errors, pseudo, native, self.level, text)
+            ex = exercises(ctx, self.errors, pseudo, native, self.level, text, target)
             items = [f"{i}. {item.prompt}" for i, item in enumerate(ex.exercises, 1)]
             return [ex.intro + "\n\n" + "\n".join(items) + f"\n\nDica: {ex.review_tip}"]
         if agent == "conversation":
             c = converse(
                 ConversationInput(
-                    message=text, native_language=native, topic="trabalho", level=self.level
+                    message=text,
+                    native_language=native,
+                    topic="trabalho",
+                    level=self.level,
+                    target_language=target,
                 ),
                 ctx,
             )
             return [c.reply, c.follow_up_question]
         out = correct(
-            CorrectionInput(message=text, native_language=native), ctx, self.errors, pseudo
+            CorrectionInput(message=text, native_language=native, target_language=target),
+            ctx,
+            self.errors,
+            pseudo,
         )
         lines = [out.acknowledgement]
         lines += [
