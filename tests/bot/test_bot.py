@@ -167,10 +167,10 @@ def test_retry_message_once_then_failure_is_not_silent(tmp_path: Path) -> None:
     def down(_r: LLMRequest) -> dict[str, object]:
         raise LLMUnavailableError("overloaded")
 
-    h = make_harness(tmp_path, {"correction": down})
+    h = make_harness(tmp_path, {"correction": down, "conversation": down})  # provider down
     h.onboard(ANA)
     replies = h.say(ANA, "Eu tem trinta anos")
-    assert replies == [messages.RETRYING, FAILURE_MESSAGE]
+    assert replies == [messages.RETRYING, FAILURE_MESSAGE]  # told once, then the failure
     assert h.queue.items and h.queue.items[0][0] == "correction"
 
 
@@ -209,3 +209,24 @@ def test_consent_names_the_configured_providers_and_voice() -> None:
     assert "um modelo que roda neste computador e, depois, o Google Gemini" in auto
     assert "melhorar os modelos" not in auto  # paid tier: no training use
     assert "/voz" not in auto
+
+
+def test_failed_correction_still_continues_the_conversation() -> None:
+    import tempfile
+
+    from bot_harness import CONVERSATION, WELCOME
+
+    from fakes import Answer
+
+    bad = {"acknowledgement": "", "corrections": []}  # invalid output: the correction fails
+    answers: dict[str, Answer] = {
+        "welcome": WELCOME,
+        "correction": bad,
+        "conversation": CONVERSATION,
+    }
+    h = make_harness(Path(tempfile.mkdtemp()), answers)
+    h.onboard(ANA)
+    replies = h.say(ANA, "Ontem eu comprei el leite")
+    assert replies == ["Que bom que você foi ao mercado.\n\nO que mais você comprou?"]
+    events = [json.loads(x) for x in h.layout.events.read_text(encoding="utf-8").splitlines()]
+    assert events[-1]["reason"].startswith("no_correction:")

@@ -31,6 +31,8 @@ só o inglês, e `original` e `suggestion` ficam em inglês. `acknowledgement` e
 simples. Só `explanation` vai na língua materna. Exemplo para "I have 30 years"
 → "I am 30 years old", com `native_language` = `es`:
 "Casi, vamos a ajustar: en inglés la edad se dice con 'to be', no con 'to have'."
+Errado: "Almost there: in English we use 'to be' for age." (explicação em inglês para quem fala
+espanhol: a explicação nunca vai na língua estudada, a menos que ela seja a língua materna).
 Palavras em português ou na língua materna no meio da frase não são erro.
 Palavras em outra língua (por exemplo crioulo haitiano ou espanhol) não são erro: só corrija o trecho
 na língua que a pessoa está aprendendo.

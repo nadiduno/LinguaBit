@@ -366,10 +366,9 @@ class Bot:
         self.llm.on_retry = on_retry
         spoken: str | None = None
         try:
-            lines, spoken = self._run_agent(r.agent, text, native, target, pseudo, ctx)
+            lines, spoken, reason = self._run_agent(r.agent, text, native, target, pseudo, ctx)
             for line in lines:
                 reply(line)
-            reason = "ok"
         except AgentFailure as exc:
             reply(exc.user_message)
             reason = str(exc)[:60]
@@ -412,25 +411,34 @@ class Bot:
 
     def _run_agent(
         self, agent: str, text: str, native: Any, target: Any, pseudo: str, ctx: AgentContext
-    ) -> tuple[list[str], str | None]:
-        """Text replies, plus the conversation part that may also be spoken (or None)."""
+    ) -> tuple[list[str], str | None, str]:
+        """Text replies, the conversation part that may also be spoken (or None), and the
+        outcome for the log ("ok", or what failed while the person still got an answer)."""
         if agent == "welcome":
             w = welcome(WelcomeInput(message=text, native_language=native), ctx)
-            return [w.reply, f"Próximo passo: {w.next_step}"], None
+            return [w.reply, f"Próximo passo: {w.next_step}"], None, "ok"
         if agent == "neurolearning":
             ex = exercises(ctx, self.errors, pseudo, native, self.level, text, target)
             items = [f"{i}. {item.prompt}" for i, item in enumerate(ex.exercises, 1)]
-            return [ex.intro + "\n\n" + "\n".join(items) + f"\n\nDica: {ex.review_tip}"], None
+            intro = ex.intro + "\n\n" + "\n".join(items) + f"\n\nDica: {ex.review_tip}"
+            return [intro], None, "ok"
         if agent == "conversation":
             c = self._converse(text, native, target, ctx)
-            return [c.reply, c.follow_up_question], f"{c.reply} {c.follow_up_question}"
+            return [c.reply, c.follow_up_question], f"{c.reply} {c.follow_up_question}", "ok"
         # Practice: correct up to 2 points, then keep the conversation going in the study language.
-        out = correct(
-            CorrectionInput(message=text, native_language=native, target_language=target),
-            ctx,
-            self.errors,
-            pseudo,
-        )
+        try:
+            out = correct(
+                CorrectionInput(message=text, native_language=native, target_language=target),
+                ctx,
+                self.errors,
+                pseudo,
+            )
+        except AgentFailure as exc:
+            # Keep the conversation flowing without the corrections this time (already queued
+            # for review); only when the conversation fails too does the person get the error.
+            c = self._converse(text, native, target, ctx)
+            spoken = f"{c.reply} {c.follow_up_question}"
+            return [f"{c.reply}\n\n{c.follow_up_question}"], spoken, f"no_correction:{exc}"[:60]
         lines = [out.acknowledgement]
         lines += [
             f"• {fix.original} → {fix.suggestion}: {fix.explanation}" for fix in out.corrections
@@ -439,10 +447,11 @@ class Bot:
             c = self._converse(text, native, target, ctx)
         except AgentFailure:  # the correction already helps; fall back to its next step
             lines.append(f"{messages.next_step_label(target)} {out.next_step}")
-            return ["\n".join(lines)], None
+            return ["\n".join(lines)], None, "ok"
         return (
             ["\n".join(lines), f"{c.reply}\n\n{c.follow_up_question}"],
             f"{c.reply} {c.follow_up_question}",
+            "ok",
         )
 
     def _converse(
