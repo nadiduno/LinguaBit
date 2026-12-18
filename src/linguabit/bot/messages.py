@@ -155,6 +155,13 @@ AUDIO_BAD_FORMAT = (
 AUDIO_UNAVAILABLE = "Não consegui ouvir áudios agora. Pode escrever a mensagem? Já avisei a equipe."
 
 
+def audio_heard(transcript: str, language: str = "pt") -> str:
+    """Shown before the answer when the transcript is probably right but not certain."""
+    if language == "en":
+        return f'I heard: "{transcript}"'
+    return f'Eu ouvi: "{transcript}"'
+
+
 def audio_unclear(transcript: str, language: str = "pt") -> str:
     # Part of the conversation, so it follows the study language (English learners talk in English).
     if language == "en":

@@ -317,12 +317,17 @@ class Bot:
             self.events.write(pseudo, "audio_failed", reason=type(exc).__name__)
             reply(messages.AUDIO_UNAVAILABLE)
             return
-        self.events.write(pseudo, "audio", reason=result.reason)
+        if result.confidence is None:  # refused before transcription (format, size)
+            self.events.write(pseudo, "audio", reason=result.reason)
+        else:
+            self.events.write(pseudo, "audio", reason=result.reason, confidence=result.confidence)
         if result.reply is not None:
             reply(result.reply)
             return
         if result.text is None:
             return
+        if result.heard is not None:
+            reply(result.heard)
         busy()  # transcription took a while; keep "typing..." on while the LLM answers
         self._study(result.text, pseudo, member, reply, kind="audio", voice=voice)
 
