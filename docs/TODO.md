@@ -64,8 +64,10 @@
   novo. Guardar a versão aceita e pedir de novo quando ela mudar, antes de outras pessoas usarem. Decidir o texto (fixo ou
   conforme o provedor configurado) antes de qualquer pessoa além da responsável usar o bot.
 - [ ] Casos de inglês para TI no golden set e na avaliação ao vivo (hoje só português).
-- [ ] Áudio: 3 de 3 recusados por baixa confiança no primeiro teste (o Whisper estava fixo em
-  português; parte dos áudios era em inglês). Repetir falando português
+- [x] Áudio recusado por baixa confiança: faixa intermediária 0,45–0,6 responde e mostra "I heard"
+  (2026-12-18).
+- [ ] Ajustar `CONFIDENT` e `LOW_CONFIDENCE` com as confianças registradas no log
+  (`event: audio`, campo `confidence`) depois de mais testes com sotaque. Repetir falando português
   devagar, anotar o que o bot devolveu e decidir se o limite 0,6 ou o modelo (`small`) mudam.
 - [ ] `scripts/verify.py` quebra no Windows quando a saída de uma etapa tem caracteres que o
   console não decodifica (`None + str`); ler a saída como UTF-8.

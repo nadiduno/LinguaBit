@@ -167,7 +167,18 @@ class InviteStore:
         )
 
 
-_EVENT_FIELDS = {"agent", "intent", "lang", "length", "latency_ms", "reason", "kind", "count"}
+# "confidence": the transcription confidence (a rounded number, never the text).
+_EVENT_FIELDS = {
+    "agent",
+    "intent",
+    "lang",
+    "length",
+    "latency_ms",
+    "reason",
+    "kind",
+    "count",
+    "confidence",
+}
 
 
 @dataclass

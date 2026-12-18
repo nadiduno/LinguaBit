@@ -35,6 +35,15 @@
 - Respostas em áudio (ADR-0010, branch `bot-voice-replies`): só para quem manda áudio, só a parte
   de conversa, Gemini TTS gratuito (`gemini-3.8-flash-tts`, cerca de 4 s), WAV → OGG/Opus com
   PyAV, `sendVoice`; dados pessoais tirados antes do TTS; `/voz` liga e desliga.
+- Quarto teste (00:53–00:59, captura 10): 5 áudios em inglês com sotaque, bem transcritos, todos
+  recusados por confiança abaixo de 0,6; a conversa parava no "Did you say…?" e a voz nunca era
+  acionada. Agora há três faixas: ≥ 0,6 responde; 0,45–0,6 responde e mostra antes "I heard: …";
+  < 0,45 pede para repetir (o caso ruidoso do golden set, 0,41, continua assim). O log guarda a
+  confiança arredondada, sem texto, para ajustar as faixas com dados reais.
+- Quinto teste (01:12–01:16): confianças 0,55, 0,57 e 0,39; a voz saiu (`event: voice, ok`). Uma
+  correção foi barrada pela checagem de idioma e a pessoa ficou sem resposta: agora, se a correção
+  falhar, a conversa continua sem os ajustes (log `no_correction:…`, fila de revisão), e o prompt
+  traz um exemplo do erro (explicação em inglês para quem fala espanhol).
 - `TELEGRAM_ADMIN_CHAT_ID` e `TELEGRAM_ALLOWED_CHAT_IDS` estavam num `.env` antigo; o código e o
   `.env.example` não usam nenhuma das duas (acesso só por convite).
 

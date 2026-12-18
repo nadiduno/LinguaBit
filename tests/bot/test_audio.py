@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from typing import Any
 
 from bot_harness import OGG, Harness
@@ -84,3 +85,25 @@ def test_sniff_and_declared_formats() -> None:
     assert AudioInfo("x", mime_type="audio/mpeg").declared_format() == "mp3"
     assert AudioInfo.from_message({"audio": {"file_id": "a", "mime_type": "audio/ogg"}})
     assert AudioInfo.from_message({"document": {"file_id": "a"}}) is None
+
+
+def test_medium_confidence_is_answered_and_shows_what_was_heard(h: Harness) -> None:
+    # Live test 2026-12-18: accented English, well transcribed, scored below 0.6.
+    h.onboard(ANA, target="2")
+    text = "Good night Susie, I need practice English all time"
+    h.transcriber.result = Transcript(text, 0.52, 9)
+    replies = h.voice(ANA)
+    assert replies[0] == messages.audio_heard(text, "en")
+    assert [r.task for r in h.client.requests] == ["correction", "conversation"]
+    assert len(h.voices) == 1  # the voice reply goes out too
+    events = [json.loads(x) for x in h.layout.events.read_text(encoding="utf-8").splitlines()]
+    audio = [e for e in events if e["event"] == "audio"][-1]
+    assert audio["reason"] == "medium_confidence" and audio["confidence"] == 0.52
+    assert text not in h.layout.events.read_text(encoding="utf-8")
+
+
+def test_very_low_confidence_still_asks_to_repeat(h: Harness) -> None:
+    h.onboard(ANA)
+    h.transcriber.result = Transcript("eu queria a entrevista", 0.3, 5)
+    assert h.voice(ANA) == [messages.audio_unclear("eu queria a entrevista")]
+    assert h.client.requests == [] and h.voices == []

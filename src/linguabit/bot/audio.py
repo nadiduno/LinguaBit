@@ -20,7 +20,12 @@ from linguabit.bot.store import DataLayout
 
 MAX_BYTES = 5 * 1024 * 1024
 MAX_SECONDS = 120
-LOW_CONFIDENCE = 0.6
+# Confidence bands (live test 2026-12-18: accented English transcribed well but below 0.6, so
+# every audio ended in "did you say...?" and the conversation stopped):
+# >= CONFIDENT: answer; >= LOW_CONFIDENCE: answer and show what was heard; below: ask to repeat.
+# The golden noisy case (0.41, inaudible parts) must still be echoed, not corrected.
+CONFIDENT = 0.6
+LOW_CONFIDENCE = 0.45
 AudioFormat = Literal["ogg", "mp3", "wav"]
 _MIME: dict[str, AudioFormat] = {
     "audio/ogg": "ogg",
@@ -134,6 +139,8 @@ class AudioResult:
     text: str | None = None
     reply: str | None = None
     reason: str = "ok"
+    heard: str | None = None  # "I heard: ..." shown before the answer (medium confidence)
+    confidence: float | None = None  # rounded, for tuning the bands; never the text
 
 
 def process_audio(
@@ -176,6 +183,18 @@ def process_audio(
     text = transcript.text.strip()
     if not text:
         return AudioResult(reply=messages.audio_unclear("…", language), reason="empty")
+    confidence = round(transcript.confidence, 2)
     if transcript.confidence < LOW_CONFIDENCE:
-        return AudioResult(reply=messages.audio_unclear(text, language), reason="low_confidence")
-    return AudioResult(text=text)
+        return AudioResult(
+            reply=messages.audio_unclear(text, language),
+            reason="low_confidence",
+            confidence=confidence,
+        )
+    if transcript.confidence < CONFIDENT:
+        return AudioResult(
+            text=text,
+            heard=messages.audio_heard(text, language),
+            reason="medium_confidence",
+            confidence=confidence,
+        )
+    return AudioResult(text=text, confidence=confidence)
