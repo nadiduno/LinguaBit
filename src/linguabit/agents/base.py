@@ -140,6 +140,9 @@ class AgentContext:
     llm: ResilientLLM
     known_names: tuple[str, ...] = ()
     security_events: list[str] = field(default_factory=list)
+    # Personal values masked in this context's calls, for callers that send replies onward
+    # (text to speech): kept in memory only, never logged or stored.
+    personal_values: list[str] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -196,6 +199,7 @@ def run_agent[In: BaseModel, Out: BaseModel](
         response = ctx.llm.run(request)
         raw = json.loads(response.text)
         if prescrubbed is None:
+            ctx.personal_values.extend(pii_map.entries.values())
             raw = _restore_obj(raw, pii_map)
         else:
             for text in _strings(raw):

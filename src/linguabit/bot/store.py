@@ -103,6 +103,7 @@ class Member:
     stage: Stage = "adult"
     native_language: str = "pt"
     target_language: str = "pt"  # what the person studies: pt or en (English for IT)
+    voice_replies: bool = True  # answer audio with audio (/voz turns it off and on)
     adult_confirmed: bool = False
     consent_study_at: str | None = None
     previous_stage: Stage | None = None

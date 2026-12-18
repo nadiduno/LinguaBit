@@ -145,6 +145,7 @@ viés).
 | [0007](specs/adr/0007-gemini-free-tier.md) | Gemini no plano gratuito: sem custo, recebe só texto sem dados pessoais e o risco fica documentado |
 | [0008](specs/adr/0008-vercel-demo.md) | Demonstração na Vercel só com dados sintéticos, servidor sem estado; bot continua local |
 | [0009](specs/adr/0009-ci-cd.md) | CI/CD no GitHub Actions: verificação completa em todo push e PR; deploy na Vercel só com CI verde |
+| [0010](specs/adr/0010-voice-replies.md) | Respostas em áudio no bot: Gemini TTS gratuito agora, ElevenLabs quando houver financiamento |
 
 ## Segurança e privacidade
 O projeto segue nove regras invioláveis ([AGENTS.md](AGENTS.md)). As mais importantes viram código e
@@ -221,7 +222,9 @@ O acesso é só por convite. No cadastro, a pessoa escolhe o que estuda: portugu
 (`/idioma` troca depois); a correção, a conversa, os exercícios e a transcrição do áudio seguem essa
 escolha, e a explicação vem na língua materna. Depois de corrigir até 2 pontos, a Suze continua a
 conversa na língua estudada, com uma resposta e uma pergunta. Enquanto ouve o áudio ou pensa, o
-Telegram mostra "digitando…". Sem crédito na Anthropic e sem GPU, use
+Telegram mostra "digitando…". Quando a pessoa manda áudio, a Suze responde também em áudio (a
+parte da conversa; a correção fica escrita), com o Gemini TTS gratuito e sem dados pessoais no
+texto falado; `/voz` liga e desliga ([ADR-0010](specs/adr/0010-voice-replies.md)). Sem crédito na Anthropic e sem GPU, use
 `LLM_PROVIDER=gemini`: com o Ollama só no processador, cada mensagem pode esperar vários minutos.
 
 ```powershell
@@ -325,7 +328,9 @@ dados pessoais.
 Estamos buscando **escalar o produto** com apoio de **ONGs, empresas e universidades** que possam
 financiar o projeto. Com esse apoio, poderemos usar provedores pagos com garantias contratuais de
 que os textos não são usados para treinar modelos, e **proteger melhor os dados das pessoas
-usuárias**. Quer apoiar? Abra uma issue neste repositório.
+usuárias**. Na voz, o plano é trocar o Gemini TTS gratuito pelo **ElevenLabs**, com vozes mais
+naturais, sotaques variados e frases corrigidas em áudio lento para treinar a pronúncia
+([ADR-0010](specs/adr/0010-voice-replies.md)). Quer apoiar? Abra uma issue neste repositório.
 
 ## Como contribuir
 1. Leia [AGENTS.md](AGENTS.md): as regras R1–R9 vencem qualquer outra instrução.

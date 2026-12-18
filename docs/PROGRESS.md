@@ -28,6 +28,13 @@
   inglês recebe em inglês o eco de áudio incerto e o aviso de nova tentativa. Simulação com Gemini
   (cadastro → inglês → 3 mensagens): conversa fluida em inglês, correção "work → worked"
   explicada em espanhol.
+- Terceiro teste (22:43–22:49, capturas 6–9): `/idioma` → inglês, 3 áudios entendidos, conversa e
+  correções em inglês com explicação em espanhol, cerca de 5 s por resposta. Achado de R4: "My
+  name is …" chegou ao Gemini sem máscara; o scrubber passou a reconhecer apresentações em inglês,
+  francês e crioulo (branch `fix-pii-english-intro`).
+- Respostas em áudio (ADR-0010, branch `bot-voice-replies`): só para quem manda áudio, só a parte
+  de conversa, Gemini TTS gratuito (`gemini-3.8-flash-tts`, cerca de 4 s), WAV → OGG/Opus com
+  PyAV, `sendVoice`; dados pessoais tirados antes do TTS; `/voz` liga e desliga.
 - `TELEGRAM_ADMIN_CHAT_ID` e `TELEGRAM_ALLOWED_CHAT_IDS` estavam num `.env` antigo; o código e o
   `.env.example` não usam nenhuma das duas (acesso só por convite).
 

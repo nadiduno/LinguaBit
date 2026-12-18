@@ -17,6 +17,7 @@ from linguabit.bot.app import Bot
 from linguabit.bot.audio import Transcript
 from linguabit.bot.store import CostLedger, DataLayout, InviteStore
 from linguabit.llm.resilient import MemoryReviewQueue
+from linguabit.llm.types import CostEstimate
 from linguabit.safety.pseudonym import pseudonym
 
 KEY = b"test-pseudonym-key-0123456789"  # pragma: allowlist secret
@@ -63,6 +64,28 @@ class FakeTranscriber:
 
 
 @dataclass
+class FakeSpeaker:
+    texts: list[str] = field(default_factory=list)
+    error: Exception | None = None
+
+    def estimate(self, text: str) -> CostEstimate:
+        return CostEstimate(
+            task="voice",
+            provider="fake",
+            model="tts",
+            input_tokens=1,
+            max_output_tokens=0,
+            usd_max=0.0,
+        )
+
+    def speak(self, text: str) -> bytes:
+        self.texts.append(text)
+        if self.error is not None:
+            raise self.error
+        return b"OggS-voice"
+
+
+@dataclass
 class Harness:
     root: Path
     bot: Bot
@@ -71,6 +94,8 @@ class Harness:
     sent: list[tuple[int, str]] = field(default_factory=list)
     printed: list[str] = field(default_factory=list)
     typing: list[int] = field(default_factory=list)
+    voices: list[tuple[int, bytes]] = field(default_factory=list)
+    speaker: FakeSpeaker = field(default_factory=FakeSpeaker)
     audio_bytes: bytes = OGG
     downloads: list[str] = field(default_factory=list)
     _ids: Any = field(default_factory=lambda: itertools.count(1))
@@ -118,6 +143,7 @@ def make_harness(tmp_path: Path, answers: dict[str, Answer] | None = None) -> Ha
         answers or {"welcome": WELCOME, "correction": CORRECTION, "conversation": CONVERSATION}
     )
     transcriber = FakeTranscriber()
+    speaker = FakeSpeaker()
     layout = DataLayout(tmp_path / "data")
     printed: list[str] = []
     ledger = CostLedger(layout, printer=printed.append)
@@ -140,7 +166,9 @@ def make_harness(tmp_path: Path, answers: dict[str, Answer] | None = None) -> Ha
         transcriber=transcriber,
         ledger=ledger,
         typing=lambda chat_id: harness_ref["h"].typing.append(chat_id),
+        speaker=speaker,
+        send_voice=lambda chat_id, data: harness_ref["h"].voices.append((chat_id, data)),
     )
-    h = Harness(layout.root, bot, client, transcriber, printed=printed)
+    h = Harness(layout.root, bot, client, transcriber, printed=printed, speaker=speaker)
     harness_ref["h"] = h
     return h

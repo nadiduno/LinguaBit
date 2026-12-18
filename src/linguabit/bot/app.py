@@ -37,6 +37,7 @@ from linguabit.bot.store import (
     MemberStore,
     erase_person,
 )
+from linguabit.bot.voice import Speaker, speech_text
 from linguabit.llm.resilient import ResilientLLM
 from linguabit.pedagogy.error_log import ErrorLog
 from linguabit.router import route
@@ -45,6 +46,7 @@ from linguabit.safety.pseudonym import pseudonym
 Send = Callable[[int, str], None]
 Download = Callable[[str], bytes]
 Typing = Callable[[int], None]
+SendVoice = Callable[[int, bytes], None]
 
 YES = {"sim", "s", "si", "sí", "yes", "y", "oui", "wi", "نعم", "1"}
 NO = {"não", "nao", "n", "no", "non", "non.", "لا", "2"}
@@ -76,6 +78,7 @@ TARGET_CHOICES = {
     "english": "en",
 }
 OFFLINE_GRACE_S = 120
+MAX_SPOKEN_CHARS = 600  # about 40 s of speech; longer replies stay text only
 # People without consent are never logged under a pseudonym (R4): not even that they wrote.
 ANONYMOUS = "-"
 
@@ -94,6 +97,8 @@ class Bot:
     transcriber: Transcriber
     ledger: CostLedger | None = None
     typing: Typing | None = None  # "typing..." while transcribing or calling the LLM
+    speaker: Speaker | None = None  # text to speech for voice replies (ADR-0010)
+    send_voice: SendVoice | None = None
     started_at: float = field(default_factory=time.time)
     level: Literal["A1", "A2", "B1", "B2"] = "B1"
     members: MemberStore = field(init=False)
@@ -128,6 +133,10 @@ class Bot:
             if self.typing is not None:
                 self.typing(chat_id)
 
+        def voice(data: bytes) -> None:
+            if self.send_voice is not None:
+                self.send_voice(chat_id, data)
+
         member = self.members.get(pseudo)
         if member is not None and member.stage == "ready":
             self._notice_offline(message, pseudo, reply)
@@ -148,7 +157,7 @@ class Bot:
             return
         info = AudioInfo.from_message(message)
         if info is not None:
-            self._audio(info, pseudo, member, reply, busy)
+            self._audio(info, pseudo, member, reply, busy, voice)
             return
         reply(messages.UNSUPPORTED_MESSAGE)
 
@@ -160,6 +169,10 @@ class Bot:
         command = command.split("@", 1)[0].lower()
         if command == "/ajuda":
             reply(messages.HELP)
+        elif command == "/voz" and member is not None and member.stage == "ready":
+            member.voice_replies = not member.voice_replies
+            self.members.put(pseudo, member)
+            reply(messages.VOICE_ON if member.voice_replies else messages.VOICE_OFF)
         elif command == "/idioma" and member is not None and member.stage == "ready":
             member.stage = "target"
             self.members.put(pseudo, member)
@@ -278,6 +291,7 @@ class Bot:
         member: Member,
         reply: Callable[[str], None],
         busy: Callable[[], None],
+        voice: Callable[[bytes], None],
     ) -> None:
         try:
             result = process_audio(
@@ -301,11 +315,17 @@ class Bot:
         if result.text is None:
             return
         busy()  # transcription took a while; keep "typing..." on while the LLM answers
-        self._study(result.text, pseudo, member, reply, kind="audio")
+        self._study(result.text, pseudo, member, reply, kind="audio", voice=voice)
 
     # --- study ----------------------------------------------------------------------------
     def _study(
-        self, text: str, pseudo: str, member: Member, reply: Callable[[str], None], kind: str
+        self,
+        text: str,
+        pseudo: str,
+        member: Member,
+        reply: Callable[[str], None],
+        kind: str,
+        voice: Callable[[bytes], None] | None = None,
     ) -> None:
         native: Any = member.native_language
         target: Any = member.target_language
@@ -330,8 +350,10 @@ class Bot:
         ctx = AgentContext(llm=self.llm)
         previous_hook = self.llm.on_retry
         self.llm.on_retry = on_retry
+        spoken: str | None = None
         try:
-            for line in self._run_agent(r.agent, text, native, target, pseudo, ctx):
+            lines, spoken = self._run_agent(r.agent, text, native, target, pseudo, ctx)
+            for line in lines:
                 reply(line)
             reason = "ok"
         except AgentFailure as exc:
@@ -352,20 +374,42 @@ class Bot:
         )
         if ctx.security_events:
             self.events.write(pseudo, "security", count=len(ctx.security_events))
+        if spoken and voice is not None and member.voice_replies and self.speaker is not None:
+            self._speak(self.speaker, spoken, ctx.personal_values, pseudo, voice)
+
+    def _speak(
+        self,
+        speaker: Speaker,
+        text: str,
+        personal: list[str],
+        pseudo: str,
+        voice: Callable[[bytes], None],
+    ) -> None:
+        """Voice reply after the text one; a failure never hides the text (it was sent)."""
+        clean = speech_text(text, personal)  # R4: no personal data leaves for the TTS
+        if not clean or len(clean) > MAX_SPOKEN_CHARS:
+            return
+        try:
+            self.llm.notifier.notify(speaker.estimate(clean))  # R7, before the call
+            voice(speaker.speak(clean))
+            self.events.write(pseudo, "voice", reason="ok")
+        except Exception as exc:  # TTS, encoding or upload: text already delivered
+            self.events.write(pseudo, "voice", reason=type(exc).__name__)
 
     def _run_agent(
         self, agent: str, text: str, native: Any, target: Any, pseudo: str, ctx: AgentContext
-    ) -> list[str]:
+    ) -> tuple[list[str], str | None]:
+        """Text replies, plus the conversation part that may also be spoken (or None)."""
         if agent == "welcome":
             w = welcome(WelcomeInput(message=text, native_language=native), ctx)
-            return [w.reply, f"Próximo passo: {w.next_step}"]
+            return [w.reply, f"Próximo passo: {w.next_step}"], None
         if agent == "neurolearning":
             ex = exercises(ctx, self.errors, pseudo, native, self.level, text, target)
             items = [f"{i}. {item.prompt}" for i, item in enumerate(ex.exercises, 1)]
-            return [ex.intro + "\n\n" + "\n".join(items) + f"\n\nDica: {ex.review_tip}"]
+            return [ex.intro + "\n\n" + "\n".join(items) + f"\n\nDica: {ex.review_tip}"], None
         if agent == "conversation":
             c = self._converse(text, native, target, ctx)
-            return [c.reply, c.follow_up_question]
+            return [c.reply, c.follow_up_question], f"{c.reply} {c.follow_up_question}"
         # Practice: correct up to 2 points, then keep the conversation going in the study language.
         out = correct(
             CorrectionInput(message=text, native_language=native, target_language=target),
@@ -381,8 +425,11 @@ class Bot:
             c = self._converse(text, native, target, ctx)
         except AgentFailure:  # the correction already helps; fall back to its next step
             lines.append(f"{messages.next_step_label(target)} {out.next_step}")
-            return ["\n".join(lines)]
-        return ["\n".join(lines), f"{c.reply}\n\n{c.follow_up_question}"]
+            return ["\n".join(lines)], None
+        return (
+            ["\n".join(lines), f"{c.reply}\n\n{c.follow_up_question}"],
+            f"{c.reply} {c.follow_up_question}",
+        )
 
     def _converse(
         self, text: str, native: Any, target: Any, ctx: AgentContext
