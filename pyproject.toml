@@ -61,7 +61,8 @@ files = ["src", "scripts", "tests"]
 mypy_path = "src"
 
 [[tool.mypy.overrides]]
-module = ["faster_whisper", "faster_whisper.*"]
+# Optional "audio" extra (faster-whisper and PyAV): not installed in CI.
+module = ["faster_whisper", "faster_whisper.*", "av", "av.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]
