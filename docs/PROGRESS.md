@@ -9,7 +9,14 @@
 - Falha 3: o Gemini flash-lite misturava espanhol e português na explicação. Prompt de correção com
   exemplos de frase inteira por língua (5/5 em espanhol na sonda) e checagem de idioma que ignora
   trechos citados.
-- Evidência: `uv run python scripts/verify.py` → `verify: GREEN`.
+- Evidência: `uv run python scripts/verify.py` → `verify: GREEN`. PR #14, mergeado.
+- Gate manual (roteiro na Fase 3), até agora: passo 2 feito (convite, idade, consentimento,
+  espanhol). Passo 3: frase com erro e pergunta respondidas (ainda no modo `auto`, por isso
+  4 a 16 min de espera); 3 áudios recusados por baixa confiança (`low_confidence`, limite 0,6,
+  modelo `small` com `language="pt"`); faltam desabafo, exercício, áudio de mais de 2 min, `/foo`
+  e `/apagar_meus_dados`. Passo 4 (conferir `data/`) pendente.
+- `TELEGRAM_ADMIN_CHAT_ID` e `TELEGRAM_ALLOWED_CHAT_IDS` estavam num `.env` antigo; o código e o
+  `.env.example` não usam nenhuma das duas (acesso só por convite).
 
 ## Fase 5: demonstração na Vercel (branch `phase-5-vercel`, ADR-0008)
 **Status:** aprovada em 2026-12-17 ("aprovar fase 5"), PR #9. Demonstração no ar em
@@ -104,8 +111,8 @@ Rodar `cd web ; npm run build` e `uv run linguabit web`, abrir http://127.0.0.1:
 - [ ] Contraste: conferir em modo de alto contraste do Windows.
 
 ## Fase 3: Telegram (branch `phase-3-telegram`)
-**Status:** aprovada em 2026-12-17 ("aprovar fase 3"). O gate manual com bot real ainda não foi
-feito e continua pendente em `docs/TODO.md`; ele precisa acontecer antes de qualquer pessoa real
+**Status:** aprovada em 2026-12-17 ("aprovar fase 3"). O gate manual com bot real começou em
+2026-12-17 (ver o topo deste arquivo) e continua pendente em `docs/TODO.md`; ele precisa acontecer antes de qualquer pessoa real
 usar o bot. Com a Fase 3, o MVP (Fases 0–3) está completo. A Fase 4 (web local) só começa com
 pedido explícito.
 

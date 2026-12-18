@@ -6,22 +6,22 @@
 - [ ] Credenciais da Anthropic para a execução real da Fase 1 (`ant auth login` ou `ANTHROPIC_API_KEY`).
 - [x] Instalar o Ollama e baixar `qwen3:8b` (2026-12-16).
 - [x] `qwen3:4b` baixado (2026-12-16); roda só com `OLLAMA_THINK=false` (cerca de 50 s por caso).
-- [ ] Gate "execução com Ollama verde" **não atingido**: revisão humana aprovou 4/10. Decidir se o
-  Ollama local fica só como último recurso com revisão humana de toda resposta, ou sai da cadeia
-  neste computador.
+- [x] Gate "execução com Ollama verde" **não atingido** (4/10). Decidido em 2026-12-17: neste
+  computador o bot roda com `LLM_PROVIDER=gemini`, sem o Ollama (só CPU: 300 s por tentativa).
 - [ ] Rodar de novo com o `qwen3:4b` depois das correções para medir quantas respostas passam agora.
 - [x] Gemini (ADR-0006) aprovado em 2026-12-16.
 - [x] Gemini no plano gratuito, por enquanto só para teste (ADR-0007, 2026-12-17).
 - [x] Gemini ao vivo (2026-12-17): 8/10 aprovados na revisão humana, 2 barrados pela verificação
   de língua (ver `docs/PROGRESS.md`).
-- [ ] Reforçar no prompt de correção que a explicação inteira vai na língua materna (as 2 falhas
-  do Gemini) e repetir a avaliação.
+- [x] Reforçar no prompt de correção que a explicação inteira vai na língua materna (PR #14:
+  exemplos por língua; sonda com 5 frases em espanhol, 5/5).
+- [ ] Repetir `eval_language_live.py --provider gemini` com o prompt novo (as 2 falhas antigas).
 - [ ] Buscar financiamento (ONGs, empresas, universidades) para escalar e passar a um plano pago que
   não use os textos para treino. Rever o ADR-0007 quando houver apoio ou antes de usuárias reais.
 - [ ] Antes de usuárias reais: aviso de privacidade e consentimento mencionando o Gemini gratuito
   (se ele continuar na cadeia).
-- [ ] Decidir o papel do Ollama neste computador: (a) último recurso com revisão humana de toda
-  resposta (recomendado) ou (b) fora da cadeia.
+- [x] Papel do Ollama neste computador: fora da cadeia por enquanto (`LLM_PROVIDER=gemini`,
+  2026-12-17). Rever se houver GPU ou crédito na Anthropic.
 - [x] Confirmado ao vivo no Gemini: `responseJsonSchema` com `$defs`/`$ref` e `thinkingLevel` no
   flash-lite funcionam (10/10 respostas em JSON válido).
 
@@ -51,9 +51,13 @@
   sintéticos de formatos variados.
 
 ## Fase 3: pendências
-- [ ] **Gate manual com bot real**: fase aprovada sem ele em 2026-12-17; obrigatório antes de
-  qualquer pessoa real usar o bot (roteiro em `docs/PROGRESS.md`): criar bot de testes no
-  @BotFather, `TELEGRAM_BOT_TOKEN` e `LINGUABIT_PSEUDONYM_KEY` no `.env`.
+- [ ] **Gate manual com bot real**: começou em 2026-12-17 (@Linguabitbot, `LLM_PROVIDER=gemini`;
+  andamento no topo de `docs/PROGRESS.md`). Faltam: desabafo, exercício, áudio de mais de 2 min,
+  `/foo`, `/apagar_meus_dados` + `APAGAR` e conferir `data/`. Obrigatório antes de pessoas reais.
+- [ ] Áudio: 3 de 3 recusados por baixa confiança no primeiro teste. Repetir falando português
+  devagar, anotar o que o bot devolveu e decidir se o limite 0,6 ou o modelo (`small`) mudam.
+- [ ] `scripts/verify.py` quebra no Windows quando a saída de uma etapa tem caracteres que o
+  console não decodifica (`None + str`); ler a saída como UTF-8.
 - [x] Transcrição instalada e medida (2026-12-17): `small` 31 s e `base` 10 s para 65 s de áudio
   (ver `docs/PROGRESS.md`). Padrão: `small`, que acerta mais.
 - [ ] No gate manual, testar fala real com sotaque (espanhol, crioulo, árabe) e decidir entre
