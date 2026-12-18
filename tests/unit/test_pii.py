@@ -63,3 +63,16 @@ def test_pseudonym_is_stable_and_not_reversible() -> None:
     assert "123456" not in pseudonym("123456", key)
     with pytest.raises(ValueError):
         pseudonym("1", b"short")
+
+
+def test_self_introductions_in_english_french_and_creole_are_masked() -> None:
+    # Live Telegram test (2026-12-17): "My name is ..." reached the LLM unmasked.
+    for text in (
+        "Hello, my name is Rosa Quispe and I love data science",  # pii-scan: synthetic
+        "My name's Rosa and I work with Python",  # pii-scan: synthetic
+        "Bonjour, je m'appelle Rosa",  # pii-scan: synthetic
+        "Mwen rele Rosa",  # pii-scan: synthetic
+    ):
+        out, _ = scrub(text)
+        assert "Rosa" not in out, text
+        assert "[[NOME_1]]" in out
