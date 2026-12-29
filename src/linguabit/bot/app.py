@@ -99,6 +99,7 @@ class Bot:
     typing: Typing | None = None  # "typing..." while transcribing or calling the LLM
     speaker: Speaker | None = None  # text to speech for voice replies (ADR-0010)
     send_voice: SendVoice | None = None
+    cloud: bool = False  # hosted on a rented server: changes the privacy notice (ADR-0011)
     started_at: float = field(default_factory=time.time)
     level: Literal["A1", "A2", "B1", "B2"] = "B1"
     members: MemberStore = field(init=False)
@@ -120,6 +121,7 @@ class Bot:
             [c.name for c in clients],
             gemini_free=any(c.name == "gemini" and getattr(c, "free_tier", False) for c in clients),
             voice=self.speaker is not None,
+            cloud=self.cloud,
         )
 
     # --- entry point ----------------------------------------------------------------------

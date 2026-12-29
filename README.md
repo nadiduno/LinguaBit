@@ -146,6 +146,7 @@ viés).
 | [0008](specs/adr/0008-vercel-demo.md) | Demonstração na Vercel só com dados sintéticos, servidor sem estado; bot continua local |
 | [0009](specs/adr/0009-ci-cd.md) | CI/CD no GitHub Actions: verificação completa em todo push e PR; deploy na Vercel só com CI verde |
 | [0010](specs/adr/0010-voice-replies.md) | Respostas em áudio no bot: Gemini TTS gratuito agora, ElevenLabs quando houver financiamento |
+| [0011](specs/adr/0011-bot-cloud-hosting.md) | Bot em servidor gratuito na nuvem (Oracle, São Paulo), para testes |
 
 ## Segurança e privacidade
 O projeto segue nove regras invioláveis ([AGENTS.md](AGENTS.md)). As mais importantes viram código e
@@ -237,6 +238,9 @@ uv run linguabit admin costs       # custos estimados dos últimos 30 dias
 O bot guarda só o pseudônimo de cada pessoa (nunca o `chat_id`), a língua materna e os tipos de erro
 mais comuns. O texto das mensagens não é guardado, e o áudio é apagado logo depois da transcrição.
 `/apagar_meus_dados` apaga tudo, e um teste confere cada byte da pasta `data/`.
+
+Bot em um servidor gratuito, sem depender do seu computador: roteiro em
+[`deploy/README.md`](deploy/README.md) ([ADR-0011](specs/adr/0011-bot-cloud-hosting.md)).
 
 Web local (precisa do [Node.js](https://nodejs.org/); abre só neste computador, em `127.0.0.1`):
 
