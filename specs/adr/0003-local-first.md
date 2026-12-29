@@ -2,7 +2,7 @@
 
 - **Status:** aceita (provisória: rever antes de usuários reais em volume)
 - **Data:** 2026-12-15
-- **Complementada por:** ADR-0008 (web de demonstração na Vercel, só com dados sintéticos)
+- **Complementada por:** ADR-0008 (web de demonstração na Vercel, só com dados sintéticos) e ADR-0011 (bot em servidor na nuvem, fase de teste)
 
 ## Contexto
 O briefing é local-first, mas o bot do Telegram precisa estar ligado para responder. A pessoa responsável

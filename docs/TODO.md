@@ -113,4 +113,10 @@
 
 ## Depois
 - [ ] Rever o ADR-0003 (hospedagem) antes de abrir para mais pessoas.
+
+## Bot na nuvem (ADR-0011)
+- [x] ADR-0011 aceito (2026-12-29).
+- [ ] Criar a conta e a VM na Oracle e rodar `deploy/setup.sh` (roteiro em `deploy/README.md`).
+- [ ] No servidor: medir o tempo de transcrição, conferir a memória e testar texto, áudio, voz,
+  reinício da VM e `/apagar_meus_dados`.
 - [ ] Criptografia do disco onde fica `data/` (Windows 10 Home não tem BitLocker).

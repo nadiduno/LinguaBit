@@ -1,5 +1,10 @@
 # Progresso
 
+## Bot na nuvem (2026-12-29, branch `bot-cloud-hosting`, ADR-0011)
+- Pedido: testar o bot sem deixar o computador ligado. Preparado: `deploy/setup.sh` (Ubuntu),
+  serviço systemd que religa sozinho e aviso de privacidade próprio (`LINGUABIT_HOSTING=cloud`).
+- Ainda não está no ar: falta criar a conta e a VM e testar a instalação nela.
+
 ## Teste com o bot real do Telegram (2026-12-17, branch `fix-bot-gemini-provider`)
 - Cadastro por convite, idade, consentimento e língua materna funcionaram; o áudio foi transcrito.
 - Falha 1: com `auto` e `ANTHROPIC_API_KEY` vazia, `count_tokens` lançava `TypeError` e nenhuma

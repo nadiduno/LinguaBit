@@ -239,6 +239,10 @@ def run_bot(env: Mapping[str, str], tell: Tell, llm: ResilientLLM | None = None)
         return 2
     if key is None:
         return 2
+    hosting = env.get("LINGUABIT_HOSTING", "").strip().lower() or "local"
+    if hosting not in ("local", "cloud"):
+        tell("LINGUABIT_HOSTING deve ser local ou cloud (muda o aviso de privacidade).")
+        return 2
     layout = data_layout(env)
     ledger = CostLedger(layout, printer=tell)
     if llm is None:
@@ -260,6 +264,7 @@ def run_bot(env: Mapping[str, str], tell: Tell, llm: ResilientLLM | None = None)
         typing=api.send_typing,
         speaker=speaker,
         send_voice=api.send_voice,
+        cloud=hosting == "cloud",
         transcriber=FasterWhisperTranscriber(model_size=env.get("WHISPER_MODEL") or "small"),
         ledger=ledger,
     )

@@ -31,10 +31,16 @@ _GEMINI_FREE = (
 )
 
 
-def consent(providers: Sequence[str], gemini_free: bool, voice: bool) -> str:
+def consent(providers: Sequence[str], gemini_free: bool, voice: bool, cloud: bool = False) -> str:
     """Privacy notice built from the configured chain, so it never names the wrong provider
-    (R4; ADR-0007, ADR-0010). ``providers`` in the order they are tried."""
-    names = [_PROVIDER_NAMES.get(p, p) for p in providers]
+    (R4; ADR-0007, ADR-0010). ``providers`` in the order they are tried. ``cloud``: the bot runs
+    on a rented server (ADR-0011), so the notice cannot say that the audio stays here."""
+    names = [
+        "um modelo que roda no nosso servidor"
+        if cloud and p == "ollama"
+        else _PROVIDER_NAMES.get(p, p)
+        for p in providers
+    ]
     lines = [
         "Como o LinguaBit cuida dos seus dados:",
         "",
@@ -49,9 +55,17 @@ def consent(providers: Sequence[str], gemini_free: bool, voice: bool) -> str:
         lines.append(f"• Se isso falhar, a mensagem (também sem esses dados) pode ir para {rest}.")
     if "gemini" in providers and gemini_free:
         lines.append(f"• {_GEMINI_FREE}")
-    lines.append(
-        "• Áudio: é transcrito neste computador e apagado logo depois. O áudio não sai daqui."
-    )
+    if cloud:
+        lines.append(
+            "• O LinguaBit funciona em um servidor alugado na internet (nuvem). O que eu guardo fica nele."
+        )
+        lines.append(
+            "• Áudio: é transcrito nesse servidor e apagado logo depois. Não mando o áudio para outra empresa."
+        )
+    else:
+        lines.append(
+            "• Áudio: é transcrito neste computador e apagado logo depois. O áudio não sai daqui."
+        )
     if voice:
         lines.append(
             "• Quando você manda áudio, eu também respondo em áudio: o texto da minha resposta, "

@@ -211,6 +211,27 @@ def test_consent_names_the_configured_providers_and_voice() -> None:
     assert "/voz" not in auto
 
 
+def test_consent_on_a_cloud_server_does_not_claim_data_stays_local() -> None:
+    cloud = messages.consent(["ollama", "gemini"], gemini_free=True, voice=True, cloud=True)
+    assert "servidor alugado na internet" in cloud
+    assert "transcrito nesse servidor" in cloud
+    assert "neste computador" not in cloud
+    assert "não sai daqui" not in cloud
+
+
+def test_bot_refuses_an_unknown_hosting_value() -> None:
+    from linguabit.cli import run_bot
+
+    said: list[str] = []
+    env = {
+        "TELEGRAM_BOT_TOKEN": "test",
+        "LINGUABIT_PSEUDONYM_KEY": "x" * 16,
+        "LINGUABIT_HOSTING": "nuvem",
+    }
+    assert run_bot(env, said.append) == 2
+    assert "LINGUABIT_HOSTING" in said[0]
+
+
 def test_failed_correction_still_continues_the_conversation() -> None:
     import tempfile
 
